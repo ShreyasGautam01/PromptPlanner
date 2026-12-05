@@ -18,15 +18,18 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository currently contains the PP-001 application scaffold:
+The repository currently contains the PP-001 scaffold and PP-002 canonical data contract:
 
 - React 19 + TypeScript + Vite 8 application shell.
 - Strict TypeScript project configurations.
 - ESLint flat configuration and Prettier formatting.
 - Vitest, jsdom, and React Testing Library setup.
-- A minimal GitHub Actions workflow for formatting, typechecking, linting, tests, and production build.
+- A GitHub Actions workflow for formatting, typechecking, linting, tests, and production build.
+- Zod 4 `ProjectBrief` schema with explicit provenance, status, cross-reference, and timestamp validation.
+- Schema version 1 and an explicit migration/validation entry point.
+- Domain-model documentation and schema tests.
 
-The application screen is deliberately a foundation placeholder. Project intake, project schema, local persistence, AI providers, clarification workflows, and exports are not implemented yet.
+The application screen is still a foundation placeholder. Project intake, local persistence, AI providers, clarification UI, and exports are not implemented yet.
 
 ## Requirements
 

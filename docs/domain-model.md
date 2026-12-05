@@ -1,0 +1,96 @@
+# ProjectBrief domain model
+
+- **Schema version:** 1
+- **Status:** Initial implementation
+- **Implementation:** `src/domain/project/project.schema.ts`
+
+## Purpose
+
+`ProjectBrief` is the canonical, provider-independent representation of a PromptPlanner project. It is persisted as JSON and later compiled into Markdown or agent-specific exports.
+
+Do not use generated Markdown as the application's internal source of truth.
+
+## Top-level shape
+
+| Field | Meaning |
+|---|---|
+| `schemaVersion` | Persisted data format version; currently `1` |
+| `id` | Stable project identifier |
+| `title` | User-visible project title |
+| `createdAt`, `updatedAt` | ISO 8601 UTC timestamps |
+| `revision` | Monotonically increasing project revision |
+| `workflowMode` | Quick refinement or deep planning |
+| `taskCategory` | General task category |
+| `originalRequest` | Exact, immutable initial user input |
+| `summary` | Optional project-level interpretation |
+| `sections` | Ordered specification sections |
+| `requirements` | Explicit or proposed statements of scope |
+| `questions` | Clarifications presented to the user |
+| `decisions` | Alternatives and user-selected outcomes |
+| `assumptions` | Inferences that may need user confirmation |
+| `references` | URL, file metadata, or user-provided notes |
+| `exportHistory` | Record of generated artifacts |
+
+Every array is present in a normalized project, even when empty. Unknown properties are rejected. This makes schema drift visible instead of silently dropping fields.
+
+## Provenance and status
+
+### Requirement provenance
+
+- `user`: explicitly stated by the user.
+- `ai_proposed`: suggested by a model and awaiting review or later user disposition.
+- `derived_from_decision`: created as a consequence of a recorded decision; must reference that decision.
+
+### Requirement status
+
+- `proposed`: not yet approved.
+- `accepted`: approved for the specification.
+- `rejected`: explicitly rejected.
+- `deferred`: deliberately postponed.
+
+AI provenance does not automatically mean a proposal is accepted. The schema records current state; PP-003 will implement the allowed state transitions.
+
+### Question status
+
+- `open`, `answered`, `skipped`, `deferred`.
+
+An answered question must include a valid response. Selected option IDs must belong to that question.
+
+### Decision status
+
+- `pending`, `decided`, `deferred`.
+
+A decided record must include exactly one listed or custom selection and a decision timestamp.
+
+### Assumption status
+
+- `unconfirmed`, `accepted`, `rejected`, `deferred`.
+
+An unconfirmed assumption must remain visible as an assumption, not become a requirement implicitly.
+
+## Relationships and validation
+
+The schema checks:
+- IDs are unique across all project entities.
+- Requirement links point to existing sections, questions, decisions, and references.
+- Question/decision/assumption requirement links point to existing requirements.
+- Decision and question option references point to existing options.
+- Timestamps and content lengths are valid.
+- URL references use HTTP or HTTPS.
+- Unknown object fields are rejected.
+
+The schema validates structural consistency. It does not replace domain commands or authorization rules. In particular, it cannot prove that an acceptance happened through a user action. PP-003 will enforce those transitions at the application/domain boundary.
+
+## Migration policy
+
+The migration entry point is `migrateProjectBrief(input: unknown)`.
+
+Version 1 is the first persisted format, so no historical migration is registered. Missing, older, malformed, and newer schema versions are rejected explicitly. When introducing version 2:
+
+1. Increment `PROJECT_SCHEMA_VERSION`.
+2. Add a tested migration from version 1 to 2.
+3. Keep each migration deterministic and side-effect free.
+4. Validate the final result with the current schema.
+5. Add fixtures representing real version-1 persisted projects.
+
+Never guess the shape of an unversioned project or silently discard unknown fields.

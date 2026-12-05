@@ -137,17 +137,20 @@ Do not use an LLM to format the final Markdown. LLMs propose structured content;
 
 ## 5. Canonical data model and state rules
 
-The full TypeScript/Zod schema is to be created in the first implementation foundation. The following invariants are mandatory:
+The canonical TypeScript/Zod schema is implemented in `src/domain/project/project.schema.ts`. The persisted shape and validation rules are documented in [`docs/domain-model.md`](docs/domain-model.md).
 
-- `originalRequest` is never overwritten by AI refinement.
-- Each requirement has a stable ID, text, source/provenance, status, and optional links to originating question/decision.
+Mandatory invariants:
+
+- `originalRequest` is preserved exactly and is never overwritten by AI refinement.
+- Every requirement has a stable ID, provenance, status, timestamps, and optional links to originating entities.
 - Provenance distinguishes `user`, `ai_proposed`, and `derived_from_decision`.
-- Status distinguishes at least `proposed`, `accepted`, `rejected`, and `deferred`.
-- Questions distinguish `open`, `answered`, `skipped`, and `deferred`.
-- Decisions distinguish `pending`, `decided`, and `deferred`.
-- An AI-generated change must be represented as a proposal. Only an explicit user command may accept it.
-- Do not encode display labels as business state. UI display status is derived from domain state.
-- Unknown fields from a newer schema should not be silently discarded during migration.
+- Requirement status distinguishes `proposed`, `accepted`, `rejected`, and `deferred`.
+- Questions distinguish `open`, `answered`, `skipped`, and `deferred`; answered questions require a valid response.
+- Decisions distinguish `pending`, `decided`, and `deferred`; decided records require a selected option/custom selection and timestamp.
+- Assumptions remain separately represented and distinguish `unconfirmed`, `accepted`, `rejected`, and `deferred`.
+- An AI-generated change is a proposal. Only an explicit domain command may accept it (implemented in PP-003).
+- Unknown fields and unsupported schema versions are rejected, not silently discarded.
+- `migrateProjectBrief(input: unknown)` is the single entry point for validating/migrating persisted or imported project data.
 
 ## 6. Workflow state machine
 

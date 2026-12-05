@@ -22,6 +22,8 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 - [ ] Add schema version and initial migration entry point.
 - [ ] Add unit tests for valid and invalid data.
 
+**Execution note:** Implementation is on `feat/pp-002-project-schema`. The branch adds the version-1 schema, explicit migration entry point, cross-entity validation, and tests. Keep this task open until CI passes the dependency-backed checks.
+
 **Acceptance:** Project data can be validated from unknown JSON; invalid model/import data cannot enter domain state.
 
 ### PP-003 — Implement domain invariants
