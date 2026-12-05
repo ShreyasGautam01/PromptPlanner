@@ -375,7 +375,9 @@ export async function analyzeGaps(options: AnalyzeGapsOptions): Promise<GapAnaly
     );
   }
 
-  const knownRequirementIds = new Set(options.project.requirements.map((requirement) => requirement.id));
+  const knownRequirementIds = new Set(
+    options.project.requirements.map((requirement) => requirement.id),
+  );
 
   for (const question of parsed.data.questions) {
     for (const requirementId of question.relatedRequirementIds) {
