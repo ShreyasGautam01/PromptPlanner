@@ -1,9 +1,5 @@
 import * as z from 'zod';
-import {
-  ModelProviderError,
-  type ModelProvider,
-  type ModelRequest,
-} from '../ports/model-provider';
+import { ModelProviderError, type ModelProvider, type ModelRequest } from '../ports/model-provider';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 
 const requiredText = (maxLength: number) =>

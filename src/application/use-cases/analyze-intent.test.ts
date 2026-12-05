@@ -62,9 +62,9 @@ describe('analyzeIntent', () => {
     });
     const project = makeProject();
 
-    await expect(
-      analyzeIntent({ provider, project, model: 'fake-model' }),
-    ).resolves.toEqual(analysis);
+    await expect(analyzeIntent({ provider, project, model: 'fake-model' })).resolves.toEqual(
+      analysis,
+    );
 
     expect(observedRequest?.operation).toBe(INTENT_ANALYSIS_OPERATION);
     expect(observedRequest?.operationVersion).toBe(INTENT_ANALYSIS_OPERATION_VERSION);
@@ -86,9 +86,7 @@ describe('analyzeIntent', () => {
     });
     const project = makeProject();
 
-    await expect(
-      analyzeIntent({ provider, project, model: 'fake-model' }),
-    ).rejects.toMatchObject({
+    await expect(analyzeIntent({ provider, project, model: 'fake-model' })).rejects.toMatchObject({
       name: 'ModelProviderError',
       code: 'invalid_response',
     });

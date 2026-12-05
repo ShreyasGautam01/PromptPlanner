@@ -68,11 +68,7 @@ function commandContext() {
   return { actor: 'ai' as const, now: new Date().toISOString() };
 }
 
-export function IntentAnalysisPanel({
-  project,
-  isSaving,
-  onSave,
-}: IntentAnalysisPanelProps) {
+export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysisPanelProps) {
   const [preferences, setPreferences] = useState<OllamaPreferences>(readPreferences);
   const [models, setModels] = useState<OllamaModelInfo[]>([]);
   const [connectedEndpoint, setConnectedEndpoint] = useState('');
@@ -108,8 +104,7 @@ export function IntentAnalysisPanel({
     }
   })();
   const isBusy = isConnecting || isAnalyzing || isSaving;
-  const proposalCount =
-    (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
+  const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
 
   function updateEndpoint(value: string) {
     setPreferences((current) => ({ ...current, endpoint: value }));
@@ -253,7 +248,10 @@ export function IntentAnalysisPanel({
   }
 
   return (
-    <section className="workspace-panel ollama-analysis-panel" aria-labelledby="ollama-analysis-title">
+    <section
+      className="workspace-panel ollama-analysis-panel"
+      aria-labelledby="ollama-analysis-title"
+    >
       <div className="workspace-panel-heading">
         <div>
           <span className="section-kicker">Optional local AI</span>
@@ -263,8 +261,8 @@ export function IntentAnalysisPanel({
       </div>
 
       <p className="workspace-copy">
-        Connect to an Ollama server running on your machine, choose an installed model, and
-        generate a structured interpretation of the original request.
+        Connect to an Ollama server running on your machine, choose an installed model, and generate
+        a structured interpretation of the original request.
       </p>
 
       <div className="ollama-settings-grid">
@@ -329,9 +327,9 @@ export function IntentAnalysisPanel({
       )}
 
       <p className="workspace-hint ollama-privacy-note">
-        Only the original request and its workflow/category metadata are sent when you run
-        analysis. Project records are not uploaded as a whole. Do not point this at a public or
-        untrusted Ollama server.
+        Only the original request and its workflow/category metadata are sent when you run analysis.
+        Project records are not uploaded as a whole. Do not point this at a public or untrusted
+        Ollama server.
       </p>
 
       {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (

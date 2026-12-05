@@ -264,9 +264,7 @@ export class OllamaModelProvider implements ModelProvider {
     }));
   }
 
-  async generate<TInput, TOutput>(
-    request: ModelRequest<TInput>,
-  ): Promise<ModelResult<TOutput>> {
+  async generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
     const model = request.model?.trim();
 
     if (!model) {
@@ -291,9 +289,7 @@ export class OllamaModelProvider implements ModelProvider {
 
     try {
       inputContent =
-        typeof request.input === 'string'
-          ? request.input
-          : JSON.stringify(request.input, null, 2);
+        typeof request.input === 'string' ? request.input : JSON.stringify(request.input, null, 2);
     } catch (error) {
       throw new ModelProviderError(
         'invalid_request',
@@ -336,11 +332,9 @@ export class OllamaModelProvider implements ModelProvider {
     }
 
     if (parsed.data.done === false) {
-      throw new ModelProviderError(
-        'invalid_response',
-        'Ollama returned an incomplete response.',
-        { providerId: this.id },
-      );
+      throw new ModelProviderError('invalid_response', 'Ollama returned an incomplete response.', {
+        providerId: this.id,
+      });
     }
 
     let output: unknown;

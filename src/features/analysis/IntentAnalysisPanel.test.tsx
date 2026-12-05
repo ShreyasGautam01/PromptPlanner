@@ -52,10 +52,13 @@ describe('IntentAnalysisPanel', () => {
         });
       }
       if (String(input).endsWith('/api/tags')) {
-        return new Response(JSON.stringify({ models: [{ name: 'qwen2.5:3b', model: 'qwen2.5:3b' }] }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
+        return new Response(
+          JSON.stringify({ models: [{ name: 'qwen2.5:3b', model: 'qwen2.5:3b' }] }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
       }
 
       return new Response(
@@ -69,7 +72,12 @@ describe('IntentAnalysisPanel', () => {
       );
     });
     vi.stubGlobal('fetch', fetcher);
-    vi.stubGlobal('crypto', { randomUUID: vi.fn().mockReturnValueOnce('generated-requirement').mockReturnValueOnce('generated-assumption') });
+    vi.stubGlobal('crypto', {
+      randomUUID: vi
+        .fn()
+        .mockReturnValueOnce('generated-requirement')
+        .mockReturnValueOnce('generated-assumption'),
+    });
     const project = makeProject();
     const onSave = vi.fn(async (_nextProject: ProjectBrief) => true);
 
@@ -140,17 +148,15 @@ describe('IntentAnalysisPanel', () => {
     await screen.findByText(/connected to ollama/i);
     fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/did not match the intent-analysis schema/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /did not match the intent-analysis schema/i,
+    );
     expect(onSave).not.toHaveBeenCalled();
   });
 
   it('shows the remote endpoint warning when a non-loopback host is configured', () => {
     render(
-      <IntentAnalysisPanel
-        project={makeProject()}
-        isSaving={false}
-        onSave={async () => true}
-      />,
+      <IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={async () => true} />,
     );
     fireEvent.change(screen.getByLabelText('Ollama endpoint'), {
       target: { value: 'http://192.168.1.50:11434' },

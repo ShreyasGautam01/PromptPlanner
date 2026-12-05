@@ -13,9 +13,7 @@ function jsonResponse(value: unknown, status = 200): Response {
   });
 }
 
-function withSupportedVersion(
-  respond: (url: string, init?: RequestInit) => Promise<Response>,
-) {
+function withSupportedVersion(respond: (url: string, init?: RequestInit) => Promise<Response>) {
   return vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
 
@@ -29,9 +27,7 @@ function withSupportedVersion(
 
 describe('OllamaModelProvider', () => {
   it('normalizes a root endpoint and rejects unsafe or malformed endpoint values', () => {
-    expect(normalizeOllamaEndpoint(' http://127.0.0.1:11434/ ')).toBe(
-      'http://127.0.0.1:11434',
-    );
+    expect(normalizeOllamaEndpoint(' http://127.0.0.1:11434/ ')).toBe('http://127.0.0.1:11434');
     expect(() => normalizeOllamaEndpoint('::::')).toThrow('Enter a valid Ollama endpoint');
     expect(() => normalizeOllamaEndpoint('file:///tmp/ollama')).toThrow(
       'must be an HTTP or HTTPS origin',
@@ -169,10 +165,7 @@ describe('OllamaModelProvider', () => {
       additionalProperties: false,
     };
 
-    const result = await provider.generate<
-      { originalRequest: string },
-      { summary: string }
-    >({
+    const result = await provider.generate<{ originalRequest: string }, { summary: string }>({
       operation: 'intent-analysis',
       operationVersion: 1,
       model: 'qwen2.5:3b',

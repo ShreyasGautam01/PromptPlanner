@@ -630,4 +630,3 @@ export function addAiAnalysisProposals(
     assumptions: [...project.assumptions, ...assumptions],
   });
 }
-
