@@ -16,13 +16,13 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** Fresh clone can install dependencies and pass all configured checks.
 
 ### PP-002 — Define canonical project schema
-- [ ] Define `ProjectBrief` and nested entity types.
-- [ ] Define enums for provenance and statuses.
-- [ ] Add Zod runtime schemas.
-- [ ] Add schema version and initial migration entry point.
-- [ ] Add unit tests for valid and invalid data.
+- [x] Define `ProjectBrief` and nested entity types.
+- [x] Define enums for provenance and statuses.
+- [x] Add Zod runtime schemas.
+- [x] Add schema version and initial migration entry point.
+- [x] Add unit tests for valid and invalid data.
 
-**Execution note:** Implementation is on `feat/pp-002-project-schema`. The branch adds the version-1 schema, explicit migration entry point, cross-entity validation, and tests. Keep this task open until CI passes the dependency-backed checks.
+**Completed:** Implemented on `feat/pp-002-project-schema`. Final clean CI run [47534377732](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47534377732) passed dependency installation, formatting, typecheck, lint, 32 tests, and production build.
 
 **Acceptance:** Project data can be validated from unknown JSON; invalid model/import data cannot enter domain state.
 
