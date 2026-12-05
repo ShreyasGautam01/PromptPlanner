@@ -354,7 +354,6 @@ export const DecisionSchema = z
     }
   });
 
-
 export const ConsistencyEntityReferenceSchema = z
   .object({
     kind: z.enum(['requirement', 'decision']),

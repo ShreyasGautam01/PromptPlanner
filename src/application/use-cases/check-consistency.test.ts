@@ -138,17 +138,21 @@ describe('checkConsistency', () => {
     const project = makeProject();
     const provider = new FakeModelProvider({
       respond: () => ({
-        findings: [{
-          ...conflictingRequirements,
-          entityRefs: [
-            { kind: 'requirement', id: requirementA },
-            { kind: 'requirement', id: 'not-in-this-project' },
-          ],
-        }],
+        findings: [
+          {
+            ...conflictingRequirements,
+            entityRefs: [
+              { kind: 'requirement', id: requirementA },
+              { kind: 'requirement', id: 'not-in-this-project' },
+            ],
+          },
+        ],
       }),
     });
 
-    await expect(checkConsistency({ provider, project, model: 'test-model' })).rejects.toMatchObject({
+    await expect(
+      checkConsistency({ provider, project, model: 'test-model' }),
+    ).rejects.toMatchObject({
       code: 'invalid_response',
     });
     expect(project.consistencyFindings).toEqual([]);
@@ -158,13 +162,17 @@ describe('checkConsistency', () => {
     const project = makeProject();
     const mismatch = new FakeModelProvider({
       respond: () => ({
-        findings: [{
-          ...conflictingRequirements,
-          category: 'decision_conflict',
-        }],
+        findings: [
+          {
+            ...conflictingRequirements,
+            category: 'decision_conflict',
+          },
+        ],
       }),
     });
-    await expect(checkConsistency({ provider: mismatch, project, model: 'test-model' })).rejects.toMatchObject({
+    await expect(
+      checkConsistency({ provider: mismatch, project, model: 'test-model' }),
+    ).rejects.toMatchObject({
       code: 'invalid_response',
     });
 
@@ -180,7 +188,9 @@ describe('checkConsistency', () => {
         };
       },
     };
-    await expect(checkConsistency({ provider: truncated, project, model: 'test-model' })).rejects.toMatchObject({
+    await expect(
+      checkConsistency({ provider: truncated, project, model: 'test-model' }),
+    ).rejects.toMatchObject({
       code: 'invalid_response',
     });
   });
@@ -194,17 +204,21 @@ describe('checkConsistency', () => {
     );
     const withReview = {
       ...project,
-      consistencyFindings: [{
-        id: 'saved-consistency-finding',
-        fingerprint,
-        ...conflictingRequirements,
-        status: 'resolved',
-        reviewNote: 'The second requirement was revised to keep data local.',
-        createdAt: '2026-01-01T10:03:00.000Z',
-        updatedAt: '2026-01-01T10:04:00.000Z',
-      }],
+      consistencyFindings: [
+        {
+          id: 'saved-consistency-finding',
+          fingerprint,
+          ...conflictingRequirements,
+          status: 'resolved',
+          reviewNote: 'The second requirement was revised to keep data local.',
+          createdAt: '2026-01-01T10:03:00.000Z',
+          updatedAt: '2026-01-01T10:04:00.000Z',
+        },
+      ],
     };
-    const provider = new FakeModelProvider({ respond: () => ({ findings: [conflictingRequirements] }) });
+    const provider = new FakeModelProvider({
+      respond: () => ({ findings: [conflictingRequirements] }),
+    });
     const result = await checkConsistency({ provider, project: withReview, model: 'test-model' });
     expect(result.findings).toEqual([]);
     expect(result.duplicatesRemoved).toBe(1);
@@ -229,13 +243,15 @@ describe('checkConsistency', () => {
     };
     const provider = new FakeModelProvider({
       respond: () => ({
-        findings: [{
-          ...conflictingRequirements,
-          entityRefs: [
-            { kind: 'requirement', id: requirementA },
-            { kind: 'requirement', id: requirementC },
-          ],
-        }],
+        findings: [
+          {
+            ...conflictingRequirements,
+            entityRefs: [
+              { kind: 'requirement', id: requirementA },
+              { kind: 'requirement', id: requirementC },
+            ],
+          },
+        ],
       }),
     });
 
@@ -247,7 +263,6 @@ describe('checkConsistency', () => {
       }),
     ).rejects.toMatchObject({ code: 'invalid_response' });
   });
-
 
   it('detects a contradiction linked to two decided decisions', async () => {
     const base = makeProject();
@@ -346,5 +361,4 @@ describe('checkConsistency', () => {
       }),
     );
   });
-
 });

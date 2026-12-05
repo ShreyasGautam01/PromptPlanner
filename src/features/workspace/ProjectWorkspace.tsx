@@ -405,7 +405,11 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                   const isEditing = editingRequirementId === requirement.id;
 
                   return (
-                    <article className="workspace-item" id={'requirement-' + requirement.id} key={requirement.id}>
+                    <article
+                      className="workspace-item"
+                      id={'requirement-' + requirement.id}
+                      key={requirement.id}
+                    >
                       <div className="workspace-item-meta">
                         <span className={`status-chip status-${requirement.status}`}>
                           {labelFor(requirement.status)}
@@ -590,7 +594,6 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
             )}
           </section>
 
-
           <section className="workspace-panel" id="workspace-decisions">
             <div className="workspace-panel-heading">
               <div>
@@ -602,7 +605,10 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
             {project.decisions.length === 0 ? (
               <div className="workspace-empty">
                 <h3>No decisions recorded yet</h3>
-                <p>Decisions will appear here when a workflow records explicit alternatives and outcomes.</p>
+                <p>
+                  Decisions will appear here when a workflow records explicit alternatives and
+                  outcomes.
+                </p>
               </div>
             ) : (
               <div className="workspace-card-list">
@@ -611,7 +617,11 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                     (option) => option.id === decision.selectedOptionId,
                   );
                   return (
-                    <article className="workspace-item" id={'decision-' + decision.id} key={decision.id}>
+                    <article
+                      className="workspace-item"
+                      id={'decision-' + decision.id}
+                      key={decision.id}
+                    >
                       <div className="workspace-item-meta">
                         <span className={'status-chip status-' + decision.status}>
                           {labelFor(decision.status)}
@@ -832,10 +842,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                   </article>
                 ))}
                 {unresolvedConsistencyFindings.map((finding) => (
-                  <article
-                    className="workspace-item"
-                    key={finding.id}
-                  >
+                  <article className="workspace-item" key={finding.id}>
                     <div className="workspace-item-meta">
                       <span className="status-chip status-open">
                         Consistency · {labelFor(finding.status)}

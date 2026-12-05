@@ -493,7 +493,10 @@ describe('migrateProjectBrief', () => {
   });
 
   it('migrates version-2 projects with archive metadata and initializes consistency findings', () => {
-    const legacy: Record<string, unknown> = makeProject({ schemaVersion: 2, archivedAt: timestamp });
+    const legacy: Record<string, unknown> = makeProject({
+      schemaVersion: 2,
+      archivedAt: timestamp,
+    });
     delete legacy['consistencyFindings'];
     const migrated = migrateProjectBrief(legacy);
 
@@ -501,8 +504,6 @@ describe('migrateProjectBrief', () => {
     expect(migrated.archivedAt).toBe(timestamp);
     expect(migrated.consistencyFindings).toEqual([]);
   });
-
-
 
   it('validates finding categories, review notes, and links to real project entities', () => {
     const validFinding = {
@@ -546,13 +547,15 @@ describe('migrateProjectBrief', () => {
     expect(
       ProjectBriefSchema.safeParse({
         ...project,
-        consistencyFindings: [{
-          ...validFinding,
-          entityRefs: [
-            { kind: 'requirement', id: 'requirement-a' },
-            { kind: 'requirement', id: 'missing-requirement' },
-          ],
-        }],
+        consistencyFindings: [
+          {
+            ...validFinding,
+            entityRefs: [
+              { kind: 'requirement', id: 'requirement-a' },
+              { kind: 'requirement', id: 'missing-requirement' },
+            ],
+          },
+        ],
       }).success,
     ).toBe(false);
     expect(
@@ -562,5 +565,4 @@ describe('migrateProjectBrief', () => {
       }).success,
     ).toBe(false);
   });
-
 });

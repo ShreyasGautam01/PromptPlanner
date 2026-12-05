@@ -394,7 +394,6 @@ export function compilePromptMarkdown(projectInput: unknown): string {
     );
   }
 
-
   const consistencyFindingsForReview = project.consistencyFindings.filter(
     (finding) => finding.status === 'open' || finding.status === 'deferred',
   );
@@ -405,7 +404,9 @@ export function compilePromptMarkdown(projectInput: unknown): string {
         .map((finding) => {
           const linkedItems = finding.entityRefs.map((reference) => {
             if (reference.kind === 'requirement') {
-              const item = project.requirements.find((requirement) => requirement.id === reference.id);
+              const item = project.requirements.find(
+                (requirement) => requirement.id === reference.id,
+              );
               return item ? 'Requirement: ' + item.text : 'Requirement: ' + reference.id;
             }
             const item = project.decisions.find((decision) => decision.id === reference.id);
@@ -417,7 +418,9 @@ export function compilePromptMarkdown(projectInput: unknown): string {
             [
               { label: 'Explanation', value: finding.explanation },
               { label: 'Suggested resolution (not applied)', value: finding.suggestedResolution },
-              ...(finding.reviewNote ? [{ label: 'Deferral note', value: finding.reviewNote }] : []),
+              ...(finding.reviewNote
+                ? [{ label: 'Deferral note', value: finding.reviewNote }]
+                : []),
               { label: 'Linked items', value: linkedItems.join('\n') },
             ],
           );

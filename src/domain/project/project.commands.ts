@@ -706,7 +706,6 @@ export function addAiGapAnalysisQuestions(
   });
 }
 
-
 export interface AddAiConsistencyFindingsInput {
   findings: Array<{
     id: string;
@@ -846,4 +845,3 @@ export function deferConsistencyFinding(
     ),
   });
 }
-

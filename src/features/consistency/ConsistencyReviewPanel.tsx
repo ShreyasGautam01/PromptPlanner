@@ -22,7 +22,10 @@ function getErrorMessage(error: unknown): string {
     : 'The consistency review could not be saved. Please try again.';
 }
 
-function linkedEntityLabel(project: ProjectBrief, reference: ConsistencyFinding['entityRefs'][number]) {
+function linkedEntityLabel(
+  project: ProjectBrief,
+  reference: ConsistencyFinding['entityRefs'][number],
+) {
   if (reference.kind === 'requirement') {
     const requirement = project.requirements.find((item) => item.id === reference.id);
     return requirement ? 'Requirement: ' + requirement.text : 'Missing requirement';
@@ -32,11 +35,7 @@ function linkedEntityLabel(project: ProjectBrief, reference: ConsistencyFinding[
   return decision ? 'Decision: ' + decision.question : 'Missing decision';
 }
 
-export function ConsistencyReviewPanel({
-  project,
-  isSaving,
-  onSave,
-}: ConsistencyReviewPanelProps) {
+export function ConsistencyReviewPanel({ project, isSaving, onSave }: ConsistencyReviewPanelProps) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busyFindingId, setBusyFindingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -136,7 +135,9 @@ export function ConsistencyReviewPanel({
               </div>
             )}
             <label className="field-label" htmlFor={'consistency-note-' + finding.id}>
-              {finding.status === 'deferred' ? 'Resolution note' : 'Resolution note or reason for deferral'}
+              {finding.status === 'deferred'
+                ? 'Resolution note'
+                : 'Resolution note or reason for deferral'}
             </label>
             <textarea
               id={'consistency-note-' + finding.id}
@@ -163,7 +164,7 @@ export function ConsistencyReviewPanel({
               >
                 Mark resolved
               </button>
-{finding.status === 'open' && (
+              {finding.status === 'open' && (
                 <button
                   className="button button-small button-quiet"
                   disabled={isBusy}

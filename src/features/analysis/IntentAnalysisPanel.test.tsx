@@ -295,8 +295,10 @@ describe('IntentAnalysisPanel', () => {
           category: 'requirement_conflict',
           severity: 'high',
           title: 'Local-only storage conflicts with cloud synchronization',
-          explanation: 'One accepted requirement restricts data to this device while another requires cloud synchronization.',
-          suggestedResolution: 'Clarify whether the first release must stay local-only or may synchronize.',
+          explanation:
+            'One accepted requirement restricts data to this device while another requires cloud synchronization.',
+          suggestedResolution:
+            'Clarify whether the first release must stay local-only or may synchronize.',
           entityRefs: [
             { kind: 'requirement', id: 'consistency-local' },
             { kind: 'requirement', id: 'consistency-cloud' },
@@ -363,5 +365,4 @@ describe('IntentAnalysisPanel', () => {
       }),
     ]);
   });
-
 });

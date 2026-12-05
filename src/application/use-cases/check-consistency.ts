@@ -14,7 +14,11 @@ import {
 import { ModelProviderError, type ModelProvider, type ModelRequest } from '../ports/model-provider';
 
 const requiredText = (maxLength: number) =>
-  z.string().min(1).max(maxLength).refine((value) => value.trim().length > 0);
+  z
+    .string()
+    .min(1)
+    .max(maxLength)
+    .refine((value) => value.trim().length > 0);
 
 const ConsistencyContextRequirementSchema = z
   .object({
@@ -31,12 +35,16 @@ const ConsistencyContextDecisionSchema = z
     question: requiredText(2_000),
     context: requiredText(5_000),
     status: DecisionStatusSchema,
-    options: z.array(
-      z.object({
-        label: requiredText(300),
-        description: requiredText(3_000),
-      }).strict(),
-    ).max(12),
+    options: z
+      .array(
+        z
+          .object({
+            label: requiredText(300),
+            description: requiredText(3_000),
+          })
+          .strict(),
+      )
+      .max(12),
     selectedChoice: requiredText(2_000).optional(),
     rationale: requiredText(5_000).optional(),
   })
@@ -108,12 +116,17 @@ const ConsistencyCandidateSchema = z
     title: requiredText(800),
     explanation: requiredText(5_000),
     suggestedResolution: requiredText(3_000),
-    entityRefs: z.array(
-      z.object({
-        kind: z.enum(['requirement', 'decision']),
-        id: z.string().min(1).max(128),
-      }).strict(),
-    ).min(2).max(6),
+    entityRefs: z
+      .array(
+        z
+          .object({
+            kind: z.enum(['requirement', 'decision']),
+            id: z.string().min(1).max(128),
+          })
+          .strict(),
+      )
+      .min(2)
+      .max(6),
   })
   .strict()
   .superRefine((finding, context) => {
@@ -228,7 +241,9 @@ export function buildConsistencyCheckContext(project: ProjectBrief): Consistency
       const answerSummary = [
         question.response?.text,
         ...(selectedLabels.length > 0 ? ['Selected: ' + selectedLabels.join('; ')] : []),
-      ].filter(Boolean).join('\n');
+      ]
+        .filter(Boolean)
+        .join('\n');
       return {
         prompt: question.prompt,
         status: question.status,
@@ -255,11 +270,7 @@ export const CONSISTENCY_CHECK_JSON_SCHEMA = {
         properties: {
           category: {
             type: 'string',
-            enum: [
-              'requirement_conflict',
-              'decision_conflict',
-              'requirement_decision_conflict',
-            ],
+            enum: ['requirement_conflict', 'decision_conflict', 'requirement_decision_conflict'],
           },
           severity: { type: 'string', enum: ['low', 'medium', 'high'] },
           title: { type: 'string', minLength: 1, maxLength: 800 },
@@ -280,7 +291,14 @@ export const CONSISTENCY_CHECK_JSON_SCHEMA = {
             },
           },
         },
-        required: ['category', 'severity', 'title', 'explanation', 'suggestedResolution', 'entityRefs'],
+        required: [
+          'category',
+          'severity',
+          'title',
+          'explanation',
+          'suggestedResolution',
+          'entityRefs',
+        ],
         additionalProperties: false,
       },
     },
@@ -305,10 +323,7 @@ const CONSISTENCY_SYSTEM_PROMPT = [
   'Return one JSON object matching the supplied JSON Schema. Do not include Markdown or extra properties.',
 ].join(' ');
 
-function referenceSnapshot(
-  project: ProjectBrief,
-  reference: ConsistencyEntityReference,
-): unknown {
+function referenceSnapshot(project: ProjectBrief, reference: ConsistencyEntityReference): unknown {
   if (reference.kind === 'requirement') {
     const requirement = project.requirements.find((item) => item.id === reference.id);
     return requirement
@@ -346,9 +361,8 @@ export function createConsistencyFingerprint(
   category: ConsistencyFindingCandidate['category'],
   entityRefs: ConsistencyEntityReference[],
 ): string {
-  const orderedRefs = [...entityRefs].sort(
-    (left, right) =>
-      (left.kind + ':' + left.id).localeCompare(right.kind + ':' + right.id),
+  const orderedRefs = [...entityRefs].sort((left, right) =>
+    (left.kind + ':' + left.id).localeCompare(right.kind + ':' + right.id),
   );
   const canonical = JSON.stringify({
     category,
@@ -363,8 +377,7 @@ export function createConsistencyFingerprint(
     second = Math.imul(second ^ code, 0x85ebca6b);
   }
 
-  return (first >>> 0).toString(16).padStart(8, '0') +
-    (second >>> 0).toString(16).padStart(8, '0');
+  return (first >>> 0).toString(16).padStart(8, '0') + (second >>> 0).toString(16).padStart(8, '0');
 }
 
 export interface CheckConsistencyOptions {
@@ -412,9 +425,7 @@ export async function checkConsistency(
     );
   }
 
-  const knownRequirements = new Map(
-    options.project.requirements.map((item) => [item.id, item]),
-  );
+  const knownRequirements = new Map(options.project.requirements.map((item) => [item.id, item]));
   const knownDecisions = new Map(options.project.decisions.map((item) => [item.id, item]));
   const knownFingerprints = new Set(
     options.project.consistencyFindings.map((finding) => finding.fingerprint),
@@ -426,8 +437,7 @@ export async function checkConsistency(
     for (const reference of finding.entityRefs) {
       const requirement =
         reference.kind === 'requirement' ? knownRequirements.get(reference.id) : undefined;
-      const decision =
-        reference.kind === 'decision' ? knownDecisions.get(reference.id) : undefined;
+      const decision = reference.kind === 'decision' ? knownDecisions.get(reference.id) : undefined;
       if (!requirement && !decision) {
         throw new ModelProviderError(
           'invalid_response',

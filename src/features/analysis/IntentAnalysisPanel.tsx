@@ -89,7 +89,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisResult | null>(null);
   const [gapAnalysisSaved, setGapAnalysisSaved] = useState(false);
   const [isAnalyzingGaps, setIsAnalyzingGaps] = useState(false);
-  const [consistencyAnalysis, setConsistencyAnalysis] = useState<ConsistencyAnalysisResult | null>(null);
+  const [consistencyAnalysis, setConsistencyAnalysis] = useState<ConsistencyAnalysisResult | null>(
+    null,
+  );
   const [consistencyAnalysisSaved, setConsistencyAnalysisSaved] = useState(false);
   const [isCheckingConsistency, setIsCheckingConsistency] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -122,7 +124,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       return false;
     }
   })();
-  const isBusy = isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency || isSaving;
+  const isBusy =
+    isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency || isSaving;
   const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
 
   function updateEndpoint(value: string) {
@@ -331,7 +334,6 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       setErrorMessage(getErrorMessage(error));
     }
   }
-
 
   async function handleCheckConsistency() {
     if (!endpointIsConnected || !selectedModel) {
@@ -558,11 +560,11 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       )}
 
       <p className="workspace-hint ollama-privacy-note">
-        Intent analysis sends the original request and workflow/category metadata. Gap and consistency
-        analysis send scoped brief context containing relevant sections, requirements, decisions,
-        assumptions, and question summaries; persistence/export metadata and external references are
-        excluded. Model findings are previews until explicitly saved. Do not point this at a public or
-        untrusted Ollama server.
+        Intent analysis sends the original request and workflow/category metadata. Gap and
+        consistency analysis send scoped brief context containing relevant sections, requirements,
+        decisions, assumptions, and question summaries; persistence/export metadata and external
+        references are excluded. Model findings are previews until explicitly saved. Do not point
+        this at a public or untrusted Ollama server.
       </p>
 
       {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (
@@ -582,7 +584,6 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
           {notice}
         </p>
       )}
-
 
       {consistencyAnalysis && (
         <div className="intent-analysis-preview consistency-analysis-preview">
@@ -609,7 +610,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
               {consistencyAnalysis.findings.map((finding) => (
                 <article className="consistency-finding-card" key={finding.fingerprint}>
                   <div className="workspace-item-meta">
-                    <span className={'consistency-severity consistency-severity-' + finding.severity}>
+                    <span
+                      className={'consistency-severity consistency-severity-' + finding.severity}
+                    >
                       {finding.severity} severity
                     </span>
                     <span className="provenance-chip">{finding.category.replace(/_/g, ' ')}</span>
@@ -643,7 +646,12 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
 
           <button
             className="button button-primary"
-            disabled={isSaving || isBusy || consistencyAnalysisSaved || consistencyAnalysis.findings.length === 0}
+            disabled={
+              isSaving ||
+              isBusy ||
+              consistencyAnalysisSaved ||
+              consistencyAnalysis.findings.length === 0
+            }
             onClick={() => void handleSaveConsistencyFindings()}
             type="button"
           >

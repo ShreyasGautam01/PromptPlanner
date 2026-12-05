@@ -1747,7 +1747,6 @@ textarea:focus,
   }
 }
 
-
 /* PP-012 consistency review */
 .ollama-consistency-button {
   grid-column: 1 / -1;

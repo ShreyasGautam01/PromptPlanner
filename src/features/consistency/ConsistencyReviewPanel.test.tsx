@@ -39,7 +39,8 @@ function makeProject(): ProjectBrief {
           category: 'requirement_conflict',
           severity: 'high',
           title: 'Local-only storage conflicts with cloud synchronization',
-          explanation: 'One requirement prohibits sending data to the cloud while another requires it.',
+          explanation:
+            'One requirement prohibits sending data to the cloud while another requires it.',
           suggestedResolution: 'Decide whether synchronization is allowed or explicitly optional.',
           entityRefs: [
             { kind: 'requirement', id: 'req-local' },
@@ -140,5 +141,4 @@ describe('ConsistencyReviewPanel', () => {
       }),
     );
   });
-
 });

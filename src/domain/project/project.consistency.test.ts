@@ -124,13 +124,15 @@ describe('consistency finding domain commands', () => {
       addAiConsistencyFindings(
         makeProject(),
         {
-          findings: [{
-            ...input('finding-unknown'),
-            entityRefs: [
-              { kind: 'requirement', id: 'local-requirement' },
-              { kind: 'requirement', id: 'missing-requirement' },
-            ],
-          }],
+          findings: [
+            {
+              ...input('finding-unknown'),
+              entityRefs: [
+                { kind: 'requirement', id: 'local-requirement' },
+                { kind: 'requirement', id: 'missing-requirement' },
+              ],
+            },
+          ],
         },
         { actor: 'ai', now: '2026-01-01T10:03:00.000Z' },
       ),
@@ -139,10 +141,12 @@ describe('consistency finding domain commands', () => {
       addAiConsistencyFindings(
         makeProject(),
         {
-          findings: [{
-            ...input('finding-category'),
-            category: 'decision_conflict',
-          }],
+          findings: [
+            {
+              ...input('finding-category'),
+              category: 'decision_conflict',
+            },
+          ],
         },
         { actor: 'ai', now: '2026-01-01T10:03:00.000Z' },
       ),
