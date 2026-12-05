@@ -1,10 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../../domain/project/project.lifecycle';
-import {
-  PROJECT_SCHEMA_VERSION,
-  type ProjectBrief,
-} from '../../domain/project/project.schema';
+import { PROJECT_SCHEMA_VERSION, type ProjectBrief } from '../../domain/project/project.schema';
 import { ProjectRepositoryError } from '../../application/ports/project.repository';
 import {
   IndexedDbProjectRepository,

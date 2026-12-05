@@ -262,7 +262,11 @@ export function App({ repository }: AppProps) {
                 onChange={(event) => setRenameDraft(event.target.value)}
                 value={renameDraft}
               />
-              <button className="button button-small button-primary" disabled={isSaving} type="submit">
+              <button
+                className="button button-small button-primary"
+                disabled={isSaving}
+                type="submit"
+              >
                 {isSaving ? 'Saving…' : 'Save'}
               </button>
               <button
@@ -371,7 +375,9 @@ export function App({ repository }: AppProps) {
         </section>
       ) : loadError ? (
         <section className="state-panel storage-error" aria-labelledby="storage-error-title">
-          <span className="storage-error-mark" aria-hidden="true">!</span>
+          <span className="storage-error-mark" aria-hidden="true">
+            !
+          </span>
           <h1 id="storage-error-title">Could not load saved projects</h1>
           <p>{loadError}</p>
           <p>

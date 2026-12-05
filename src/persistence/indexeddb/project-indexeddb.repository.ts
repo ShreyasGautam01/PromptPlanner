@@ -18,8 +18,7 @@ export interface IndexedDbProjectRepositoryOptions {
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
-      reject(request.error ?? new Error('The IndexedDB request failed.'));
+    request.onerror = () => reject(request.error ?? new Error('The IndexedDB request failed.'));
   });
 }
 
@@ -67,10 +66,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
   private databasePromise: Promise<IDBDatabase> | null = null;
 
   constructor(options: IndexedDbProjectRepositoryOptions = {}) {
-    this.factory =
-      options.factory === undefined
-        ? (globalThis.indexedDB ?? null)
-        : options.factory;
+    this.factory = options.factory === undefined ? (globalThis.indexedDB ?? null) : options.factory;
     this.databaseName = options.databaseName ?? PROJECT_DATABASE_NAME;
   }
 

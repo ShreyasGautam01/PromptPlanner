@@ -202,7 +202,9 @@ describe('App', () => {
 
     renderApp(repository);
 
-    expect(await screen.findByRole('heading', { name: 'Could not load saved projects' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Could not load saved projects' }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/indexeddb is unavailable/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry loading projects' })).toBeInTheDocument();
   });
