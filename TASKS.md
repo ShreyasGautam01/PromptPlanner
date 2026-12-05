@@ -1,0 +1,154 @@
+# PromptPlanner — Implementation Backlog
+
+Use this file as the implementation queue. Keep tasks small enough to review and test independently. Do not mark a task complete until its acceptance checks have been run.
+
+## Phase 1 — Manual workbench
+
+### PP-001 — Initialize application scaffold
+- [ ] Create React + TypeScript + Vite application.
+- [ ] Add formatting/linting and strict TypeScript settings.
+- [ ] Add Vitest and Testing Library.
+- [ ] Add a minimal CI workflow for install, typecheck, lint, and tests.
+- [ ] Document exact local setup and commands in README.
+
+**Acceptance:** Fresh clone can install dependencies and pass all configured checks.
+
+### PP-002 — Define canonical project schema
+- [ ] Define `ProjectBrief` and nested entity types.
+- [ ] Define enums for provenance and statuses.
+- [ ] Add Zod runtime schemas.
+- [ ] Add schema version and initial migration entry point.
+- [ ] Add unit tests for valid and invalid data.
+
+**Acceptance:** Project data can be validated from unknown JSON; invalid model/import data cannot enter domain state.
+
+### PP-003 — Implement domain invariants
+- [ ] Preserve immutable original request.
+- [ ] Implement requirement proposal/accept/reject/defer commands.
+- [ ] Implement question answer/skip/defer commands.
+- [ ] Keep stable IDs when editing text.
+- [ ] Add unit tests for forbidden transitions.
+
+**Acceptance:** AI-generated proposal cannot be accepted except through an explicit user action.
+
+### PP-004 — Build intake and project list
+- [ ] Create project from free-form text.
+- [ ] Select Quick refinement or Deep planning.
+- [ ] Rename/archive/delete project.
+- [ ] Add empty, loading, and error states.
+
+**Acceptance:** User can create and reopen a project without any model configured.
+
+### PP-005 — Implement local persistence
+- [ ] Add repository interface.
+- [ ] Implement IndexedDB adapter.
+- [ ] Validate records when loading.
+- [ ] Add save/reload tests.
+- [ ] Handle storage failure without silently losing edits.
+
+**Acceptance:** Reload restores the last saved project; repository implementation is not imported directly by UI components.
+
+### PP-006 — Build project workspace
+- [ ] Add section navigation.
+- [ ] Add requirement editor and status/provenance display.
+- [ ] Add assumptions and unresolved-items sections.
+- [ ] Add responsive layout and keyboard navigation.
+
+**Acceptance:** User can manually edit the brief and clearly distinguish accepted requirements, proposals, and unknowns.
+
+### PP-007 — Compile and export PROMPT.md
+- [ ] Define deterministic Markdown sections.
+- [ ] Include only applicable sections.
+- [ ] Mark assumptions and unresolved decisions.
+- [ ] Add copy-to-clipboard.
+- [ ] Add Markdown download.
+- [ ] Test escaping and special characters.
+
+**Acceptance:** Export is valid, readable, and derived from canonical project data; it does not hide unresolved items.
+
+## Phase 2 — Ollama
+
+### PP-008 — Define AI provider contract
+- [ ] Define request/result/error types.
+- [ ] Add cancellation and timeout support.
+- [ ] Define capability flags for structured output and streaming.
+- [ ] Add a fake provider for deterministic tests.
+
+**Acceptance:** Application use cases can run against a fake provider without importing an Ollama SDK or endpoint.
+
+### PP-009 — Implement Ollama connection and intent analysis
+- [ ] Add endpoint configuration and connection check.
+- [ ] Add model selection/input validation.
+- [ ] Add versioned intent-analysis operation.
+- [ ] Validate structured output.
+- [ ] Display analysis as reviewable proposals.
+
+**Acceptance:** Successful analysis creates proposals; provider or validation failure leaves prior project data intact.
+
+## Phase 3 — Clarification
+
+### PP-010 — Implement gap analysis and prioritization
+- [ ] Define question and option schemas.
+- [ ] Add impact, uncertainty, and dependency fields or a documented priority representation.
+- [ ] Limit question batch size.
+- [ ] Detect duplicate questions.
+
+**Acceptance:** Questions are ordered, contextual, and can be skipped/deferred without blocking progress.
+
+### PP-011 — Build clarification and wording review UI
+- [ ] Show why each question matters.
+- [ ] Show options and trade-offs.
+- [ ] Support custom answer, skip, and defer.
+- [ ] Show original and proposed wording side-by-side.
+- [ ] Require explicit approval.
+
+**Acceptance:** Every accepted refinement is traceable to a user action and original source statement.
+
+### PP-012 — Add consistency checking
+- [ ] Define consistency report schema.
+- [ ] Detect conflicting requirements and decisions.
+- [ ] Present conflicts with links to relevant items.
+- [ ] Allow user resolution or deferral.
+
+**Acceptance:** System reports conflicts as suggestions; it does not silently rewrite either side.
+
+## Phase 4 — Exports
+
+### PP-013 — Add software-specific specification compiler
+- [ ] Generate `SPECIFICATION.md`.
+- [ ] Generate `DECISIONS.md`.
+- [ ] Generate `ACCEPTANCE.md`.
+- [ ] Generate `TASKS.md`.
+- [ ] Generate `brief.json`.
+
+**Acceptance:** Exported documents are consistent with the same project snapshot.
+
+### PP-014 — Add optional agent instruction exports
+- [ ] Generate `AGENTS.md` only for repository-specific instructions.
+- [ ] Generate Agent Skills directory only for reusable workflows.
+- [ ] Validate required Agent Skills frontmatter.
+- [ ] Add export tests.
+
+**Acceptance:** `AGENTS.md`, `SKILL.md`, and task prompts have distinct content and purposes.
+
+## Phase 5 — OpenRouter
+
+### PP-015 — Add hosted provider adapter
+- [ ] Review current OpenRouter authentication and API documentation before implementation.
+- [ ] Implement model discovery/selection with graceful unavailability.
+- [ ] Handle session-scoped credentials without persistent browser storage.
+- [ ] Add explicit hosted-data disclosure.
+- [ ] Handle rate limits, cancellation, and provider failures.
+
+**Acceptance:** User can use hosted inference knowingly; project data remains available if the provider is unavailable.
+
+## Quality gates
+
+Before each milestone is considered complete:
+
+- [ ] Typecheck passes.
+- [ ] Lint/format checks pass.
+- [ ] Relevant unit and integration tests pass.
+- [ ] Critical workflow has an end-to-end test.
+- [ ] No secrets or user content are accidentally logged.
+- [ ] README and architecture docs reflect actual implemented behavior.
