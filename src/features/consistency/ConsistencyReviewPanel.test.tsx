@@ -109,4 +109,36 @@ describe('ConsistencyReviewPanel', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/not saved/i));
     expect(project.consistencyFindings[0]?.status).toBe('open');
   });
+
+  it('allows a deferred finding to be resolved later with a resolution note', async () => {
+    const base = makeProject();
+    const project: ProjectBrief = {
+      ...base,
+      consistencyFindings: base.consistencyFindings.map((finding) => ({
+        ...finding,
+        status: 'deferred',
+        reviewNote: 'Revisit after the offline prototype.',
+      })),
+    };
+    const savedProjects: ProjectBrief[] = [];
+    const onSave = vi.fn(async (nextProject: ProjectBrief) => {
+      savedProjects.push(nextProject);
+      return true;
+    });
+
+    render(<ConsistencyReviewPanel project={project} isSaving={false} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText('Resolution note'), {
+      target: { value: 'The cloud requirement was changed to optional synchronization.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Record resolution for/ }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(savedProjects[0]?.consistencyFindings[0]).toEqual(
+      expect.objectContaining({
+        status: 'resolved',
+        reviewNote: 'The cloud requirement was changed to optional synchronization.',
+      }),
+    );
+  });
+
 });

@@ -10,7 +10,7 @@ import {
   CONSISTENCY_CHECK_OPERATION_VERSION,
   createConsistencyFingerprint,
 } from './check-consistency';
-import type { ProjectBrief } from '../../domain/project/project.schema';
+import { parseProjectBrief, type ProjectBrief } from '../../domain/project/project.schema';
 
 const timestamp = '2026-01-01T10:00:00.000Z';
 const requirementA = 'consistency-requirement-a';
@@ -246,6 +246,105 @@ describe('checkConsistency', () => {
         model: 'test-model',
       }),
     ).rejects.toMatchObject({ code: 'invalid_response' });
+  });
+
+
+  it('detects a contradiction linked to two decided decisions', async () => {
+    const base = makeProject();
+    const decisionProject = parseProjectBrief({
+      ...base,
+      revision: base.revision + 1,
+      updatedAt: '2026-01-01T10:05:00.000Z',
+      decisions: [
+        {
+          id: 'decision-offline',
+          question: 'How should the planner behave without a network?',
+          context: 'Offline operation is a core product constraint.',
+          status: 'decided',
+          options: [
+            {
+              id: 'offline-required',
+              label: 'Must work offline',
+              description: 'Core planning features remain usable without a network.',
+              advantages: ['Works during network outages.'],
+              disadvantages: ['Some features cannot rely on cloud services.'],
+            },
+            {
+              id: 'offline-optional',
+              label: 'Network required',
+              description: 'A network connection is required for core planning.',
+              advantages: ['Simpler centralized state.'],
+              disadvantages: ['Cannot be used offline.'],
+            },
+          ],
+          selectedOptionId: 'offline-required',
+          decidedAt: '2026-01-01T10:04:00.000Z',
+          relatedRequirementIds: [],
+        },
+        {
+          id: 'decision-storage',
+          question: 'Where must all planner data reside?',
+          context: 'Storage location determines privacy and synchronization.',
+          status: 'decided',
+          options: [
+            {
+              id: 'storage-local',
+              label: 'Only on this device',
+              description: 'The first release stores user data locally.',
+              advantages: ['Data remains on this device.'],
+              disadvantages: ['No automatic device synchronization.'],
+            },
+            {
+              id: 'storage-cloud',
+              label: 'Cloud service',
+              description: 'All user data must be stored remotely.',
+              advantages: ['Enables cross-device access.'],
+              disadvantages: ['Requires network access.'],
+            },
+          ],
+          selectedOptionId: 'storage-cloud',
+          decidedAt: '2026-01-01T10:05:00.000Z',
+          relatedRequirementIds: [],
+        },
+      ],
+    });
+    const provider = new FakeModelProvider({
+      respond: () => ({
+        findings: [
+          {
+            category: 'decision_conflict',
+            severity: 'high',
+            title: 'Offline requirement conflicts with mandatory cloud storage',
+            explanation:
+              'The selected offline decision requires core functionality without a network, while the selected storage decision requires all data to reside remotely.',
+            suggestedResolution:
+              'Clarify whether local storage is permitted or whether offline behavior should be reduced.',
+            entityRefs: [
+              { kind: 'decision', id: 'decision-offline' },
+              { kind: 'decision', id: 'decision-storage' },
+            ],
+          },
+        ],
+      }),
+    });
+
+    const result = await checkConsistency({
+      provider,
+      project: decisionProject,
+      model: 'test-model',
+    });
+
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]).toEqual(
+      expect.objectContaining({
+        category: 'decision_conflict',
+        severity: 'high',
+        entityRefs: [
+          { kind: 'decision', id: 'decision-offline' },
+          { kind: 'decision', id: 'decision-storage' },
+        ],
+      }),
+    );
   });
 
 });
