@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { addAiAnalysisProposals } from '../../domain/project/project.commands';
+import {
+  addAiAnalysisProposals,
+  addAiGapAnalysisQuestions,
+} from '../../domain/project/project.commands';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { ModelProviderError } from '../../application/ports/model-provider';
 import { analyzeIntent, type IntentAnalysis } from '../../application/use-cases/analyze-intent';
+import { analyzeGaps, type GapAnalysisResult } from '../../application/use-cases/analyze-gaps';
 import {
   isLoopbackOllamaEndpoint,
   normalizeOllamaEndpoint,
@@ -77,6 +81,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   const [selectedModel, setSelectedModel] = useState(preferences.model);
   const [analysis, setAnalysis] = useState<IntentAnalysis | null>(null);
   const [analysisSaved, setAnalysisSaved] = useState(false);
+  const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisResult | null>(null);
+  const [gapAnalysisSaved, setGapAnalysisSaved] = useState(false);
+  const [isAnalyzingGaps, setIsAnalyzingGaps] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const requestController = useRef<AbortController | null>(null);
@@ -107,7 +114,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       return false;
     }
   })();
-  const isBusy = isConnecting || isAnalyzing || isSaving;
+  const isBusy = isConnecting || isAnalyzing || isAnalyzingGaps || isSaving;
   const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
 
   function updateEndpoint(value: string) {
@@ -117,6 +124,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setSelectedModel('');
     setAnalysis(null);
     setAnalysisSaved(false);
+    setGapAnalysis(null);
+    setGapAnalysisSaved(false);
     setErrorMessage(null);
     setNotice(null);
   }
@@ -126,6 +135,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setPreferences((current) => ({ ...current, model: value }));
     setAnalysis(null);
     setAnalysisSaved(false);
+    setGapAnalysis(null);
+    setGapAnalysisSaved(false);
     setErrorMessage(null);
     setNotice(null);
   }
@@ -207,6 +218,105 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         requestController.current = null;
       }
       setIsAnalyzing(false);
+    }
+  }
+
+  async function handleAnalyzeGaps() {
+    if (!endpointIsConnected || !selectedModel) {
+      setErrorMessage('Connect to Ollama and select an installed model first.');
+      return;
+    }
+
+    requestController.current?.abort();
+    const controller = new AbortController();
+    requestController.current = controller;
+    setIsAnalyzingGaps(true);
+    setErrorMessage(null);
+    setNotice(null);
+    setGapAnalysis(null);
+    setGapAnalysisSaved(false);
+
+    try {
+      const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
+      const result = await analyzeGaps({
+        provider,
+        project,
+        model: selectedModel,
+        signal: controller.signal,
+      });
+
+      setGapAnalysis(result);
+      setNotice(
+        result.questions.length > 0
+          ? 'Gap analysis is ready to review. Nothing has been added to the project yet.'
+          : 'No consequential unanswered gaps were identified in the supplied project context.',
+      );
+    } catch (error) {
+      if (!(error instanceof ModelProviderError && error.code === 'cancelled')) {
+        setErrorMessage(getErrorMessage(error));
+      }
+    } finally {
+      if (requestController.current === controller) {
+        requestController.current = null;
+      }
+      setIsAnalyzingGaps(false);
+    }
+  }
+
+  async function handleSaveGapQuestions() {
+    if (!gapAnalysis || gapAnalysis.questions.length === 0 || gapAnalysisSaved) {
+      return;
+    }
+
+    setErrorMessage(null);
+    setNotice(null);
+
+    try {
+      const nextProject = addAiGapAnalysisQuestions(
+        project,
+        {
+          questions: gapAnalysis.questions.map((question) => {
+            const questionId = crypto.randomUUID();
+            const options = question.options.map((option) => ({
+              id: crypto.randomUUID(),
+              label: option.label,
+              ...(option.description ? { description: option.description } : {}),
+              tradeoffs: option.tradeoffs,
+            }));
+            const recommendedOption =
+              question.recommendedOptionIndex === undefined
+                ? undefined
+                : options[question.recommendedOptionIndex];
+
+            return {
+              id: questionId,
+              prompt: question.prompt,
+              whyItMatters: question.whyItMatters,
+              responseType: question.responseType,
+              priority: question.priority,
+              options,
+              ...(recommendedOption ? { recommendedOptionId: recommendedOption.id } : {}),
+              relatedRequirementIds: question.relatedRequirementIds,
+            };
+          }),
+        },
+        commandContext(),
+      );
+
+      if (await onSave(nextProject)) {
+        setGapAnalysisSaved(true);
+        setNotice(
+          'Saved ' +
+            gapAnalysis.questions.length +
+            ' open clarification question(s). Answer, skip, or defer them in the Clarifications section.',
+        );
+      } else {
+        setErrorMessage(
+          'The gap analysis is still available, but its questions were not saved. Retry after resolving the storage error.',
+        );
+      }
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
     }
   }
 
@@ -318,9 +428,17 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         >
           {isAnalyzing ? 'Analyzing…' : 'Analyze original request'}
         </button>
+        <button
+          className="button button-quiet ollama-gap-analysis-button"
+          disabled={!endpointIsConnected || !selectedModel || isBusy}
+          onClick={() => void handleAnalyzeGaps()}
+          type="button"
+        >
+          {isAnalyzingGaps ? 'Finding gaps…' : 'Find clarification gaps'}
+        </button>
       </div>
 
-      {(isConnecting || isAnalyzing) && (
+      {(isConnecting || isAnalyzing || isAnalyzingGaps) && (
         <button
           className="button button-small button-quiet ollama-cancel-button"
           onClick={() => requestController.current?.abort()}
@@ -331,9 +449,11 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       )}
 
       <p className="workspace-hint ollama-privacy-note">
-        Only the original request and its workflow/category metadata are sent when you run analysis.
-        Project records are not uploaded as a whole. Do not point this at a public or untrusted
-        Ollama server.
+        Intent analysis sends the original request and workflow/category metadata. Gap analysis
+        sends a scoped brief context containing relevant sections, requirements, decisions,
+        assumptions, and existing question summaries; persistence metadata, references, and
+        unrelated project fields are excluded. Do not point this at a public or untrusted Ollama
+        server.
       </p>
 
       {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (
@@ -352,6 +472,99 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         <p className="export-feedback" role="status">
           {notice}
         </p>
+      )}
+
+      {gapAnalysis && (
+        <div className="intent-analysis-preview gap-analysis-preview">
+          <div className="workspace-panel-heading">
+            <div>
+              <span className="section-kicker">Prioritized gap analysis</span>
+              <h3>Review clarification questions</h3>
+            </div>
+            <span className="project-count">{gapAnalysis.questions.length} questions</span>
+          </div>
+
+          <p className="workspace-hint">
+            {gapAnalysis.duplicatesRemoved} duplicate candidate(s) removed. The priority score is
+            calculated in the application from impact, dependency, and uncertainty; the model does
+            not choose its own ranking score.
+          </p>
+
+          {gapAnalysis.questions.length === 0 ? (
+            <div className="workspace-empty">
+              <h3>No consequential gaps identified</h3>
+              <p>You can continue manually or export the current brief without adding questions.</p>
+            </div>
+          ) : (
+            <div className="clarification-list">
+              {gapAnalysis.questions.map((question, index) => (
+                <article className="clarification-card" key={index}>
+                  <div className="workspace-item-meta">
+                    <span className="status-chip status-open">
+                      Priority {question.priorityScore}/30
+                    </span>
+                    <span className="provenance-chip">
+                      Impact {question.priority.impact}/5 · Dependency{' '}
+                      {question.priority.dependency}/5 · Uncertainty {question.priority.uncertainty}
+                      /5
+                    </span>
+                  </div>
+                  <div className="clarification-card-heading">
+                    <h3>{question.prompt}</h3>
+                    <span className="clarification-type">
+                      {question.responseType.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                  <p className="clarification-why">
+                    <strong>Why this matters</strong>
+                    {question.whyItMatters}
+                  </p>
+                  {question.options.length > 0 && (
+                    <div className="clarification-options">
+                      {question.options.map((option, optionIndex) => (
+                        <div className="clarification-option" key={optionIndex}>
+                          <span className="clarification-option-copy">
+                            <span className="clarification-option-title">
+                              <strong>{option.label}</strong>
+                              {question.recommendedOptionIndex === optionIndex && (
+                                <span className="recommended-label">Recommended</span>
+                              )}
+                            </span>
+                            {option.description && <span>{option.description}</span>}
+                            {option.tradeoffs.length > 0 && (
+                              <span className="clarification-tradeoffs">
+                                <strong>Trade-offs</strong>
+                                <ul>
+                                  {option.tradeoffs.map((tradeoff, tradeoffIndex) => (
+                                    <li key={tradeoffIndex}>{tradeoff}</li>
+                                  ))}
+                                </ul>
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+
+          <button
+            className="button button-primary"
+            disabled={isSaving || isBusy || gapAnalysisSaved || gapAnalysis.questions.length === 0}
+            onClick={() => void handleSaveGapQuestions()}
+            type="button"
+          >
+            {gapAnalysisSaved ? 'Clarification questions saved' : 'Save clarification questions'}
+          </button>
+          {gapAnalysisSaved && (
+            <p className="workspace-hint">
+              Questions are now open items. The model has not answered, skipped, or deferred them.
+            </p>
+          )}
+        </div>
       )}
 
       {analysis && (

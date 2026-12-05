@@ -116,13 +116,17 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** Questions are ordered, contextual, and can be skipped/deferred without blocking progress.
 
 ### PP-011 — Build clarification and wording review UI
-- [ ] Show why each question matters.
-- [ ] Show options and trade-offs.
-- [ ] Support custom answer, skip, and defer.
-- [ ] Show original and proposed wording side-by-side.
-- [ ] Require explicit approval.
+- [x] Show why each question matters.
+- [x] Show options and trade-offs.
+- [x] Support custom answer, skip, and defer.
+- [x] Show original and proposed wording side-by-side.
+- [x] Require explicit approval.
 
-**Acceptance:** Every accepted refinement is traceable to a user action and original source statement.
+**Completed:** Implemented on `feat/pp-011-clarification-ui`. The workspace now previews scoped Ollama gap analysis before an explicit save, then displays saved questions in priority order with impact/dependency/uncertainty, rationale, options, trade-offs, and any model recommendation. Users can answer with one/multiple choices or custom text, edit an answer, skip, or defer; each action persists one user-authored project revision, and skipped/deferred items are never treated as answers. AI-proposed requirements show the immutable original request beside the current proposed wording; the first wording is retained on edit. Editing an already-approved AI proposal returns it to proposed status and requires approval again.
+
+**Acceptance:** Every accepted refinement remains traceable to the immutable original request and an explicit user approval action.
+
+**Review:** Implementation is in [PR #12](https://github.com/ShreyasGautam01/PromptPlanner/pull/12). Final documentation-inclusive CI [run #47568826876](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47568826876) passed formatting, typecheck, lint, 164 tests across 16 files, and the production build.
 
 ### PP-012 — Add consistency checking
 - [ ] Define consistency report schema.

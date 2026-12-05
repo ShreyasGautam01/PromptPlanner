@@ -38,3 +38,16 @@ Accepted requirements and decided decisions appear in approved sections. Propose
 User-authored plain text is escaped so Markdown punctuation cannot introduce headings, links, HTML, or new list structure. The original request uses a dynamically sized code fence so embedded backticks cannot close its block. The preview is rendered as text, not interpreted HTML.
 
 Copy uses the browser Clipboard API when available and a document-command fallback otherwise. Download creates a `text/markdown` Blob and derives a sanitized `.md` filename from the project title. Both actions are local to the browser; neither transmits project content.
+
+
+## Clarifications
+
+The Ollama panel can run the versioned gap-analysis operation against a scoped project context. The result is previewed before a separate save action assigns stable IDs and stores the questions as open items. The gap-analysis context includes the original request, applicable brief sections, requirement text/provenance/status, decisions, assumptions, and existing question/answer summaries; it excludes persistence/export metadata and references.
+
+The Clarifications panel sorts saved questions by the deterministic PP-010 priority score. Each card explains why the question matters, displays its options and trade-offs, marks any model recommendation without selecting it automatically, and shows its priority dimensions. A user can answer with custom text, one option, or multiple options; a saved answer can be edited. Open questions can be skipped or deferred, and deferred questions can be answered or skipped. These are independent user actions. No question blocks editing or export.
+
+Every change uses the corresponding user-only domain command and is displayed as saved only after the repository write succeeds. AI question generation and saving do not answer, skip, or defer questions.
+
+## Wording review
+
+AI-proposed requirements display the immutable original request alongside the current proposed wording. This is source context, not a claim that the proposal is a verbatim excerpt. Editing retains the first AI wording in the originalText field. The user must separately approve a proposal; editing an already-approved AI proposal returns it to proposed status so the revised wording requires a fresh approval.
