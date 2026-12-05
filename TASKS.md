@@ -38,10 +38,12 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** AI-generated proposal cannot be accepted except through an explicit user action.
 
 ### PP-004 — Build intake and project list
-- [ ] Create project from free-form text.
-- [ ] Select Quick refinement or Deep planning.
-- [ ] Rename/archive/delete project.
-- [ ] Add empty, loading, and error states.
+- [x] Create project from free-form text.
+- [x] Select Quick refinement or Deep planning.
+- [x] Rename/archive/delete project.
+- [x] Add empty, loading, and error states.
+
+**Completed:** Implemented on `feat/pp-004-intake-project-list`. Clean PR CI [run #47552748922](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47552748922) passed dependency installation, Prettier, TypeScript typecheck, ESLint, 79 tests, and production build. Projects are reopenable during the active session; reload recovery remains PP-005.
 
 **Acceptance:** User can create and reopen a project without any model configured.
 
