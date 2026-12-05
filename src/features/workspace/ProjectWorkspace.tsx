@@ -425,13 +425,19 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                           }}
                         >
                           {requirement.provenance === 'ai_proposed' ? (
-                            <div className="requirement-wording-comparison" aria-label="Original and proposed wording editor">
+                            <div
+                              className="requirement-wording-comparison"
+                              aria-label="Original and proposed wording editor"
+                            >
                               <div className="requirement-wording-column">
                                 <span className="field-label">Original user request</span>
                                 <p>{project.originalRequest}</p>
                               </div>
                               <div className="requirement-wording-column">
-                                <label className="field-label" htmlFor={`edit-requirement-${requirement.id}`}>
+                                <label
+                                  className="field-label"
+                                  htmlFor={`edit-requirement-${requirement.id}`}
+                                >
                                   Revised requirement wording
                                 </label>
                                 <textarea
@@ -445,7 +451,10 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                             </div>
                           ) : (
                             <>
-                              <label className="field-label" htmlFor={`edit-requirement-${requirement.id}`}>
+                              <label
+                                className="field-label"
+                                htmlFor={`edit-requirement-${requirement.id}`}
+                              >
                                 Requirement wording
                               </label>
                               <textarea
@@ -478,14 +487,19 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                       ) : (
                         <>
                           {requirement.provenance === 'ai_proposed' ? (
-                            <div className="requirement-wording-comparison" aria-label="Original and proposed wording">
+                            <div
+                              className="requirement-wording-comparison"
+                              aria-label="Original and proposed wording"
+                            >
                               <div className="requirement-wording-column">
                                 <span className="field-label">Original user request</span>
                                 <p>{project.originalRequest}</p>
                               </div>
                               <div className="requirement-wording-column">
                                 <span className="field-label">
-                                  {requirement.status === 'accepted' ? 'Approved requirement wording' : 'AI-proposed requirement wording'}
+                                  {requirement.status === 'accepted'
+                                    ? 'Approved requirement wording'
+                                    : 'AI-proposed requirement wording'}
                                 </span>
                                 <p>{requirement.text}</p>
                               </div>
@@ -495,7 +509,8 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                           )}
                           {requirement.originalText && (
                             <p className="original-wording">
-                              Initial AI wording, preserved before your first edit: {requirement.originalText}
+                              Initial AI wording, preserved before your first edit:{' '}
+                              {requirement.originalText}
                             </p>
                           )}
                           {requirement.rationale && (

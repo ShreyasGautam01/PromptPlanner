@@ -51,9 +51,7 @@ describe('AI-proposed wording approval', () => {
       }),
     );
     expect(accepted.requirements[0]?.status).toBe('accepted');
-    expect(edited.originalRequest).toBe(
-      'Build a local-first study planner with weekly plans.',
-    );
+    expect(edited.originalRequest).toBe('Build a local-first study planner with weekly plans.');
   });
 
   it('keeps a directly user-provided accepted requirement accepted when edited', () => {

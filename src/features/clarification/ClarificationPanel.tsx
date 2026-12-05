@@ -5,10 +5,7 @@ import {
   skipQuestion,
   type DomainCommandContext,
 } from '../../domain/project/project.commands';
-import type {
-  ClarificationQuestion,
-  ProjectBrief,
-} from '../../domain/project/project.schema';
+import type { ClarificationQuestion, ProjectBrief } from '../../domain/project/project.schema';
 
 interface ClarificationPanelProps {
   project: ProjectBrief;
@@ -27,9 +24,7 @@ function commandContext(): DomainCommandContext {
 
 function questionPriorityScore(question: ClarificationQuestion): number {
   return (
-    question.priority.impact * 3 +
-    question.priority.dependency * 2 +
-    question.priority.uncertainty
+    question.priority.impact * 3 + question.priority.dependency * 2 + question.priority.uncertainty
   );
 }
 
@@ -46,11 +41,7 @@ function getErrorMessage(error: unknown): string {
     : 'The clarification could not be saved. Please try again.';
 }
 
-export function ClarificationPanel({
-  project,
-  isSaving,
-  onSave,
-}: ClarificationPanelProps) {
+export function ClarificationPanel({ project, isSaving, onSave }: ClarificationPanelProps) {
   const [drafts, setDrafts] = useState<Record<string, AnswerDraft>>({});
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [busyQuestionId, setBusyQuestionId] = useState<string | null>(null);
@@ -71,10 +62,7 @@ export function ClarificationPanel({
     return drafts[question.id] ?? initialDraft(question);
   }
 
-  function updateDraft(
-    question: ClarificationQuestion,
-    patch: Partial<AnswerDraft>,
-  ): void {
+  function updateDraft(question: ClarificationQuestion, patch: Partial<AnswerDraft>): void {
     setDrafts((current) => ({
       ...current,
       [question.id]: {
@@ -155,11 +143,7 @@ export function ClarificationPanel({
     );
   }
 
-  function toggleOption(
-    question: ClarificationQuestion,
-    optionId: string,
-    checked: boolean,
-  ): void {
+  function toggleOption(question: ClarificationQuestion, optionId: string, checked: boolean): void {
     const current = getDraft(question).selectedOptionIds;
     const next =
       question.responseType === 'multiple_choice'
@@ -190,9 +174,7 @@ export function ClarificationPanel({
           <span className={'status-chip status-' + question.status}>
             {question.status.replace(/_/g, ' ')}
           </span>
-          <span className="provenance-chip">
-            Priority {questionPriorityScore(question)}/30
-          </span>
+          <span className="provenance-chip">Priority {questionPriorityScore(question)}/30</span>
           {question.recommendedOptionId && (
             <span className="provenance-chip">Recommendation available</span>
           )}
@@ -200,9 +182,7 @@ export function ClarificationPanel({
 
         <div className="clarification-card-heading">
           <h3>{question.prompt}</h3>
-          <span className="clarification-type">
-            {question.responseType.replace(/_/g, ' ')}
-          </span>
+          <span className="clarification-type">{question.responseType.replace(/_/g, ' ')}</span>
         </div>
 
         <p className="clarification-why">
@@ -257,16 +237,12 @@ export function ClarificationPanel({
                         onChange={(event) =>
                           toggleOption(question, option.id, event.currentTarget.checked)
                         }
-                        type={
-                          question.responseType === 'multiple_choice' ? 'checkbox' : 'radio'
-                        }
+                        type={question.responseType === 'multiple_choice' ? 'checkbox' : 'radio'}
                       />
                       <span className="clarification-option-copy">
                         <span className="clarification-option-title">
                           <strong>{option.label}</strong>
-                          {isRecommended && (
-                            <span className="recommended-label">Recommended</span>
-                          )}
+                          {isRecommended && <span className="recommended-label">Recommended</span>}
                         </span>
                         {option.description && <span>{option.description}</span>}
                         {option.tradeoffs.length > 0 && (
@@ -287,10 +263,7 @@ export function ClarificationPanel({
             )}
 
             <div className="form-field">
-              <label
-                className="field-label"
-                htmlFor={'question-answer-' + question.id}
-              >
+              <label className="field-label" htmlFor={'question-answer-' + question.id}>
                 {question.responseType === 'free_text'
                   ? 'Your answer'
                   : 'Additional context or custom answer'}

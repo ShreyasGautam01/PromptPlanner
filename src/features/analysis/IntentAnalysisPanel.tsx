@@ -221,7 +221,6 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     }
   }
 
-
   async function handleAnalyzeGaps() {
     if (!endpointIsConnected || !selectedModel) {
       setErrorMessage('Connect to Ollama and select an installed model first.');
@@ -296,9 +295,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
               responseType: question.responseType,
               priority: question.priority,
               options,
-              ...(recommendedOption
-                ? { recommendedOptionId: recommendedOption.id }
-                : {}),
+              ...(recommendedOption ? { recommendedOptionId: recommendedOption.id } : {}),
               relatedRequirementIds: question.relatedRequirementIds,
             };
           }),
@@ -452,10 +449,11 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       )}
 
       <p className="workspace-hint ollama-privacy-note">
-        Intent analysis sends the original request and workflow/category metadata. Gap analysis sends a scoped
-        brief context containing relevant sections, requirements, decisions, assumptions, and existing question
-        summaries; persistence metadata, references, and unrelated project fields are excluded. Do not point this
-        at a public or untrusted Ollama server.
+        Intent analysis sends the original request and workflow/category metadata. Gap analysis
+        sends a scoped brief context containing relevant sections, requirements, decisions,
+        assumptions, and existing question summaries; persistence metadata, references, and
+        unrelated project fields are excluded. Do not point this at a public or untrusted Ollama
+        server.
       </p>
 
       {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (
@@ -476,7 +474,6 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         </p>
       )}
 
-
       {gapAnalysis && (
         <div className="intent-analysis-preview gap-analysis-preview">
           <div className="workspace-panel-heading">
@@ -484,9 +481,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
               <span className="section-kicker">Prioritized gap analysis</span>
               <h3>Review clarification questions</h3>
             </div>
-            <span className="project-count">
-              {gapAnalysis.questions.length} questions
-            </span>
+            <span className="project-count">{gapAnalysis.questions.length} questions</span>
           </div>
 
           <p className="workspace-hint">
@@ -509,8 +504,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
                       Priority {question.priorityScore}/30
                     </span>
                     <span className="provenance-chip">
-                      Impact {question.priority.impact}/5 · Dependency {question.priority.dependency}/5 ·
-                      Uncertainty {question.priority.uncertainty}/5
+                      Impact {question.priority.impact}/5 · Dependency{' '}
+                      {question.priority.dependency}/5 · Uncertainty {question.priority.uncertainty}
+                      /5
                     </span>
                   </div>
                   <div className="clarification-card-heading">
@@ -557,12 +553,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
 
           <button
             className="button button-primary"
-            disabled={
-              isSaving ||
-              isBusy ||
-              gapAnalysisSaved ||
-              gapAnalysis.questions.length === 0
-            }
+            disabled={isSaving || isBusy || gapAnalysisSaved || gapAnalysis.questions.length === 0}
             onClick={() => void handleSaveGapQuestions()}
             type="button"
           >

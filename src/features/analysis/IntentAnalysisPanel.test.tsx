@@ -40,9 +40,6 @@ const intentAnalysis = {
 afterEach(() => {
   window.localStorage.clear();
   vi.unstubAllGlobals();
-
-
-
 });
 
 describe('IntentAnalysisPanel', () => {
@@ -254,7 +251,11 @@ describe('IntentAnalysisPanel', () => {
     await screen.findByText(/connected to ollama/i);
 
     fireEvent.click(screen.getByRole('button', { name: 'Find clarification gaps' }));
-    expect(await screen.findByText('Storage determines privacy, portability, and synchronization behavior.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Storage determines privacy, portability, and synchronization behavior.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText('No automatic synchronization across devices.')).toBeInTheDocument();
     expect(onSave).not.toHaveBeenCalled();
 
