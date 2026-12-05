@@ -394,6 +394,55 @@ export function compilePromptMarkdown(projectInput: unknown): string {
     );
   }
 
+
+  const consistencyFindingsForReview = project.consistencyFindings.filter(
+    (finding) => finding.status === 'open' || finding.status === 'deferred',
+  );
+  if (consistencyFindingsForReview.length > 0) {
+    document.push(
+      '## Consistency findings requiring review',
+      consistencyFindingsForReview
+        .map((finding) => {
+          const linkedItems = finding.entityRefs.map((reference) => {
+            if (reference.kind === 'requirement') {
+              const item = project.requirements.find((requirement) => requirement.id === reference.id);
+              return item ? 'Requirement: ' + item.text : 'Requirement: ' + reference.id;
+            }
+            const item = project.decisions.find((decision) => decision.id === reference.id);
+            return item ? 'Decision: ' + item.question : 'Decision: ' + reference.id;
+          });
+          return formatBullet(
+            finding.status + ' · ' + finding.severity + ' severity',
+            finding.title,
+            [
+              { label: 'Explanation', value: finding.explanation },
+              { label: 'Suggested resolution (not applied)', value: finding.suggestedResolution },
+              ...(finding.reviewNote ? [{ label: 'Deferral note', value: finding.reviewNote }] : []),
+              { label: 'Linked items', value: linkedItems.join('\\n') },
+            ],
+          );
+        })
+        .join('\\n'),
+    );
+  }
+
+  const resolvedConsistencyFindings = project.consistencyFindings.filter(
+    (finding) => finding.status === 'resolved',
+  );
+  if (resolvedConsistencyFindings.length > 0) {
+    document.push(
+      '## Resolved consistency findings',
+      resolvedConsistencyFindings
+        .map((finding) =>
+          formatBullet('Resolved by user', finding.title, [
+            { label: 'Resolution note', value: finding.reviewNote ?? '' },
+            { label: 'Original explanation', value: finding.explanation },
+          ]),
+        )
+        .join('\\n'),
+    );
+  }
+
   if (project.references.length > 0) {
     document.push('## References', project.references.map(renderReference).join('\n'));
   }

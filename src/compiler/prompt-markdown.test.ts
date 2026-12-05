@@ -276,6 +276,7 @@ function makeProject(): ProjectBrief {
       },
     ],
     exportHistory: [],
+    consistencyFindings: [],
   });
 }
 
@@ -398,4 +399,74 @@ describe('compilePromptMarkdown', () => {
     expect(markdown).not.toContain('## Accepted requirements');
     expect(() => compilePromptMarkdown({ id: 'not-a-project' })).toThrow();
   });
+
+  it('exports unresolved and resolved consistency findings with their user review state', () => {
+    const project = parseProjectBrief({
+      ...makeProject(),
+      requirements: [
+        {
+          id: 'requirement-local',
+          text: 'Data stays on this device.',
+          provenance: 'user',
+          status: 'accepted',
+          referenceIds: [],
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+        {
+          id: 'requirement-sync',
+          text: 'Data synchronizes to cloud storage.',
+          provenance: 'user',
+          status: 'accepted',
+          referenceIds: [],
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+      ],
+      consistencyFindings: [
+        {
+          id: 'finding-deferred',
+          fingerprint: '0123456789abcdef',
+          category: 'requirement_conflict',
+          severity: 'high',
+          title: 'Offline-only data conflicts with cloud synchronization',
+          explanation: 'The two accepted requirements cannot both hold.',
+          suggestedResolution: 'Clarify whether synchronization is permitted.',
+          entityRefs: [
+            { kind: 'requirement', id: 'requirement-local' },
+            { kind: 'requirement', id: 'requirement-sync' },
+          ],
+          status: 'deferred',
+          reviewNote: 'Revisit after the offline prototype.',
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+        {
+          id: 'finding-resolved',
+          fingerprint: 'fedcba9876543210',
+          category: 'requirement_conflict',
+          severity: 'medium',
+          title: 'Resolved scope mismatch',
+          explanation: 'Two requirements previously described different user scopes.',
+          suggestedResolution: 'Select one scope.',
+          entityRefs: [
+            { kind: 'requirement', id: 'requirement-local' },
+            { kind: 'requirement', id: 'requirement-sync' },
+          ],
+          status: 'resolved',
+          reviewNote: 'The cloud requirement was revised to make synchronization optional.',
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+      ],
+    });
+
+    const markdown = compilePromptMarkdown(project);
+    expect(markdown).toContain('## Consistency findings requiring review');
+    expect(markdown).toContain('deferred · high severity');
+    expect(markdown).toContain('Revisit after the offline prototype.');
+    expect(markdown).toContain('## Resolved consistency findings');
+    expect(markdown).toContain('The cloud requirement was revised to make synchronization optional.');
+  });
+
 });
