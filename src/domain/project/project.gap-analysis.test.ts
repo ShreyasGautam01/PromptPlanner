@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from './project.lifecycle';
-import { addAiGapAnalysisQuestions, addUserRequirement } from './project.commands';
+import {
+  addAiGapAnalysisQuestions,
+  addUserRequirement,
+  deferQuestion,
+  skipQuestion,
+} from './project.commands';
 import type { ProjectBrief } from './project.schema';
 
 const createdAt = '2026-01-01T10:00:00.000Z';
@@ -159,6 +164,32 @@ describe('addAiGapAnalysisQuestions', () => {
         { actor: 'ai', now: '2026-01-01T10:02:00.000Z' },
       ),
     ).toThrowError(expect.objectContaining({ code: 'invalid_transition' }));
+  });
+
+  it('keeps generated questions independently deferrable or skippable', () => {
+    const project = addAiGapAnalysisQuestions(
+      makeProject(),
+      {
+        questions: [
+          questionInput('deferable-question', 'Which storage strategy should be used?'),
+          questionInput('skippable-question', 'Which backup schedule is required?'),
+        ],
+      },
+      { actor: 'ai', now: '2026-01-01T10:02:00.000Z' },
+    );
+    const deferred = deferQuestion(
+      project,
+      'deferable-question',
+      { actor: 'user', now: '2026-01-01T10:03:00.000Z' },
+    );
+    const skipped = skipQuestion(
+      deferred,
+      'skippable-question',
+      { actor: 'user', now: '2026-01-01T10:04:00.000Z' },
+    );
+
+    expect(skipped.questions.map((question) => question.status)).toEqual(['deferred', 'skipped']);
+    expect(skipped.revision).toBe(project.revision + 2);
   });
 
   it('rejects invalid requirement links and invalid choice option structures', () => {
