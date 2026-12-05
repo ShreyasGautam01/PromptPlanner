@@ -395,7 +395,10 @@ describe('App', () => {
     await repository.save(project);
 
     const previousClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-    const writeText = vi.fn((_text: string) => Promise.resolve());
+    const writeText = vi.fn((markdown: string) => {
+      expect(markdown).toContain('# Export copy test');
+      return Promise.resolve();
+    });
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText },
@@ -434,7 +437,10 @@ describe('App', () => {
 
     const previousCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
     const previousRevokeObjectURL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
-    const createObjectURL = vi.fn((_blob: Blob) => 'blob:promptplanner-download-test');
+    const createObjectURL = vi.fn((blob: Blob) => {
+      expect(blob.type).toBe('text/markdown;charset=utf-8');
+      return 'blob:promptplanner-download-test';
+    });
     const revokeObjectURL = vi.fn();
     const downloadedFiles: string[] = [];
     const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
