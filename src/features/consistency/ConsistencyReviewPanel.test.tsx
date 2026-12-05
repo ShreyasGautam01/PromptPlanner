@@ -96,8 +96,9 @@ describe('ConsistencyReviewPanel', () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(savedProjects[0]?.consistencyFindings[0]).toEqual(
-      expect.objectContaining({ status: 'deferred', reviewNote: undefined }),
+      expect.objectContaining({ status: 'deferred' }),
     );
+    expect(savedProjects[0]?.consistencyFindings[0]).not.toHaveProperty('reviewNote');
   });
 
   it('does not display the new status when repository persistence fails', async () => {

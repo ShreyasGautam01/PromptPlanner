@@ -464,7 +464,7 @@ describe('compilePromptMarkdown', () => {
     const markdown = compilePromptMarkdown(project);
     expect(markdown).toContain('## Consistency findings requiring review');
     expect(markdown).toContain('deferred · high severity');
-    expect(markdown).toContain('Revisit after the offline prototype.');
+    expect(markdown).toContain('Revisit after the offline prototype\\.');
     expect(markdown).toContain('## Resolved consistency findings');
     expect(markdown).toContain(
       'The cloud requirement was revised to make synchronization optional.',
