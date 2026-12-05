@@ -198,11 +198,9 @@ describe('checkConsistency', () => {
 
   it('removes a finding already saved to the project', async () => {
     const project = makeProject();
-    const fingerprint = createConsistencyFingerprint(
-      project,
-      'requirement_conflict',
-      [...conflictingRequirements.entityRefs],
-    );
+    const fingerprint = createConsistencyFingerprint(project, 'requirement_conflict', [
+      ...conflictingRequirements.entityRefs,
+    ]);
     const withReview: ProjectBrief = {
       ...project,
       consistencyFindings: [
