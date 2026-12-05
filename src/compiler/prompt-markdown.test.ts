@@ -373,7 +373,7 @@ describe('compilePromptMarkdown', () => {
     const markdown = compilePromptMarkdown(project);
 
     expect(markdown).toContain('````text');
-    expect(markdown).toContain('Request\\n```\\n# Still plain text\\n```');
+    expect(markdown.replace(/\r\n?/g, '\n')).toContain('Request\n```\n# Still plain text\n```');
     expect(markdown).not.toContain('*bold* [link](javascript:alert(1))');
     expect(markdown).toContain(
       '\\*bold\\* \\[link\\]\\(javascript:alert\\(1\\)\\) \\| \\<script\\>alert\\(1\\)\\</script\\>',
