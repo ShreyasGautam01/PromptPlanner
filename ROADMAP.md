@@ -1,0 +1,125 @@
+# PromptPlanner — Delivery Roadmap
+
+The roadmap is organized around demonstrable vertical slices. A phase is complete only when its acceptance checks pass; a directory or UI mock alone does not count as completion.
+
+## Phase 0 — Specification foundation
+
+**Goal:** Establish a stable source of truth before implementation.
+
+Deliverables:
+- Product requirements and acceptance criteria.
+- Architecture boundaries and provider strategy.
+- Canonical data model proposal.
+- Agent instructions and architecture decision records.
+- Initial task backlog.
+
+Exit criteria:
+- Product scope and non-goals are explicit.
+- Critical data invariants are documented.
+- First implementation slice is bounded and testable.
+
+## Phase 1 — Usable manual workbench
+
+**Goal:** A user can create, edit, save, resume, and export a project without any AI provider.
+
+Deliverables:
+- React/TypeScript/Vite foundation.
+- Responsive application shell.
+- New-project intake screen.
+- Project workspace and section navigation.
+- Initial `ProjectBrief` Zod schema.
+- IndexedDB repository adapter.
+- Manual editing of requirements and decisions.
+- Deterministic `PROMPT.md` compiler.
+- Copy and Markdown download.
+
+Exit criteria:
+- Manual workflow works from creation through export.
+- Reload restores a project.
+- Original request and provenance invariants are tested.
+- No model API is required.
+
+## Phase 2 — First local AI vertical slice
+
+**Goal:** Ollama can analyze an initial request and return a validated interpretation.
+
+Deliverables:
+- Provider interface.
+- Ollama adapter and connection test.
+- Versioned intent-analysis prompt and schema.
+- Validation and bounded error recovery.
+- UI to review AI interpretation as proposals.
+
+Exit criteria:
+- Valid response becomes proposed project data.
+- Invalid/unavailable response leaves project unchanged.
+- User must explicitly accept proposed requirements.
+
+## Phase 3 — Adaptive clarification
+
+**Goal:** The app asks useful, prioritized questions and incorporates reviewed answers.
+
+Deliverables:
+- Gap-analysis operation.
+- Question/option schema.
+- Clarification interface.
+- Answer/custom answer/skip/defer actions.
+- Requirement wording comparison and approval.
+- Basic contradiction reporting.
+
+Exit criteria:
+- User can complete a meaningful deep-planning flow.
+- Low-impact questions do not block export.
+- All proposals retain provenance and approval status.
+
+## Phase 4 — Software planning and package export
+
+**Goal:** Generate a useful software specification package.
+
+Deliverables:
+- Software-specific sections and templates.
+- Decision explanations and trade-off comparisons.
+- Acceptance-criteria generation and review.
+- Multi-file Markdown ZIP export.
+- Conditional `AGENTS.md` generation.
+- Optional Agent Skill export when explicitly requested.
+
+Exit criteria:
+- Export contains only applicable sections.
+- Unresolved items are clearly marked.
+- `AGENTS.md` and `SKILL.md` follow their distinct purposes.
+
+## Phase 5 — Hosted model provider
+
+**Goal:** Users can optionally connect a hosted model provider.
+
+Deliverables:
+- OpenRouter adapter.
+- Explicit provider/model selection and disclosure.
+- Session-scoped credential handling.
+- Retry/cancel/rate-limit behavior.
+- Provider diagnostics and manual fallback.
+
+Exit criteria:
+- No provider key is persisted in local project storage.
+- Users know when project content leaves the device.
+- Hosted provider failure does not corrupt project state.
+
+## Phase 6 — Quality and expansion
+
+**Goal:** Improve reliability using representative evaluation rather than intuition alone.
+
+Potential deliverables:
+- Promptfoo or equivalent evaluation harness.
+- Curated task benchmark and human review rubric.
+- Import existing prompts and project files.
+- Research, writing, data-analysis, debugging and learning templates.
+- Browser extension or desktop wrapper, only if user research supports the added friction and maintenance.
+- Optional cloud sync after a clear privacy/security design.
+
+## Explicitly not on the critical path
+
+- Automatic browser control of ChatGPT/Gemini/Claude consumer websites.
+- User accounts, teams, payments, and hosted storage.
+- Autonomous code execution or repository mutation.
+- Dozens of domain templates before the core software-planning workflow is proven.

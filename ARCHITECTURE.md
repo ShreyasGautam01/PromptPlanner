@@ -1,0 +1,282 @@
+# PromptPlanner — Architecture
+
+- **Status:** Proposed architecture
+- **Version:** 0.1.0
+
+## 1. Architectural direction
+
+Build a local-first, browser-based application with a provider-independent domain layer. The initial application should be useful without a backend, account, or paid model. The browser stores projects locally; inference is an optional capability supplied by a configured provider.
+
+The architecture should make it possible to replace the model provider without changing the project data model, clarification workflow, or export compiler.
+
+## 2. High-level components
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│                         React UI                              │
+│ Intake · Workspace · Clarification · Review · Export          │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ user actions / view models
+┌──────────────────────────────▼───────────────────────────────┐
+│                      Application layer                        │
+│ Project commands · Workflow orchestration · Validation        │
+└─────────────┬───────────────────────┬────────────────────────┘
+              │                       │
+┌─────────────▼───────────┐  ┌────────▼────────────────────────┐
+│ Domain / canonical data │  │ AI provider interface           │
+│ ProjectBrief + rules   │  │ Ollama · OpenRouter · future     │
+└─────────────┬───────────┘  └─────────────────────────────────┘
+              │
+┌─────────────▼───────────┐  ┌─────────────────────────────────┐
+│ Persistence adapter     │  │ Export compiler                 │
+│ IndexedDB                │  │ PROMPT.md · ZIP · agent files   │
+└─────────────────────────┘  └─────────────────────────────────┘
+```
+
+## 3. Proposed technology choices
+
+| Concern | Initial choice | Reason / caveat |
+|---|---|---|
+| App shell | React + TypeScript + Vite | Familiar, fast browser-first development |
+| UI styling | Tailwind CSS + accessible component primitives | Consistent UI without making business logic depend on a UI kit |
+| Runtime validation | Zod | Validate persisted data and untrusted model output at boundaries |
+| Workflow state | Start with explicit domain commands/reducer; add Zustand only if needed | Avoid premature state-library complexity |
+| Local persistence | IndexedDB via a small adapter (Dexie is an option) | Supports multiple local projects and structured data |
+| Model integration | Provider interface + separate adapters | Prevent provider-specific logic leaking into product features |
+| Markdown generation | Deterministic templates | Stable, testable exports from canonical data |
+| ZIP export | A maintained browser-compatible ZIP package | Add only when multi-file export is implemented |
+| Unit/component tests | Vitest + Testing Library | Test domain rules and UI interactions |
+| End-to-end tests | Playwright | Verify critical user journeys |
+| Hosting | Static hosting (e.g. Vercel) | No mandatory server required for local/manual workflow |
+
+Do not install all proposed libraries at once. During the scaffold milestone, verify current stable versions and add dependencies only when the corresponding vertical slice needs them.
+
+## 4. Layer responsibilities
+
+### Domain layer
+
+Owns serializable domain types and invariants:
+
+- project, section, requirement, question, option, decision, assumption, and reference types;
+- requirement provenance and status transitions;
+- rules such as an AI proposal requiring user approval before acceptance;
+- schema version and migration boundaries.
+
+It must not import React, provider SDKs, IndexedDB, or UI components.
+
+### Application layer
+
+Coordinates use cases:
+
+- create/update/archive project;
+- analyze initial request;
+- generate gap analysis;
+- submit a user answer;
+- accept/reject/edit a proposal;
+- run consistency check;
+- compile/export project.
+
+Use cases should receive dependencies through interfaces so tests can substitute fake providers and persistence.
+
+### Provider layer
+
+Expose a small provider-neutral contract. Example conceptual interface:
+
+```ts
+export interface ModelProvider {
+  id: string;
+  capabilities: {
+    structuredOutput: boolean;
+    streaming: boolean;
+  };
+  generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>>;
+}
+```
+
+The implementation should use typed operation contracts rather than allowing arbitrary UI components to construct provider-specific HTTP requests.
+
+Provider adapters own endpoint details, model identifiers, request options, parsing, timeout/cancellation, and provider error normalization.
+
+#### Ollama considerations
+
+- Treat Ollama as an optional service running on the user's machine.
+- Provide a connection check and clear setup guidance.
+- Handle unavailable server, CORS/origin configuration, unavailable model, and malformed output.
+- Do not assume a deployed PromptPlanner origin can reach localhost without explicit user configuration.
+- Never expose an Ollama server to the public network as a default setup.
+
+#### OpenRouter considerations
+
+- Keep integration optional and user-initiated.
+- Model selection and current availability are runtime concerns; do not hardcode a supposedly permanent free model.
+- Do not persist raw API keys in localStorage or IndexedDB. Keep secrets in memory for the active session unless a future desktop secure-keychain implementation is added.
+- Clearly disclose that request content is transmitted to the selected hosted provider.
+- Browser-side keys are not equivalent to server-side secret isolation. Apply a strict content-security policy, avoid unsafe HTML rendering, minimize third-party scripts, and explain the trust boundary.
+- Do not build a shared API-key proxy or subsidized inference service in the initial release.
+
+### Persistence layer
+
+Expose a repository interface, for example:
+
+```ts
+export interface ProjectRepository {
+  list(): Promise<ProjectSummary[]>;
+  get(projectId: string): Promise<ProjectBrief | null>;
+  save(project: ProjectBrief): Promise<void>;
+  delete(projectId: string): Promise<void>;
+}
+```
+
+The UI and application use cases must not call IndexedDB directly. Validate records when loading them. Add migrations when `schemaVersion` changes.
+
+### Export layer
+
+Compile output from a validated immutable snapshot of `ProjectBrief`. Export functions must be deterministic: equivalent input data should produce equivalent document content, except for explicitly generated timestamps or version metadata.
+
+Do not use an LLM to format the final Markdown. LLMs propose structured content; deterministic code compiles it.
+
+## 5. Canonical data model and state rules
+
+The full TypeScript/Zod schema is to be created in the first implementation foundation. The following invariants are mandatory:
+
+- `originalRequest` is never overwritten by AI refinement.
+- Each requirement has a stable ID, text, source/provenance, status, and optional links to originating question/decision.
+- Provenance distinguishes `user`, `ai_proposed`, and `derived_from_decision`.
+- Status distinguishes at least `proposed`, `accepted`, `rejected`, and `deferred`.
+- Questions distinguish `open`, `answered`, `skipped`, and `deferred`.
+- Decisions distinguish `pending`, `decided`, and `deferred`.
+- An AI-generated change must be represented as a proposal. Only an explicit user command may accept it.
+- Do not encode display labels as business state. UI display status is derived from domain state.
+- Unknown fields from a newer schema should not be silently discarded during migration.
+
+## 6. Workflow state machine
+
+Project-level lifecycle (illustrative):
+
+```text
+DRAFT
+  ├─ analyze ─> ANALYZED
+  ├─ manual edit ─> DRAFT
+  └─ export ─> READY_FOR_EXPORT (when minimum validation passes)
+
+ANALYZED
+  ├─ clarify ─> IN_REVIEW
+  ├─ manual edit ─> IN_REVIEW
+  └─ export ─> READY_FOR_EXPORT (with unresolved markers)
+
+IN_REVIEW
+  ├─ more questions ─> IN_REVIEW
+  ├─ user resolves decisions ─> REVIEWED
+  └─ export ─> READY_FOR_EXPORT
+
+REVIEWED
+  ├─ change requirement ─> IN_REVIEW
+  └─ compile ─> READY_FOR_EXPORT
+```
+
+This is not a rigid wizard. Users can navigate between sections and export with unresolved items when they explicitly choose to do so. The state machine represents readiness, not navigation locks.
+
+## 7. AI operation contracts
+
+Use separate prompt templates and schemas for:
+
+- `IntentAnalysis`
+- `GapAnalysis`
+- `QuestionSet`
+- `OptionExplanation`
+- `RefinementProposal`
+- `ConsistencyReport`
+
+Every AI call should include only the relevant context, not automatically send the entire project. Include the operation/schema version in request metadata for debugging and evaluation.
+
+### Validation and failure handling
+
+1. Validate input before sending.
+2. Show which provider/model is about to receive the content.
+3. Send a bounded request with cancellation support.
+4. Parse and validate returned structured data.
+5. If invalid, optionally attempt a bounded repair; never loop indefinitely.
+6. Apply output as proposals, not accepted facts.
+7. Persist valid state changes independently from model execution.
+8. If the call fails, preserve project data and offer retry/manual continuation.
+
+## 8. Security and privacy boundaries
+
+- Local project storage is the default. Clearly explain that browser profile data can still be lost if the user clears site data; offer export/backup.
+- Do not add analytics that transmit prompt/project content.
+- Avoid logging raw prompts, provider credentials, or complete model responses by default.
+- Sanitize or safely render Markdown; do not render arbitrary HTML from imports or model output.
+- Treat imported files, external references, and model responses as untrusted data, not executable instructions.
+- Keep provider credentials out of persisted project exports unless the user explicitly and knowingly includes them (default: never include them).
+- Do not run generated scripts or execute user-provided code.
+
+## 9. Suggested source structure
+
+```text
+src/
+  app/                 # route composition and application shell
+  features/
+    intake/
+    workspace/
+    clarification/
+    requirement-review/
+    decision-support/
+    export/
+    settings/
+  domain/
+    project/
+    requirement/
+    decision/
+    workflow/
+  application/
+    use-cases/
+    ports/
+  providers/
+    ollama/
+    openrouter/
+  persistence/
+    indexeddb/
+  compiler/
+    markdown/
+    package/
+  shared/
+    components/
+    validation/
+    utilities/
+  test/
+```
+
+Avoid creating empty directories for hypothetical future features. Add each folder when its first real implementation is introduced.
+
+## 10. Testing strategy
+
+### Domain tests
+
+- AI proposal cannot be accepted without explicit user command.
+- Original request remains unchanged after refinement.
+- Requirement status transitions are valid.
+- Question answer/skip/defer transitions are valid.
+- Stable IDs remain stable when a requirement is edited.
+
+### Application tests
+
+- Provider errors do not alter the last saved project.
+- Invalid model output is rejected.
+- Project creation and resume work through repository interfaces.
+- Export includes accepted requirements and marks unresolved items.
+
+### Component tests
+
+- Review actions are accessible and have correct labels.
+- Clarification options support keyboard interaction.
+- Empty/no-provider states remain usable.
+
+### End-to-end tests
+
+- Create project → answer or skip questions → accept requirement → export Markdown.
+- Reload project → verify data and decision state persist.
+- Simulate provider unavailable → continue manual editing and export.
+
+## 11. Architecture decisions
+
+See `docs/adr/` for the accepted/proposed decision records. Revisit decisions when new evidence or constraints justify doing so; record significant changes rather than silently changing architecture.
