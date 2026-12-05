@@ -77,10 +77,7 @@ function makeAiProposal() {
   );
 }
 
-function expectDomainError(
-  callback: () => unknown,
-  code: DomainCommandError['code'],
-): void {
+function expectDomainError(callback: () => unknown, code: DomainCommandError['code']): void {
   try {
     callback();
     throw new Error('Expected a DomainCommandError.');
@@ -244,12 +241,10 @@ describe('requirement commands', () => {
 
   it('does not change revision for a no-op text edit', () => {
     const proposed = makeAiProposal();
-    const result = editRequirementText(
-      proposed,
-      'requirement-1',
-      proposed.requirements[0]!.text,
-      { actor: 'user', now: laterTime },
-    );
+    const result = editRequirementText(proposed, 'requirement-1', proposed.requirements[0]!.text, {
+      actor: 'user',
+      now: laterTime,
+    });
 
     expect(result.revision).toBe(proposed.revision);
   });
@@ -289,20 +284,22 @@ describe('requirement commands', () => {
 
   it('rejects an invalid requirement timestamp that moves project time backwards', () => {
     expectDomainError(
-      () => acceptRequirement(makeAiProposal(), 'requirement-1', {
-        actor: 'user',
-        now: '2026-12-05T11:59:00.000Z',
-      }),
+      () =>
+        acceptRequirement(makeAiProposal(), 'requirement-1', {
+          actor: 'user',
+          now: '2026-12-05T11:59:00.000Z',
+        }),
       'invalid_timestamp',
     );
   });
 
   it('rejects unknown requirement IDs', () => {
     expectDomainError(
-      () => acceptRequirement(makeProject(), 'missing', {
-        actor: 'user',
-        now: commandTime,
-      }),
+      () =>
+        acceptRequirement(makeProject(), 'missing', {
+          actor: 'user',
+          now: commandTime,
+        }),
       'entity_not_found',
     );
   });

@@ -159,11 +159,9 @@ export function proposeRequirement(
     ...(input.rationale ? { rationale: input.rationale } : {}),
   };
 
-  return commitProjectChange(
-    project,
-    context,
-    { requirements: [...project.requirements, requirement] },
-  );
+  return commitProjectChange(project, context, {
+    requirements: [...project.requirements, requirement],
+  });
 }
 
 /**
@@ -193,11 +191,9 @@ export function addUserRequirement(
     ...(input.rationale ? { rationale: input.rationale } : {}),
   };
 
-  return commitProjectChange(
-    project,
-    context,
-    { requirements: [...project.requirements, requirement] },
-  );
+  return commitProjectChange(project, context, {
+    requirements: [...project.requirements, requirement],
+  });
 }
 
 function changeRequirementStatus(
@@ -210,15 +206,13 @@ function changeRequirementStatus(
   const project = parseProjectBrief(projectInput);
   const requirement = findRequirement(project, requirementId);
 
-  const allowedNextStatuses: Record<
-    ProjectRequirement['status'],
-    ProjectRequirement['status'][]
-  > = {
-    proposed: ['accepted', 'rejected', 'deferred'],
-    accepted: ['rejected', 'deferred'],
-    rejected: [],
-    deferred: ['accepted', 'rejected'],
-  };
+  const allowedNextStatuses: Record<ProjectRequirement['status'], ProjectRequirement['status'][]> =
+    {
+      proposed: ['accepted', 'rejected', 'deferred'],
+      accepted: ['rejected', 'deferred'],
+      rejected: [],
+      deferred: ['accepted', 'rejected'],
+    };
 
   if (!allowedNextStatuses[requirement.status].includes(nextStatus)) {
     throw new DomainCommandError(
@@ -331,9 +325,7 @@ export function answerQuestion(
   };
 
   return commitProjectChange(project, context, {
-    questions: project.questions.map((item) =>
-      item.id === questionId ? updatedQuestion : item,
-    ),
+    questions: project.questions.map((item) => (item.id === questionId ? updatedQuestion : item)),
   });
 }
 
@@ -360,9 +352,7 @@ export function skipQuestion(
   };
 
   return commitProjectChange(project, context, {
-    questions: project.questions.map((item) =>
-      item.id === questionId ? updatedQuestion : item,
-    ),
+    questions: project.questions.map((item) => (item.id === questionId ? updatedQuestion : item)),
   });
 }
 
@@ -389,8 +379,6 @@ export function deferQuestion(
   };
 
   return commitProjectChange(project, context, {
-    questions: project.questions.map((item) =>
-      item.id === questionId ? updatedQuestion : item,
-    ),
+    questions: project.questions.map((item) => (item.id === questionId ? updatedQuestion : item)),
   });
 }
