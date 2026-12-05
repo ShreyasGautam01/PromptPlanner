@@ -27,7 +27,9 @@ function formatDate(value: string): string {
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'The action could not be completed. Please try again.';
+  return error instanceof Error
+    ? error.message
+    : 'The action could not be completed. Please try again.';
 }
 
 export function App() {
@@ -61,7 +63,9 @@ export function App() {
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
   const visibleProjects = projects
-    .filter((project) => (filter === 'archived' ? Boolean(project.archivedAt) : !project.archivedAt))
+    .filter((project) =>
+      filter === 'archived' ? Boolean(project.archivedAt) : !project.archivedAt,
+    )
     .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt));
 
   function clearFeedback() {
@@ -102,9 +106,7 @@ export function App() {
 
     try {
       const renamed = renameProject(project, renameDraft, commandContext());
-      setProjects((current) =>
-        current.map((item) => (item.id === renamed.id ? renamed : item)),
-      );
+      setProjects((current) => current.map((item) => (item.id === renamed.id ? renamed : item)));
       setRenamingProjectId(null);
       setNotice('Project renamed.');
     } catch (error) {
@@ -117,9 +119,7 @@ export function App() {
 
     try {
       const archived = archiveProject(project, commandContext());
-      setProjects((current) =>
-        current.map((item) => (item.id === archived.id ? archived : item)),
-      );
+      setProjects((current) => current.map((item) => (item.id === archived.id ? archived : item)));
       setNotice('Project archived. You can restore it from the archived list.');
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -131,9 +131,7 @@ export function App() {
 
     try {
       const restored = restoreProject(project, commandContext());
-      setProjects((current) =>
-        current.map((item) => (item.id === restored.id ? restored : item)),
-      );
+      setProjects((current) => current.map((item) => (item.id === restored.id ? restored : item)));
       setNotice('Project restored. Switch to Active to open it.');
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -287,11 +285,7 @@ export function App() {
         </section>
       ) : selectedProject ? (
         <section className="project-detail" aria-labelledby="project-detail-title">
-          <button
-            className="back-link"
-            onClick={() => setSelectedProjectId(null)}
-            type="button"
-          >
+          <button className="back-link" onClick={() => setSelectedProjectId(null)} type="button">
             <span aria-hidden="true">←</span> Back to projects
           </button>
           <p className="eyebrow">
@@ -387,7 +381,13 @@ export function App() {
 
                 <fieldset className="mode-picker">
                   <legend>Choose a planning depth</legend>
-                  <label className={workflowMode === 'quick_refinement' ? 'mode-option mode-selected' : 'mode-option'}>
+                  <label
+                    className={
+                      workflowMode === 'quick_refinement'
+                        ? 'mode-option mode-selected'
+                        : 'mode-option'
+                    }
+                  >
                     <input
                       checked={workflowMode === 'quick_refinement'}
                       name="workflow-mode"
@@ -402,7 +402,11 @@ export function App() {
                     </span>
                     <span className="mode-duration">Light</span>
                   </label>
-                  <label className={workflowMode === 'deep_planning' ? 'mode-option mode-selected' : 'mode-option'}>
+                  <label
+                    className={
+                      workflowMode === 'deep_planning' ? 'mode-option mode-selected' : 'mode-option'
+                    }
+                  >
                     <input
                       checked={workflowMode === 'deep_planning'}
                       name="workflow-mode"

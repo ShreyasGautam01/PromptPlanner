@@ -93,7 +93,10 @@ describe('ProjectBriefSchema', () => {
   });
 
   it('rejects unsupported schema versions', () => {
-    expect(ProjectBriefSchema.safeParse(makeProject({ schemaVersion: PROJECT_SCHEMA_VERSION + 1 })).success).toBe(false);
+    expect(
+      ProjectBriefSchema.safeParse(makeProject({ schemaVersion: PROJECT_SCHEMA_VERSION + 1 }))
+        .success,
+    ).toBe(false);
   });
 
   it('rejects unknown root properties rather than silently stripping them', () => {

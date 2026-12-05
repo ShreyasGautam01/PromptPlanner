@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DomainCommandError, type DomainCommandContext } from './project.commands';
-import {
-  archiveProject,
-  createProject,
-  renameProject,
-  restoreProject,
-} from './project.lifecycle';
+import { archiveProject, createProject, renameProject, restoreProject } from './project.lifecycle';
 import type { ProjectBrief } from './project.schema';
 
 const createdAt = '2026-12-05T12:00:00.000Z';

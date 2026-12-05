@@ -1,7 +1,4 @@
-import {
-  DomainCommandError,
-  type DomainCommandContext,
-} from './project.commands';
+import { DomainCommandError, type DomainCommandContext } from './project.commands';
 import {
   PROJECT_SCHEMA_VERSION,
   parseProjectBrief,

@@ -229,7 +229,9 @@ textarea,
   background: #fffefa;
   color: var(--ink);
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 textarea {
@@ -348,7 +350,10 @@ textarea:focus,
   border-radius: 7px;
   font-size: 11px;
   font-weight: 650;
-  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
 }
 
 .button:focus-visible,

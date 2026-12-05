@@ -6,7 +6,10 @@ async function waitForProjectList() {
   await screen.findByRole('button', { name: 'Create project' });
 }
 
-async function createProject(request: string, mode: 'quick_refinement' | 'deep_planning' = 'quick_refinement') {
+async function createProject(
+  request: string,
+  mode: 'quick_refinement' | 'deep_planning' = 'quick_refinement',
+) {
   await waitForProjectList();
   fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
     target: { value: request },
@@ -39,7 +42,9 @@ describe('App', () => {
 
     await createProject(request, 'deep_planning');
 
-    expect(await screen.findByRole('heading', { name: 'Build a study planner.' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Build a study planner.' }),
+    ).toBeInTheDocument();
     expect(document.querySelector('.original-request')?.textContent).toBe(request);
     expect(screen.getByText(/deep planning · created/i)).toBeInTheDocument();
     expect(screen.getByText(/no model required/i)).toBeInTheDocument();
@@ -113,6 +118,8 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a request before creating a project.');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a request before creating a project.',
+    );
   });
 });
