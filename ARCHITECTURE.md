@@ -127,9 +127,9 @@ export interface ProjectRepository {
 }
 ```
 
-The UI and application use cases must not call IndexedDB directly. Validate records when loading them. Add migrations when `schemaVersion` changes.
+The UI and application use cases must depend on the `ProjectRepository` port, not IndexedDB directly. The browser adapter lives in `src/persistence/indexeddb/` and is wired at the composition root in `src/main.tsx`. Validate records when loading them and migrate older supported ProjectBrief versions deterministically.
 
-Until PP-005 introduces the repository port and IndexedDB adapter, PP-004 keeps the project collection in React session memory. This supports create/open/rename/archive/restore/delete interactions but does not survive a page reload. Do not disguise this temporary state as durable local persistence.
+PP-005 implements this boundary with IndexedDB. React state is updated only after repository writes complete; failed writes preserve the previous visible project and show an actionable error. Corrupt stored records are not silently skipped, so load failure is distinguishable from a genuinely empty project list.
 
 ### Export layer
 
@@ -156,6 +156,8 @@ Mandatory invariants:
 - The actor field is an application contract, not a browser security boundary; UI handlers must derive `user` from intentional interaction and AI adapters must use `ai`.
 - Unknown fields and unsupported schema versions are rejected, not silently discarded.
 - `migrateProjectBrief(input: unknown)` is the single entry point for validating/migrating persisted or imported project data.
+- The application layer depends on the `ProjectRepository` port; only the IndexedDB adapter imports browser database APIs.
+- Persist-first UI mutations do not update the project list until repository transactions succeed.
 
 ## 6. Workflow state machine
 

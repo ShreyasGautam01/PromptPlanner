@@ -18,17 +18,18 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through the PP-004 intake slice:
+The repository now contains the PP-001 scaffold through the PP-005 local-persistence slice:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
-- Zod 4 `ProjectBrief` schema version 2, including validated archive metadata and a lossless version-1 migration.
+- Zod `ProjectBrief` schema version 2, including validated archive metadata and a lossless version-1 migration.
 - Pure domain commands for requirement/question review and project creation, rename, archive, and restore operations.
 - A no-provider intake flow with Quick refinement and Deep planning modes.
-- An in-session project list with open, rename, archive, restore, and confirmed permanent-delete actions.
-- Empty, initial-loading, and action-error states with accessible controls and keyboard-friendly forms.
-- Domain-model, domain-command, and project-lifecycle documentation and tests.
+- An IndexedDB-backed project repository behind an application-facing interface.
+- Read-time validation, transactional schema migrations, save/reload recovery, and explicit corrupt-record/storage error handling.
+- Persist-first UI mutations: projects are shown as updated only after their storage transaction succeeds.
+- Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 
-**Current limitation:** PP-004 keeps projects in React session memory. Refreshing the page clears the collection; PP-005 adds IndexedDB persistence and reload recovery. The manual intake and project workflow do not require an AI provider.
+Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workflow does not require an AI provider.
 
 ## Requirements
 

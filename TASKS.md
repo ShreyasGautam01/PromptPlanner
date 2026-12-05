@@ -48,11 +48,13 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** User can create and reopen a project without any model configured.
 
 ### PP-005 — Implement local persistence
-- [ ] Add repository interface.
-- [ ] Implement IndexedDB adapter.
-- [ ] Validate records when loading.
-- [ ] Add save/reload tests.
-- [ ] Handle storage failure without silently losing edits.
+- [x] Add repository interface.
+- [x] Implement IndexedDB adapter.
+- [x] Validate records when loading.
+- [x] Add save/reload tests.
+- [x] Handle storage failure without silently losing edits.
+
+**Completed:** Implemented on `feat/pp-005-indexeddb-persistence`. Final clean PR CI [run #47554063421](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47554063421) passed dependency installation, Prettier, TypeScript typecheck, ESLint, 89 tests across 5 files, and production build.
 
 **Acceptance:** Reload restores the last saved project; repository implementation is not imported directly by UI components.
 
