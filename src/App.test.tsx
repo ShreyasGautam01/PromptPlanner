@@ -37,6 +37,15 @@ async function createProject(
   }
 
   fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
+
+  const title = request
+    .split(/\r?\n/)
+    .find((line) => line.trim().length > 0)
+    ?.trim();
+
+  if (title) {
+    await screen.findByRole('heading', { name: title });
+  }
 }
 
 describe('App', () => {
