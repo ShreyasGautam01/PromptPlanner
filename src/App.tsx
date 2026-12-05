@@ -580,7 +580,7 @@ export function App({ repository }: AppProps) {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-006 · Workspace and local persistence</span>
+        <span className="build-status">PP-007 · Workspace and Markdown export</span>
       </footer>
     </main>
   );

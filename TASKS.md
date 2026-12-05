@@ -69,12 +69,14 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** User can manually edit the brief and clearly distinguish accepted requirements, proposals, and unknowns.
 
 ### PP-007 — Compile and export PROMPT.md
-- [ ] Define deterministic Markdown sections.
-- [ ] Include only applicable sections.
-- [ ] Mark assumptions and unresolved decisions.
-- [ ] Add copy-to-clipboard.
-- [ ] Add Markdown download.
-- [ ] Test escaping and special characters.
+- [x] Define deterministic Markdown sections.
+- [x] Include only applicable sections.
+- [x] Mark assumptions and unresolved decisions.
+- [x] Add copy-to-clipboard.
+- [x] Add Markdown download.
+- [x] Test escaping and special characters.
+
+**Completed:** Implemented on `feat/pp-007-markdown-export`. Final implementation CI [run #47557748374](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47557748374) passed dependency installation, Prettier, TypeScript typecheck, ESLint, 111 tests across 7 files, and production build. The compiler is pure and deterministic, validates its ProjectBrief input, preserves the original request in a safely sized text fence, escapes user-authored Markdown text, and keeps approved, proposed, deferred, skipped, unresolved, and assumption records distinct. The workspace supports local clipboard copy, Markdown download, and a text-only preview without changing project state or transmitting content.
 
 **Acceptance:** Export is valid, readable, and derived from canonical project data; it does not hide unresolved items.
 

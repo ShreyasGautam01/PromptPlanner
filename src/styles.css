@@ -1278,3 +1278,67 @@ textarea:focus,
   outline: none;
   box-shadow: 0 0 0 3px rgb(73 106 84 / 10%);
 }
+
+.markdown-export-panel {
+  border-color: #d9e0d5;
+  background: #fbfcf8;
+}
+
+.markdown-export-panel .workspace-panel-heading {
+  align-items: center;
+}
+
+.markdown-export-actions {
+  margin-top: 15px;
+}
+
+.export-feedback {
+  margin: 12px 0 0;
+  color: #496a54;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.export-feedback-error {
+  color: #925145;
+}
+
+.markdown-preview-details {
+  margin-top: 17px;
+  border-top: 1px solid #e4e7df;
+  padding-top: 13px;
+}
+
+.markdown-preview-details summary {
+  color: #596254;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  user-select: none;
+}
+
+.markdown-preview {
+  max-height: 520px;
+  overflow: auto;
+  margin: 13px 0 0;
+  padding: 15px;
+  border: 1px solid #e1e4dc;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #464c43;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 10px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 640px) {
+  .markdown-export-actions {
+    align-items: stretch;
+  }
+
+  .markdown-export-actions .button {
+    flex: 1 1 auto;
+  }
+}

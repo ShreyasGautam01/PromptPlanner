@@ -1,6 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ProjectRepository } from './application/ports/project.repository';
 import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
@@ -74,7 +74,7 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Build a study planner.' }),
     ).toBeInTheDocument();
     expect(document.querySelector('.original-request')?.textContent).toBe(request);
-    expect(screen.getByText(/deep planning/i)).toBeInTheDocument();
+    expect(document.querySelector('.detail-subtitle')?.textContent).toMatch(/deep planning/i);
     expect(screen.getByText(/no model required/i)).toBeInTheDocument();
   });
 
@@ -379,5 +379,110 @@ describe('App', () => {
       draft,
     );
     expect(screen.getByText('No requirements recorded yet')).toBeInTheDocument();
+  });
+
+  it('copies the deterministic Markdown export to the clipboard', async () => {
+    const repository = createTestRepository();
+    const project = createProjectBrief(
+      {
+        id: 'export-copy-project',
+        originalRequest: 'Build a local-first note planner.',
+        title: 'Export copy test',
+        workflowMode: 'quick_refinement',
+      },
+      { actor: 'user', now: '2026-12-05T12:00:00.000Z' },
+    );
+    await repository.save(project);
+
+    const previousClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn((markdown: string) => {
+      expect(markdown).toContain('# Export copy test');
+      return Promise.resolve();
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    try {
+      renderApp(repository);
+      fireEvent.click(await screen.findByRole('button', { name: 'Open Export copy test' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Copy Markdown' }));
+
+      expect(await screen.findByRole('status')).toHaveTextContent('PROMPT.md copied');
+      expect(writeText).toHaveBeenCalledTimes(1);
+      expect(writeText.mock.calls[0]?.[0]).toContain('# Export copy test');
+      expect(writeText.mock.calls[0]?.[0]).toContain('Build a local-first note planner.');
+    } finally {
+      if (previousClipboard) {
+        Object.defineProperty(navigator, 'clipboard', previousClipboard);
+      } else {
+        Reflect.deleteProperty(navigator, 'clipboard');
+      }
+    }
+  });
+
+  it('downloads a Markdown file with a safe project-based filename', async () => {
+    const repository = createTestRepository();
+    const project = createProjectBrief(
+      {
+        id: 'export-download-project',
+        originalRequest: 'Build a project documentation planner.',
+        title: '  Project / Documentation Planner  ',
+        workflowMode: 'deep_planning',
+      },
+      { actor: 'user', now: '2026-12-05T12:00:00.000Z' },
+    );
+    await repository.save(project);
+
+    const previousCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const previousRevokeObjectURL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    const createObjectURL = vi.fn((blob: Blob) => {
+      expect(blob.type).toBe('text/markdown;charset=utf-8');
+      return 'blob:promptplanner-download-test';
+    });
+    const revokeObjectURL = vi.fn();
+    const downloadedFiles: string[] = [];
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadedFiles.push(this.download);
+    });
+
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createObjectURL,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revokeObjectURL,
+    });
+
+    try {
+      renderApp(repository);
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Open Project / Documentation Planner' }),
+      );
+      fireEvent.click(await screen.findByRole('button', { name: 'Download .md' }));
+
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(createObjectURL.mock.calls[0]?.[0].type).toBe('text/markdown;charset=utf-8');
+      expect(downloadedFiles).toEqual(['project-documentation-planner.md']);
+      await waitFor(() =>
+        expect(revokeObjectURL).toHaveBeenCalledWith('blob:promptplanner-download-test'),
+      );
+    } finally {
+      anchorClick.mockRestore();
+      if (previousCreateObjectURL) {
+        Object.defineProperty(URL, 'createObjectURL', previousCreateObjectURL);
+      } else {
+        Reflect.deleteProperty(URL, 'createObjectURL');
+      }
+      if (previousRevokeObjectURL) {
+        Object.defineProperty(URL, 'revokeObjectURL', previousRevokeObjectURL);
+      } else {
+        Reflect.deleteProperty(URL, 'revokeObjectURL');
+      }
+    }
   });
 });
