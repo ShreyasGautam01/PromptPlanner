@@ -31,3 +31,12 @@ Project mutations are persist-first: the UI updates its in-memory view only afte
 IndexedDB is scoped to the browser profile and origin. Clearing site data, using a different browser/profile/device, private browsing restrictions, or browser storage eviction can make projects unavailable. This is local persistence, not cloud synchronization or encrypted secret storage.
 
 No model provider is involved in project creation or lifecycle operations, and no project content is sent over the network.
+
+
+## Workspace editing
+
+A newly created project still begins with empty structured arrays. PP-006 lets the user add only the brief sections that are relevant, then edit section content and status. Sections are ordered by their stable order field and are not required to be complete or applicable.
+
+The manual workspace can add accepted user-provided requirements and edit their wording without losing the first recorded wording. Requirement provenance and status remain separate: an AI-proposed requirement is not accepted until the user invokes an explicit review action. User-recorded assumptions begin as unconfirmed and remain distinct from requirements.
+
+Every workspace change creates a validated project revision through a user-only domain command, then saves the full project through the repository port. The visible workspace updates only after persistence succeeds. Open items are derived from unresolved requirements, questions, decisions, and assumptions rather than stored as a duplicated list.

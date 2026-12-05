@@ -382,3 +382,191 @@ export function deferQuestion(
     questions: project.questions.map((item) => (item.id === questionId ? updatedQuestion : item)),
   });
 }
+
+export interface AddProjectSectionInput {
+  id: string;
+  key: string;
+  title: string;
+  description?: string;
+}
+
+export interface UpdateProjectSectionInput {
+  title: string;
+  content: string;
+  status: ProjectBrief['sections'][number]['status'];
+}
+
+export interface AddUserAssumptionInput {
+  id: string;
+  statement: string;
+  rationale?: string;
+}
+
+function findSection(project: ProjectBrief, sectionId: string) {
+  const section = project.sections.find((item) => item.id === sectionId);
+
+  if (!section) {
+    throw new DomainCommandError('entity_not_found', `Section "${sectionId}" was not found.`);
+  }
+
+  return section;
+}
+
+function findAssumption(project: ProjectBrief, assumptionId: string) {
+  const assumption = project.assumptions.find((item) => item.id === assumptionId);
+
+  if (!assumption) {
+    throw new DomainCommandError('entity_not_found', `Assumption "${assumptionId}" was not found.`);
+  }
+
+  return assumption;
+}
+
+/** Adds a user-defined brief section with a stable ID and append-only order. */
+export function addProjectSection(
+  projectInput: ProjectBrief,
+  input: AddProjectSectionInput,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'user');
+  const project = parseProjectBrief(projectInput);
+  validateContext(project, context);
+
+  if (project.sections.some((section) => section.key === input.key)) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      `A section with key "${input.key}" already exists.`,
+    );
+  }
+
+  const section: ProjectBrief['sections'][number] = {
+    id: input.id,
+    key: input.key,
+    title: input.title,
+    status: 'not_started',
+    order: project.sections.reduce((maximum, item) => Math.max(maximum, item.order), -1) + 1,
+    content: '',
+    ...(input.description ? { description: input.description } : {}),
+  };
+
+  return commitProjectChange(project, context, {
+    sections: [...project.sections, section],
+  });
+}
+
+/** Updates a section's editable title, body, and progress state. */
+export function updateProjectSection(
+  projectInput: ProjectBrief,
+  sectionId: string,
+  input: UpdateProjectSectionInput,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'user');
+  const project = parseProjectBrief(projectInput);
+  const section = findSection(project, sectionId);
+
+  if (
+    section.title === input.title &&
+    (section.content ?? '') === input.content &&
+    section.status === input.status
+  ) {
+    return project;
+  }
+
+  const updatedSection = {
+    ...section,
+    title: input.title,
+    content: input.content,
+    status: input.status,
+  };
+
+  return commitProjectChange(project, context, {
+    sections: project.sections.map((item) => (item.id === sectionId ? updatedSection : item)),
+  });
+}
+
+/**
+ * A user can record an uncertain premise without claiming it is already true.
+ * It starts unconfirmed and remains separate from accepted requirements.
+ */
+export function addUserAssumption(
+  projectInput: ProjectBrief,
+  input: AddUserAssumptionInput,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'user');
+  const project = parseProjectBrief(projectInput);
+  validateContext(project, context);
+
+  const assumption: ProjectBrief['assumptions'][number] = {
+    id: input.id,
+    statement: input.statement,
+    provenance: 'user',
+    status: 'unconfirmed',
+    relatedRequirementIds: [],
+    createdAt: context.now,
+    ...(input.rationale ? { rationale: input.rationale } : {}),
+  };
+
+  return commitProjectChange(project, context, {
+    assumptions: [...project.assumptions, assumption],
+  });
+}
+
+function changeAssumptionStatus(
+  projectInput: ProjectBrief,
+  assumptionId: string,
+  nextStatus: ProjectBrief['assumptions'][number]['status'],
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'user');
+  const project = parseProjectBrief(projectInput);
+  const assumption = findAssumption(project, assumptionId);
+
+  const allowedNextStatuses: Record<
+    ProjectBrief['assumptions'][number]['status'],
+    ProjectBrief['assumptions'][number]['status'][]
+  > = {
+    unconfirmed: ['accepted', 'rejected', 'deferred'],
+    accepted: ['rejected', 'deferred'],
+    rejected: [],
+    deferred: ['accepted', 'rejected'],
+  };
+
+  if (!allowedNextStatuses[assumption.status].includes(nextStatus)) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      `Cannot change assumption "${assumptionId}" from "${assumption.status}" to "${nextStatus}".`,
+    );
+  }
+
+  return commitProjectChange(project, context, {
+    assumptions: project.assumptions.map((item) =>
+      item.id === assumptionId ? { ...item, status: nextStatus } : item,
+    ),
+  });
+}
+
+export function acceptAssumption(
+  project: ProjectBrief,
+  assumptionId: string,
+  context: DomainCommandContext,
+): ProjectBrief {
+  return changeAssumptionStatus(project, assumptionId, 'accepted', context);
+}
+
+export function rejectAssumption(
+  project: ProjectBrief,
+  assumptionId: string,
+  context: DomainCommandContext,
+): ProjectBrief {
+  return changeAssumptionStatus(project, assumptionId, 'rejected', context);
+}
+
+export function deferAssumption(
+  project: ProjectBrief,
+  assumptionId: string,
+  context: DomainCommandContext,
+): ProjectBrief {
+  return changeAssumptionStatus(project, assumptionId, 'deferred', context);
+}

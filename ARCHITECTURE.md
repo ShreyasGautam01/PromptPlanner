@@ -64,6 +64,12 @@ Owns serializable domain types and invariants:
 
 It must not import React, provider SDKs, IndexedDB, or UI components.
 
+### Workspace presentation
+
+The project workspace is a presentation of canonical `ProjectBrief` state, not a second data store. Workspace interactions call user-only domain commands for section editing, requirement review, and assumption disposition. The UI persists the resulting complete project revision through the `ProjectRepository` port and only reflects a change after the save succeeds. Navigation uses semantic links to workspace regions and remains usable with a keyboard; the navigation layout collapses into a horizontally scrollable row on narrow screens.
+
+The workspace keeps the original request read-only. User-entered requirements are explicitly marked accepted with user provenance; uncertain premises are stored as unconfirmed assumptions. Proposed/deferred requirements, open/deferred questions, pending/deferred decisions, and unconfirmed/deferred assumptions are grouped as open items. An empty open-items list is not presented as an automated completeness judgment.
+
 ### Application layer
 
 Coordinates use cases:
