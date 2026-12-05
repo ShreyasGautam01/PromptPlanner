@@ -418,11 +418,11 @@ export function compilePromptMarkdown(projectInput: unknown): string {
               { label: 'Explanation', value: finding.explanation },
               { label: 'Suggested resolution (not applied)', value: finding.suggestedResolution },
               ...(finding.reviewNote ? [{ label: 'Deferral note', value: finding.reviewNote }] : []),
-              { label: 'Linked items', value: linkedItems.join('\\n') },
+              { label: 'Linked items', value: linkedItems.join('\n') },
             ],
           );
         })
-        .join('\\n'),
+        .join('\n'),
     );
   }
 
@@ -439,7 +439,7 @@ export function compilePromptMarkdown(projectInput: unknown): string {
             { label: 'Original explanation', value: finding.explanation },
           ]),
         )
-        .join('\\n'),
+        .join('\n'),
     );
   }
 

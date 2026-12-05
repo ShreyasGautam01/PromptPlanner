@@ -462,7 +462,9 @@ describe('migrateProjectBrief', () => {
   });
 
   it('migrates version-1 projects to the current schema without changing user content', () => {
-    const legacy = makeProject({ schemaVersion: 1 });
+    const legacy: Record<string, unknown> = makeProject({ schemaVersion: 1 });
+    delete legacy['archivedAt'];
+    delete legacy['consistencyFindings'];
     const migrated = migrateProjectBrief(legacy);
 
     expect(migrated.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);

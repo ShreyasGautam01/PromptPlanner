@@ -68,7 +68,7 @@ function requestRecorder(output: unknown) {
       return {
         output: output as TOutput,
         providerId: 'test-consistency-provider',
-        modelId: request.model ?? 'test-model',
+        model: request.model ?? 'test-model',
         finishReason: 'stop',
       };
     },
@@ -218,4 +218,34 @@ describe('checkConsistency', () => {
     expect(result).toEqual({ findings: [], duplicatesRemoved: 0 });
     expect(project).toEqual(snapshot);
   });
+
+  it('rejects contradictions linked to requirements that have not been accepted', async () => {
+    const project = makeProject();
+    const unresolvedProject = {
+      ...project,
+      requirements: project.requirements.map((item) =>
+        item.id === requirementC ? { ...item, status: 'proposed' as const } : item,
+      ),
+    };
+    const provider = new FakeModelProvider({
+      respond: () => ({
+        findings: [{
+          ...conflictingRequirements,
+          entityRefs: [
+            { kind: 'requirement', id: requirementA },
+            { kind: 'requirement', id: requirementC },
+          ],
+        }],
+      }),
+    });
+
+    await expect(
+      checkConsistency({
+        provider,
+        project: unresolvedProject,
+        model: 'test-model',
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_response' });
+  });
+
 });

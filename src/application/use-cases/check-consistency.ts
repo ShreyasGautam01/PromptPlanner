@@ -412,8 +412,10 @@ export async function checkConsistency(
     );
   }
 
-  const knownRequirements = new Set(options.project.requirements.map((item) => item.id));
-  const knownDecisions = new Set(options.project.decisions.map((item) => item.id));
+  const knownRequirements = new Map(
+    options.project.requirements.map((item) => [item.id, item]),
+  );
+  const knownDecisions = new Map(options.project.decisions.map((item) => [item.id, item]));
   const knownFingerprints = new Set(
     options.project.consistencyFindings.map((finding) => finding.fingerprint),
   );
@@ -422,13 +424,24 @@ export async function checkConsistency(
 
   for (const finding of parsed.data.findings) {
     for (const reference of finding.entityRefs) {
-      const exists = reference.kind === 'requirement'
-        ? knownRequirements.has(reference.id)
-        : knownDecisions.has(reference.id);
-      if (!exists) {
+      const requirement =
+        reference.kind === 'requirement' ? knownRequirements.get(reference.id) : undefined;
+      const decision =
+        reference.kind === 'decision' ? knownDecisions.get(reference.id) : undefined;
+      if (!requirement && !decision) {
         throw new ModelProviderError(
           'invalid_response',
           'The consistency report referenced a requirement or decision that does not exist in this project. Your project has not been changed.',
+          { providerId: result.providerId },
+        );
+      }
+      if (
+        (requirement && requirement.status !== 'accepted') ||
+        (decision && decision.status !== 'decided')
+      ) {
+        throw new ModelProviderError(
+          'invalid_response',
+          'Consistency findings must link only to accepted requirements or decided decisions. Your project has not been changed.',
           { providerId: result.providerId },
         );
       }
