@@ -383,7 +383,6 @@ export function deferQuestion(
   });
 }
 
-
 export interface AddProjectSectionInput {
   id: string;
   key: string;
@@ -417,10 +416,7 @@ function findAssumption(project: ProjectBrief, assumptionId: string) {
   const assumption = project.assumptions.find((item) => item.id === assumptionId);
 
   if (!assumption) {
-    throw new DomainCommandError(
-      'entity_not_found',
-      `Assumption "${assumptionId}" was not found.`,
-    );
+    throw new DomainCommandError('entity_not_found', `Assumption "${assumptionId}" was not found.`);
   }
 
   return assumption;

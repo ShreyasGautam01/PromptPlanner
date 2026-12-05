@@ -74,12 +74,7 @@ function makeSectionKey(title: string, sections: ProjectSection[]): string {
   return candidate;
 }
 
-export function ProjectWorkspace({
-  project,
-  isSaving,
-  onBack,
-  onSave,
-}: ProjectWorkspaceProps) {
+export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectWorkspaceProps) {
   const [commandError, setCommandError] = useState<string | null>(null);
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [sectionDrafts, setSectionDrafts] = useState<Record<string, SectionDraft>>({});
@@ -209,9 +204,7 @@ export function ProjectWorkspace({
           {
             id: crypto.randomUUID(),
             statement: newAssumption,
-            ...(newAssumptionRationale.trim()
-              ? { rationale: newAssumptionRationale }
-              : {}),
+            ...(newAssumptionRationale.trim() ? { rationale: newAssumptionRationale } : {}),
           },
           commandContext(),
         ),
@@ -369,8 +362,10 @@ export function ProjectWorkspace({
             {project.requirements.length === 0 ? (
               <div className="workspace-empty">
                 <h3>No requirements recorded yet</h3>
-                <p>Add a decision you have already made, or wait for a future analysis to propose
-                  items for review.</p>
+                <p>
+                  Add a decision you have already made, or wait for a future analysis to propose
+                  items for review.
+                </p>
               </div>
             ) : (
               <div className="workspace-card-list">
@@ -413,7 +408,10 @@ export function ProjectWorkspace({
                             );
                           }}
                         >
-                          <label className="field-label" htmlFor={`edit-requirement-${requirement.id}`}>
+                          <label
+                            className="field-label"
+                            htmlFor={`edit-requirement-${requirement.id}`}
+                          >
                             Requirement wording
                           </label>
                           <textarea
@@ -424,7 +422,11 @@ export function ProjectWorkspace({
                             value={requirementDraft}
                           />
                           <div className="workspace-actions">
-                            <button className="button button-small button-primary" disabled={isSaving} type="submit">
+                            <button
+                              className="button button-small button-primary"
+                              disabled={isSaving}
+                              type="submit"
+                            >
                               Save wording
                             </button>
                             <button
@@ -642,8 +644,8 @@ export function ProjectWorkspace({
                 <h3>No unresolved items have been recorded</h3>
                 <p>
                   This means no open questions, pending decisions, unconfirmed assumptions, or
-                  unreviewed requirements are currently stored in this brief. It is not an
-                  automated completeness assessment.
+                  unreviewed requirements are currently stored in this brief. It is not an automated
+                  completeness assessment.
                 </p>
               </div>
             ) : (
@@ -740,7 +742,9 @@ export function ProjectWorkspace({
                   <textarea
                     id={`section-content-${section.id}`}
                     maxLength={50000}
-                    onChange={(event) => updateSectionDraft(section, { content: event.target.value })}
+                    onChange={(event) =>
+                      updateSectionDraft(section, { content: event.target.value })
+                    }
                     placeholder="Write the information that belongs in this section…"
                     rows={6}
                     value={draft.content}

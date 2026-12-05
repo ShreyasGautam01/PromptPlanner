@@ -250,9 +250,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Open Build a study planner.' }));
 
-    expect(
-      await screen.findByLabelText('Section content'),
-    ).toHaveValue('Students need one place to organize study sessions.');
+    expect(await screen.findByLabelText('Section content')).toHaveValue(
+      'Students need one place to organize study sessions.',
+    );
     expect(screen.getByLabelText('Section status')).toHaveValue('in_progress');
     view.unmount();
   });
@@ -373,5 +373,4 @@ describe('App', () => {
     );
     expect(screen.getByText('No requirements recorded yet')).toBeInTheDocument();
   });
-
 });
