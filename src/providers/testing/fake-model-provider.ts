@@ -41,10 +41,8 @@ export class FakeModelProvider implements ModelProvider {
 
   async generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
     const model = request.model?.trim() || this.defaultModel;
-    const output = await withRequestControls(
-      this.id,
-      request,
-      (signal) => this.respond(request, signal),
+    const output = await withRequestControls(this.id, request, (signal) =>
+      this.respond(request, signal),
     );
 
     return {
