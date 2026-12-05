@@ -1,3 +1,4 @@
+# Temporary PP-002 validation helper; remove after the formatted source commit.
 name: CI
 
 on:
