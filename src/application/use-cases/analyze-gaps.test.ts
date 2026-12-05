@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ModelProvider, ModelRequest, ModelResult } from '../ports/model-provider';
 import { addAiGapAnalysisQuestions, addUserRequirement } from '../../domain/project/project.commands';
 import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
@@ -236,15 +237,20 @@ describe('analyzeGaps', () => {
   });
 
   it('rejects truncated provider output', async () => {
-    const provider = {
+    const provider: ModelProvider = {
       id: 'truncating-provider',
       capabilities: { structuredOutput: true, streaming: false },
-      generate: async () => ({
-        output: { questions: [] },
-        providerId: 'truncating-provider',
-        model: 'truncated-model',
-        finishReason: 'length' as const,
-      }),
+      generate: async <TInput, TOutput>(
+        request: ModelRequest<TInput>,
+      ): Promise<ModelResult<TOutput>> => {
+        void request;
+        return {
+          output: { questions: [] } as TOutput,
+          providerId: 'truncating-provider',
+          model: 'truncated-model',
+          finishReason: 'length',
+        };
+      },
     };
 
     await expect(
