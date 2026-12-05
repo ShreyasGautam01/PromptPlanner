@@ -299,11 +299,11 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add unconfirmed assumption' }));
 
     expect(await screen.findByText('unconfirmed')).toBeInTheDocument();
-    expect(screen.getByText(statement)).toBeInTheDocument();
+    expect(screen.getAllByText(statement)).toHaveLength(2);
     fireEvent.click(screen.getByRole('link', { name: /open items/i }));
 
     expect(screen.getByRole('heading', { name: 'Open items' })).toBeInTheDocument();
-    expect(screen.getByText(statement)).toBeInTheDocument();
+    expect(screen.getAllByText(statement)).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm assumption' }));
 
     await waitFor(() => {
