@@ -103,6 +103,12 @@ The implementation should use typed operation contracts rather than allowing arb
 
 Provider adapters own endpoint details, model identifiers, request options, parsing, timeout/cancellation, and provider error normalization.
 
+The provider port is defined in `src/application/ports/model-provider.ts`. Requests carry an operation name/version, typed input, optional model override, caller `AbortSignal`, and bounded timeout. Results report the provider and actual model identifiers plus finish metadata. Runtime operation schemas remain in application use cases; generic TypeScript output types do not replace validation of untrusted model output.
+
+Provider adapters share `src/providers/shared/with-request-controls.ts` to compose caller cancellation with timeout, abort underlying work, and normalize unexpected failures. Provider failures use `ModelProviderError` with a stable code, provider ID, and explicit retryability hint. User-facing error messages must not include prompts, credentials, or complete model responses.
+
+PP-008 adds a deterministic `FakeModelProvider` for tests. It requires no network, SDK, endpoint, or credentials and does not retain request input. The contract currently supports complete responses only. Capability metadata includes structured-output and streaming flags, but the streaming API/event protocol is deferred; adapters must report streaming as unavailable until that interface exists.
+
 #### Ollama considerations
 
 - Treat Ollama as an optional service running on the user's machine.
