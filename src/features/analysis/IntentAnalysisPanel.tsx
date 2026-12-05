@@ -265,8 +265,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       </div>
 
       <p className="workspace-copy">
-        Connect to an Ollama server (usually on the same machine), choose an installed model, and generate
-        a structured interpretation of the original request.
+        Connect to an Ollama server (usually on the same machine), choose an installed model, and
+        generate a structured interpretation of the original request.
       </p>
 
       <div className="ollama-settings-grid">
