@@ -162,7 +162,8 @@ describe('IntentAnalysisPanel', () => {
       target: { value: 'http://user:secret@127.0.0.1:11434' },
     });
 
-    const storedPreferences = window.localStorage.getItem('promptplanner.ollama.preferences.v1') ?? '';
+    const storedPreferences =
+      window.localStorage.getItem('promptplanner.ollama.preferences.v1') ?? '';
     expect(storedPreferences).not.toContain('user');
     expect(storedPreferences).not.toContain('secret');
   });
