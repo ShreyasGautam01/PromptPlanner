@@ -1,0 +1,35 @@
+name: PP-008 temporary formatter output
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  formatter-output:
+    name: Print canonical Prettier output
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Format provider files and print their exact contents
+        run: |
+          npx prettier --write src/application/ports/model-provider.ts src/providers/shared/with-request-controls.ts src/providers/testing/fake-model-provider.ts src/providers/testing/fake-model-provider.test.ts
+          for file in src/application/ports/model-provider.ts src/providers/shared/with-request-controls.ts src/providers/testing/fake-model-provider.ts src/providers/testing/fake-model-provider.test.ts; do
+            echo "----- BEGIN $file -----"
+            cat "$file"
+            echo "----- END $file -----"
+          done
