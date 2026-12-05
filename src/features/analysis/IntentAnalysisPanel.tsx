@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   addAiAnalysisProposals,
+  addAiConsistencyFindings,
   addAiGapAnalysisQuestions,
 } from '../../domain/project/project.commands';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { ModelProviderError } from '../../application/ports/model-provider';
 import { analyzeIntent, type IntentAnalysis } from '../../application/use-cases/analyze-intent';
 import { analyzeGaps, type GapAnalysisResult } from '../../application/use-cases/analyze-gaps';
+import {
+  checkConsistency,
+  type ConsistencyAnalysisResult,
+} from '../../application/use-cases/check-consistency';
 import {
   isLoopbackOllamaEndpoint,
   normalizeOllamaEndpoint,
@@ -84,6 +89,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisResult | null>(null);
   const [gapAnalysisSaved, setGapAnalysisSaved] = useState(false);
   const [isAnalyzingGaps, setIsAnalyzingGaps] = useState(false);
+  const [consistencyAnalysis, setConsistencyAnalysis] = useState<ConsistencyAnalysisResult | null>(null);
+  const [consistencyAnalysisSaved, setConsistencyAnalysisSaved] = useState(false);
+  const [isCheckingConsistency, setIsCheckingConsistency] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const requestController = useRef<AbortController | null>(null);
@@ -114,7 +122,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       return false;
     }
   })();
-  const isBusy = isConnecting || isAnalyzing || isAnalyzingGaps || isSaving;
+  const isBusy = isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency || isSaving;
   const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
 
   function updateEndpoint(value: string) {
@@ -126,6 +134,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setAnalysisSaved(false);
     setGapAnalysis(null);
     setGapAnalysisSaved(false);
+    setConsistencyAnalysis(null);
+    setConsistencyAnalysisSaved(false);
     setErrorMessage(null);
     setNotice(null);
   }
@@ -137,6 +147,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setAnalysisSaved(false);
     setGapAnalysis(null);
     setGapAnalysisSaved(false);
+    setConsistencyAnalysis(null);
+    setConsistencyAnalysisSaved(false);
     setErrorMessage(null);
     setNotice(null);
   }
@@ -320,6 +332,95 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     }
   }
 
+
+  async function handleCheckConsistency() {
+    if (!endpointIsConnected || !selectedModel) {
+      setErrorMessage('Connect to Ollama and select an installed model first.');
+      return;
+    }
+
+    requestController.current?.abort();
+    const controller = new AbortController();
+    requestController.current = controller;
+    setIsCheckingConsistency(true);
+    setErrorMessage(null);
+    setNotice(null);
+    setConsistencyAnalysis(null);
+    setConsistencyAnalysisSaved(false);
+
+    try {
+      const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
+      const result = await checkConsistency({
+        provider,
+        project,
+        model: selectedModel,
+        signal: controller.signal,
+      });
+      setConsistencyAnalysis(result);
+      setNotice(
+        result.findings.length > 0
+          ? 'Consistency analysis is ready to review. No finding has been saved yet.'
+          : 'No explicit contradictions were identified in the supplied project context.',
+      );
+    } catch (error) {
+      if (!(error instanceof ModelProviderError && error.code === 'cancelled')) {
+        setErrorMessage(getErrorMessage(error));
+      }
+    } finally {
+      if (requestController.current === controller) {
+        requestController.current = null;
+      }
+      setIsCheckingConsistency(false);
+    }
+  }
+
+  async function handleSaveConsistencyFindings() {
+    if (
+      !consistencyAnalysis ||
+      consistencyAnalysis.findings.length === 0 ||
+      consistencyAnalysisSaved
+    ) {
+      return;
+    }
+
+    setErrorMessage(null);
+    setNotice(null);
+
+    try {
+      const nextProject = addAiConsistencyFindings(
+        project,
+        {
+          findings: consistencyAnalysis.findings.map((finding) => ({
+            id: crypto.randomUUID(),
+            fingerprint: finding.fingerprint,
+            category: finding.category,
+            severity: finding.severity,
+            title: finding.title,
+            explanation: finding.explanation,
+            suggestedResolution: finding.suggestedResolution,
+            entityRefs: finding.entityRefs,
+          })),
+        },
+        commandContext(),
+      );
+
+      if (await onSave(nextProject)) {
+        setConsistencyAnalysisSaved(true);
+        setNotice(
+          'Saved ' +
+            consistencyAnalysis.findings.length +
+            ' open consistency finding(s). Review and resolve or defer them in the Consistency review section.',
+        );
+      } else {
+        setErrorMessage(
+          'The report is still available, but its findings were not saved. Retry after resolving the storage error.',
+        );
+      }
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
+  }
+
   async function handleSaveProposals() {
     if (!analysis || proposalCount === 0 || analysisSaved) {
       return;
@@ -436,9 +537,17 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         >
           {isAnalyzingGaps ? 'Finding gaps…' : 'Find clarification gaps'}
         </button>
+        <button
+          className="button button-quiet ollama-consistency-button"
+          disabled={!endpointIsConnected || !selectedModel || isBusy}
+          onClick={() => void handleCheckConsistency()}
+          type="button"
+        >
+          {isCheckingConsistency ? 'Checking consistency…' : 'Check consistency'}
+        </button>
       </div>
 
-      {(isConnecting || isAnalyzing || isAnalyzingGaps) && (
+      {(isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency) && (
         <button
           className="button button-small button-quiet ollama-cancel-button"
           onClick={() => requestController.current?.abort()}
@@ -449,11 +558,11 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       )}
 
       <p className="workspace-hint ollama-privacy-note">
-        Intent analysis sends the original request and workflow/category metadata. Gap analysis
-        sends a scoped brief context containing relevant sections, requirements, decisions,
-        assumptions, and existing question summaries; persistence metadata, references, and
-        unrelated project fields are excluded. Do not point this at a public or untrusted Ollama
-        server.
+        Intent analysis sends the original request and workflow/category metadata. Gap and consistency
+        analysis send scoped brief context containing relevant sections, requirements, decisions,
+        assumptions, and question summaries; persistence/export metadata and external references are
+        excluded. Model findings are previews until explicitly saved. Do not point this at a public or
+        untrusted Ollama server.
       </p>
 
       {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (
@@ -472,6 +581,81 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         <p className="export-feedback" role="status">
           {notice}
         </p>
+      )}
+
+
+      {consistencyAnalysis && (
+        <div className="intent-analysis-preview consistency-analysis-preview">
+          <div className="workspace-panel-heading">
+            <div>
+              <span className="section-kicker">Consistency report preview</span>
+              <h3>Review possible contradictions</h3>
+            </div>
+            <span className="project-count">{consistencyAnalysis.findings.length} findings</span>
+          </div>
+
+          <p className="workspace-hint">
+            {consistencyAnalysis.duplicatesRemoved} duplicate finding(s) removed. These are
+            suggestions, not confirmed errors. Nothing is changed or saved until you confirm.
+          </p>
+
+          {consistencyAnalysis.findings.length === 0 ? (
+            <div className="workspace-empty">
+              <h3>No explicit contradictions identified</h3>
+              <p>The checker did not find incompatible active requirements or decisions.</p>
+            </div>
+          ) : (
+            <div className="consistency-finding-list">
+              {consistencyAnalysis.findings.map((finding) => (
+                <article className="consistency-finding-card" key={finding.fingerprint}>
+                  <div className="workspace-item-meta">
+                    <span className={'consistency-severity consistency-severity-' + finding.severity}>
+                      {finding.severity} severity
+                    </span>
+                    <span className="provenance-chip">{finding.category.replace(/_/g, ' ')}</span>
+                  </div>
+                  <h3>{finding.title}</h3>
+                  <p className="consistency-explanation">{finding.explanation}</p>
+                  <div className="consistency-suggestion">
+                    <strong>Suggested next step — not applied</strong>
+                    <p>{finding.suggestedResolution}</p>
+                  </div>
+                  <div className="consistency-linked-items">
+                    <span className="field-label">Linked project items</span>
+                    <ul>
+                      {finding.entityRefs.map((reference) => {
+                        const label =
+                          reference.kind === 'requirement'
+                            ? project.requirements.find((item) => item.id === reference.id)?.text
+                            : project.decisions.find((item) => item.id === reference.id)?.question;
+                        return (
+                          <li key={reference.kind + ':' + reference.id}>
+                            {reference.kind}: {label ?? 'Unknown item'}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <button
+            className="button button-primary"
+            disabled={isSaving || isBusy || consistencyAnalysisSaved || consistencyAnalysis.findings.length === 0}
+            onClick={() => void handleSaveConsistencyFindings()}
+            type="button"
+          >
+            {consistencyAnalysisSaved ? 'Consistency findings saved' : 'Save findings for review'}
+          </button>
+          {consistencyAnalysisSaved && (
+            <p className="workspace-hint">
+              The findings are now open project items. Resolve or defer each one explicitly in the
+              Consistency review section; neither side of a contradiction was changed automatically.
+            </p>
+          )}
+        </div>
       )}
 
       {gapAnalysis && (

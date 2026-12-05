@@ -17,6 +17,7 @@ import type { ProjectBrief, ProjectSection } from '../../domain/project/project.
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 import { IntentAnalysisPanel } from '../analysis/IntentAnalysisPanel';
 import { ClarificationPanel } from '../clarification/ClarificationPanel';
+import { ConsistencyReviewPanel } from '../consistency/ConsistencyReviewPanel';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -109,11 +110,15 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
   const unresolvedDecisions = project.decisions.filter(
     (item) => item.status === 'pending' || item.status === 'deferred',
   );
+  const unresolvedConsistencyFindings = project.consistencyFindings.filter(
+    (item) => item.status === 'open' || item.status === 'deferred',
+  );
   const unresolvedCount =
     unresolvedRequirements.length +
     unresolvedAssumptions.length +
     unresolvedQuestions.length +
-    unresolvedDecisions.length;
+    unresolvedDecisions.length +
+    unresolvedConsistencyFindings.length;
 
   async function performCommand(
     command: () => ProjectBrief,
@@ -256,6 +261,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
       <MarkdownExportPanel project={project} />
       <IntentAnalysisPanel project={project} isSaving={isSaving} onSave={onSave} />
       <ClarificationPanel project={project} isSaving={isSaving} onSave={onSave} />
+      <ConsistencyReviewPanel project={project} isSaving={isSaving} onSave={onSave} />
 
       <div className="workspace-layout">
         <nav className="workspace-nav" aria-label="Project section navigation">
@@ -263,6 +269,8 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
           <a href="#workspace-overview">Overview</a>
           <a href="#workspace-requirements">Requirements</a>
           <a href="#workspace-clarifications">Clarifications</a>
+          <a href="#workspace-consistency">Consistency</a>
+          <a href="#workspace-decisions">Decisions</a>
           <a href="#workspace-assumptions">Assumptions</a>
           <a href="#workspace-open-items">
             Open items <span className="nav-count">{unresolvedCount}</span>
@@ -397,7 +405,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                   const isEditing = editingRequirementId === requirement.id;
 
                   return (
-                    <article className="workspace-item" key={requirement.id}>
+                    <article className="workspace-item" id={'requirement-' + requirement.id} key={requirement.id}>
                       <div className="workspace-item-meta">
                         <span className={`status-chip status-${requirement.status}`}>
                           {labelFor(requirement.status)}
@@ -575,6 +583,57 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                           </div>
                         </>
                       )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+
+          <section className="workspace-panel" id="workspace-decisions">
+            <div className="workspace-panel-heading">
+              <div>
+                <span className="section-kicker">Choices with downstream effects</span>
+                <h2>Decisions</h2>
+              </div>
+              <span className="project-count">{project.decisions.length}</span>
+            </div>
+            {project.decisions.length === 0 ? (
+              <div className="workspace-empty">
+                <h3>No decisions recorded yet</h3>
+                <p>Decisions will appear here when a workflow records explicit alternatives and outcomes.</p>
+              </div>
+            ) : (
+              <div className="workspace-card-list">
+                {project.decisions.map((decision) => {
+                  const selected = decision.options.find(
+                    (option) => option.id === decision.selectedOptionId,
+                  );
+                  return (
+                    <article className="workspace-item" id={'decision-' + decision.id} key={decision.id}>
+                      <div className="workspace-item-meta">
+                        <span className={'status-chip status-' + decision.status}>
+                          {labelFor(decision.status)}
+                        </span>
+                        <span className="provenance-chip">{decision.options.length} options</span>
+                      </div>
+                      <h3>{decision.question}</h3>
+                      <p className="workspace-item-text">{decision.context}</p>
+                      {selected && (
+                        <p className="workspace-hint">
+                          Selected: {selected.label}
+                          {decision.rationale ? ' · ' + decision.rationale : ''}
+                        </p>
+                      )}
+                      {!selected && decision.customSelection && (
+                        <p className="workspace-hint">Selected: {decision.customSelection}</p>
+                      )}
+                      {decision.options.map((option) => (
+                        <p className="workspace-hint" key={option.id}>
+                          <strong>{option.label}:</strong> {option.description}
+                        </p>
+                      ))}
                     </article>
                   );
                 })}
@@ -767,6 +826,23 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                     </div>
                     <p className="workspace-item-text">{decision.question}</p>
                     <p className="workspace-hint">{decision.context}</p>
+                    <a className="workspace-inline-link" href={'#decision-' + decision.id}>
+                      Review decision
+                    </a>
+                  </article>
+                ))}
+                {unresolvedConsistencyFindings.map((finding) => (
+                  <article className="workspace-item" key={finding.id}>
+                    <div className="workspace-item-meta">
+                      <span className="status-chip status-open">
+                        Consistency · {labelFor(finding.status)}
+                      </span>
+                    </div>
+                    <p className="workspace-item-text">{finding.title}</p>
+                    <p className="workspace-hint">{finding.explanation}</p>
+                    <a className="workspace-inline-link" href="#workspace-consistency">
+                      Review consistency finding
+                    </a>
                   </article>
                 ))}
               </div>

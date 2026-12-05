@@ -1746,3 +1746,137 @@ textarea:focus,
     grid-row: auto;
   }
 }
+
+
+/* PP-012 consistency review */
+.ollama-consistency-button {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 40px;
+}
+
+.consistency-finding-list {
+  display: grid;
+  gap: 12px;
+}
+
+.consistency-finding-card {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e3e4dc;
+  border-radius: 10px;
+  background: #fffefa;
+}
+
+.consistency-finding-card h3 {
+  margin: 0;
+  color: #353a33;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.consistency-severity {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.consistency-severity-high {
+  background: #f8ece8;
+  color: #9d4b3d;
+}
+
+.consistency-severity-medium {
+  background: #f8f1e4;
+  color: #87602b;
+}
+
+.consistency-severity-low {
+  background: #eef2eb;
+  color: #5c7158;
+}
+
+.consistency-explanation {
+  margin: 0;
+  color: #545c51;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.consistency-suggestion {
+  padding: 11px 12px;
+  border-left: 2px solid #9aa891;
+  background: #f5f6f1;
+  color: #596255;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.consistency-suggestion p {
+  margin: 4px 0 0;
+}
+
+.consistency-linked-items {
+  display: grid;
+  gap: 6px;
+}
+
+.consistency-linked-items ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+  color: #4e5d50;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.consistency-linked-items a {
+  color: #4e6b52;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.consistency-review-actions {
+  display: grid;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid #e7e8e1;
+}
+
+.consistency-review-note {
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #f2f4ee;
+  color: #4f5d4e;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.consistency-review-note p {
+  margin: 5px 0 0;
+  white-space: pre-wrap;
+}
+
+.consistency-review-panel {
+  scroll-margin-top: 18px;
+}
+
+@media (width <= 640px) {
+  .ollama-consistency-button {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .consistency-finding-card {
+    padding: 13px;
+  }
+}
