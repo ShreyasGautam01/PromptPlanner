@@ -63,6 +63,16 @@ Sections are optional and user-defined. An empty section list is valid; the work
 
 An answered question must include a valid response. Selected option IDs must belong to that question.
 
+Each question also stores three priority dimensions as integers from 1 (low) to 5 (high):
+
+- `impact`: consequence of a wrong assumption;
+- `dependency`: importance/number of downstream choices that depend on the answer;
+- `uncertainty`: how unresolved the answer is.
+
+PP-010 uses the derived score `impact × 3 + dependency × 2 + uncertainty` to order one bounded batch (maximum eight questions). The score is not persisted; the three dimensions remain the canonical priority representation. Model-generated questions are saved only with `status: open`. Answering, skipping, or deferring requires a user-only domain command.
+
+Duplicate detection normalizes case, punctuation, and whitespace, then applies a conservative lexical-overlap check. It is intended to catch exact and near-identical prompts, not every semantic paraphrase.
+
 ### Decision status
 
 - `pending`, `decided`, `deferred`.

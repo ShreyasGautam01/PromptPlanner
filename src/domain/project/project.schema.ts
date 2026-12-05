@@ -120,7 +120,7 @@ export const QuestionOptionSchema = z
   })
   .strict();
 
-const QuestionPrioritySchema = z
+export const QuestionPrioritySchema = z
   .object({
     impact: z.number().int().min(1).max(5),
     uncertainty: z.number().int().min(1).max(5),
