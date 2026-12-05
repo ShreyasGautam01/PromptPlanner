@@ -129,6 +129,8 @@ export interface ProjectRepository {
 
 The UI and application use cases must not call IndexedDB directly. Validate records when loading them. Add migrations when `schemaVersion` changes.
 
+Until PP-005 introduces the repository port and IndexedDB adapter, PP-004 keeps the project collection in React session memory. This supports create/open/rename/archive/restore/delete interactions but does not survive a page reload. Do not disguise this temporary state as durable local persistence.
+
 ### Export layer
 
 Compile output from a validated immutable snapshot of `ProjectBrief`. Export functions must be deterministic: equivalent input data should produce equivalent document content, except for explicitly generated timestamps or version metadata.
@@ -142,6 +144,7 @@ The canonical TypeScript/Zod schema is implemented in `src/domain/project/projec
 Mandatory invariants:
 
 - `originalRequest` is preserved exactly and is never overwritten by AI refinement.
+- `archivedAt` is optional archive metadata in schema version 2; absence means the project is active.
 - Every requirement has a stable ID, provenance, status, timestamps, and optional links to originating entities.
 - Provenance distinguishes `user`, `ai_proposed`, and `derived_from_decision`.
 - Requirement status distinguishes `proposed`, `accepted`, `rejected`, and `deferred`.

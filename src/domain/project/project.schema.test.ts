@@ -93,7 +93,7 @@ describe('ProjectBriefSchema', () => {
   });
 
   it('rejects unsupported schema versions', () => {
-    expect(ProjectBriefSchema.safeParse(makeProject({ schemaVersion: 2 })).success).toBe(false);
+    expect(ProjectBriefSchema.safeParse(makeProject({ schemaVersion: PROJECT_SCHEMA_VERSION + 1 })).success).toBe(false);
   });
 
   it('rejects unknown root properties rather than silently stripping them', () => {
@@ -121,6 +121,18 @@ describe('ProjectBriefSchema', () => {
     expect(ProjectBriefSchema.safeParse(makeProject({ createdAt: 'not-a-date' })).success).toBe(
       false,
     );
+  });
+
+  it('accepts an optional archive timestamp on an archived project', () => {
+    expect(
+      ProjectBriefSchema.safeParse(makeProject({ archivedAt: '2026-12-05T12:01:00.000Z' })).success,
+    ).toBe(true);
+  });
+
+  it('rejects an archive timestamp earlier than creation', () => {
+    expect(
+      ProjectBriefSchema.safeParse(makeProject({ archivedAt: '2026-12-04T12:00:00.000Z' })).success,
+    ).toBe(false);
   });
 
   it('rejects an updated timestamp earlier than creation', () => {
@@ -445,7 +457,16 @@ describe('migrateProjectBrief', () => {
     expect(() => migrateProjectBrief(input)).toThrow();
   });
 
-  it('rejects older versions until a migration is explicitly registered', () => {
+  it('migrates version-1 projects to version 2 without changing user content', () => {
+    const legacy = makeProject({ schemaVersion: 1 });
+    const migrated = migrateProjectBrief(legacy);
+
+    expect(migrated.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
+    expect(migrated.originalRequest).toBe(legacy.originalRequest);
+    expect(migrated.archivedAt).toBeUndefined();
+  });
+
+  it('rejects versions older than the registered migration path', () => {
     expect(() => migrateProjectBrief(makeProject({ schemaVersion: 0 }))).toThrow(
       UnsupportedProjectSchemaVersionError,
     );

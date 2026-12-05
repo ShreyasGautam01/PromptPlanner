@@ -4,7 +4,7 @@ import * as z from 'zod';
  * Increment only when the persisted ProjectBrief shape changes.
  * Add a deterministic migration for each version step before incrementing.
  */
-export const PROJECT_SCHEMA_VERSION = 1 as const;
+export const PROJECT_SCHEMA_VERSION = 2 as const;
 
 const IdSchema = z.string().min(1).max(128);
 const nonBlankText = (maxLength = 20_000) =>
@@ -420,6 +420,8 @@ export const ProjectBriefSchema = z
     title: nonBlankText(160),
     createdAt: IsoDateTimeSchema,
     updatedAt: IsoDateTimeSchema,
+    /** Set only while the project is archived; absence means active. */
+    archivedAt: IsoDateTimeSchema.optional(),
     revision: z.number().int().positive(),
     workflowMode: WorkflowModeSchema,
     taskCategory: TaskCategorySchema,
@@ -448,6 +450,14 @@ export const ProjectBriefSchema = z
         code: 'custom',
         path: ['updatedAt'],
         message: 'updatedAt cannot be earlier than createdAt.',
+      });
+    }
+
+    if (project.archivedAt && Date.parse(project.archivedAt) < Date.parse(project.createdAt)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['archivedAt'],
+        message: 'archivedAt cannot be earlier than createdAt.',
       });
     }
 
