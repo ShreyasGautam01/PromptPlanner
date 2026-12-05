@@ -217,6 +217,23 @@ Use separate prompt templates and schemas for:
 
 Every AI call should include only the relevant context, not automatically send the entire project. Include the operation/schema version in request metadata for debugging and evaluation.
 
+### Gap analysis (PP-010)
+
+`analyzeGaps` is operation `gap-analysis`, version `1`. It builds a scoped context from the original request, non-applicable-filtered brief sections, requirements and their provenance/status, decisions, assumptions, and existing questions with their saved answers. It excludes persistence/export metadata, references, and unrelated project fields; it does not send the complete `ProjectBrief`.
+
+The operation returns no more than eight question candidates. Every candidate includes a contextual `whyItMatters`, a response type, priority dimensions, optional choices/trade-offs, an optional recommended option index, and links only to existing requirement IDs. Free-text questions have no options; choice questions have at least two.
+
+Priority dimensions are integers from 1 (low) to 5 (high):
+- `impact`: consequence of making the wrong assumption;
+- `dependency`: number/importance of downstream choices that rely on the answer;
+- `uncertainty`: how unresolved the answer is.
+
+Application code—not the model—computes `priorityScore = impact × 3 + dependency × 2 + uncertainty` and orders questions from highest to lowest, preserving model order for exact ties. The score is derived and is not added to persisted ProjectBrief data.
+
+Duplicate detection first compares normalized prompts and then uses a conservative lexical-overlap heuristic. It removes duplicates against previously saved questions and within the current batch, while reporting how many candidates were removed. This is deterministic lexical deduplication, not a claim of complete semantic duplicate detection.
+
+The AI save command persists the accepted batch as `open` questions in one project revision. It cannot answer, skip, defer, or decide questions. Existing user commands continue to control those transitions; unresolved questions do not block editing or export.
+
 ### Validation and failure handling
 
 1. Validate input before sending.
