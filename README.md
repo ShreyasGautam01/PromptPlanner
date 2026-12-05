@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through the PP-007 deterministic Markdown export slice:
+The repository now contains the PP-001 scaffold through PP-009 Ollama intent analysis:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 2, including validated archive metadata and a lossless version-1 migration.
@@ -30,6 +30,9 @@ The repository now contains the PP-001 scaffold through the PP-007 deterministic
 - A manual project workspace with navigable brief sections, editable section content/status, and requirement/assumption review.
 - A deterministic `PROMPT.md` compiler with accepted/unresolved status separation, escaped user text, clipboard copy, Markdown download, and an inspectable preview.
 - A provider-neutral model-generation port with typed request/result/error contracts, timeout and cancellation handling, and a deterministic fake provider for tests.
+- An optional browser-to-local Ollama adapter with endpoint validation, server-version compatibility check (Ollama 0.5.0+), connection/model discovery, non-streaming structured chat, and normalized transport errors.
+- A versioned intent-analysis use case that sends only the original request and workflow/category metadata, validates the model response with Zod, and previews its interpretation before saving AI-proposed requirements and unconfirmed assumptions.
+- Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 
 Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
@@ -84,4 +87,4 @@ The canonical project representation will be versioned structured data. Markdown
 
 ## Privacy and provider direction
 
-Manual editing and Markdown export must work without an AI provider. Ollama is the planned first inference adapter. Hosted inference through OpenRouter is planned as an opt-in integration and must disclose when project content leaves the device. No provider credentials belong in source control or persisted project data.
+Manual editing and Markdown export work without an AI provider. Ollama is an optional local inference adapter; see [Ollama setup and privacy](docs/ollama-provider.md). When the user explicitly runs intent analysis, only the original request plus workflow/category metadata is sent to the configured endpoint. The complete project is not uploaded. Endpoint and model preferences may be stored locally, but no provider credentials are used or persisted. Hosted inference through OpenRouter remains a separate opt-in integration and must disclose when project content leaves the device.

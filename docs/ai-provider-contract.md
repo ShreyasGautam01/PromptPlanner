@@ -1,8 +1,8 @@
 # AI provider contract
 
-- **Milestone:** PP-008
-- **Status:** Initial provider-neutral contract
-- **Scope:** One complete, non-streaming model response
+- **Milestones:** PP-008 and PP-009
+- **Status:** Provider-neutral contract with an Ollama HTTP adapter
+- **Scope:** One complete, non-streaming model response and versioned intent analysis
 
 ## Boundary
 
@@ -24,6 +24,7 @@ ModelRequest<TInput> carries:
   operation;
 - typed input, containing only the context required for that operation;
 - optional model, allowing an explicit model override;
+- optional systemPrompt and outputSchema, allowing an operation to provide provider-neutral instructions and a JSON Schema for structured output;
 - optional signal and timeoutMs for cancellation and bounded execution.
 
 ModelResult<TOutput> returns the output, stable provider ID, actual model
@@ -92,11 +93,44 @@ FakeModelProvider accepts a deterministic responder supplied by a test.
 It performs no network or browser I/O, supports configurable capability flags,
 honors the shared cancellation/timeout behavior, and does not retain request
 inputs. Tests can therefore exercise application/provider boundaries without
-an Ollama SDK, endpoint, API key, or live model.
+a live model or provider endpoint.
+
+## Ollama adapter (PP-009)
+
+The adapter lives in `src/providers/ollama/ollama-provider.ts` and uses
+browser `fetch`, not the Ollama SDK. It validates a root HTTP(S) endpoint,
+checks `GET /api/version`, requires Ollama 0.5.0 or newer for JSON Schema
+structured output, lists installed models through `GET /api/tags`, and
+generates a complete response through `POST /api/chat` with `stream: false`
+and the operation JSON Schema in `format`. Request cancellation and timeout
+are applied to both version/model discovery and generation.
+
+The browser sends content directly to the configured endpoint. The default
+is loopback, but a user can configure a remote endpoint; the workspace warns
+that analysis content then leaves the local machine. The application sends
+only the context explicitly selected by its use case, never the full
+ProjectBrief automatically. Browser origin permissions may need to be added
+to Ollama's `OLLAMA_ORIGINS`; see [Ollama setup](ollama-provider.md).
+
+## Intent analysis (PP-009)
+
+`analyzeIntent` is operation `intent-analysis`, version `1`. Its Zod schema
+validates the output at runtime. A separate explicit JSON Schema is sent to
+Ollama for constrained generation; JSON Schema does not replace runtime
+validation. The use case receives only the original request, workflow mode,
+and task category.
+
+The result is displayed as a preview. Saving is a separate user action that
+uses the AI-only domain batch command to add requirements with
+`provenance: ai_proposed`, `status: proposed`, and assumptions with
+`provenance: ai_proposed`, `status: unconfirmed`. One batch creates one
+project revision. No AI item is implicitly accepted. A provider, timeout,
+cancellation, or output-validation failure leaves canonical project data
+unchanged.
 
 ## Intentionally deferred
 
-PP-008 does not implement Ollama, OpenRouter, prompt templates, operation
-schemas, retry orchestration, provider settings UI, connection checks, secret
-storage, or streaming. Those belong to later vertical slices. Manual project
-editing and deterministic export remain independent of provider availability.
+PP-009 does not implement OpenRouter, gap analysis, clarification generation,
+retry orchestration, provider credential storage, or streaming. Manual
+project editing, local persistence, and deterministic export remain
+independent of provider availability.

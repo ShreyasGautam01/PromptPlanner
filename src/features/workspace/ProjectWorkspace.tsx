@@ -15,6 +15,7 @@ import {
 } from '../../domain/project/project.commands';
 import type { ProjectBrief, ProjectSection } from '../../domain/project/project.schema';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
+import { IntentAnalysisPanel } from '../analysis/IntentAnalysisPanel';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -252,6 +253,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
       )}
 
       <MarkdownExportPanel project={project} />
+      <IntentAnalysisPanel project={project} isSaving={isSaving} onSave={onSave} />
 
       <div className="workspace-layout">
         <nav className="workspace-nav" aria-label="Project section navigation">
