@@ -136,6 +136,8 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 
 **Acceptance:** System reports conflicts as suggestions; it does not silently rewrite either side.
 
+**Implementation:** The code and documentation are in [PR #13](https://github.com/ShreyasGautam01/PromptPlanner/pull/13). Final CI verification is pending on the formatted branch revision.
+
 ## Phase 4 — Exports
 
 ### PP-013 — Add software-specific specification compiler
