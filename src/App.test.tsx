@@ -74,7 +74,7 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Build a study planner.' }),
     ).toBeInTheDocument();
     expect(document.querySelector('.original-request')?.textContent).toBe(request);
-    expect(screen.getByText(/deep planning/i)).toBeInTheDocument();
+    expect(document.querySelector('.detail-subtitle')?.textContent).toMatch(/deep planning/i);
     expect(screen.getByText(/no model required/i)).toBeInTheDocument();
   });
 

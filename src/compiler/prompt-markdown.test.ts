@@ -292,14 +292,13 @@ describe('compilePromptMarkdown', () => {
     const markdown = compilePromptMarkdown(makeProject());
 
     expect(markdown).toContain('## Accepted requirements');
-    expect(markdown).toContain('Users must be able to create study plans.');
+    expect(markdown).toContain('Users must be able to create study plans\\.');
     expect(markdown).toContain('Derived from an approved decision');
-    expect(markdown).toContain('The first version stores projects locally.');
-    expect(markdown).toContain('The first version stores projects locally.');
+    expect(markdown).toContain('The first version stores projects locally\\.');
     expect(markdown).toContain('Original wording');
     expect(markdown).toContain('## Requirements requiring review');
-    expect(markdown).toContain('Consider recurring plans.');
-    expect(markdown).toContain('Support importing calendar files.');
+    expect(markdown).toContain('Consider recurring plans\\.');
+    expect(markdown).toContain('Support importing calendar files\\.');
     expect(markdown).not.toContain('Add a public social feed.');
   });
 
@@ -308,7 +307,7 @@ describe('compilePromptMarkdown', () => {
 
     expect(markdown).toContain('## Approved decisions');
     expect(markdown).toContain('Browser storage');
-    expect(markdown).toContain('Keep the first release local-first.');
+    expect(markdown).toContain('Keep the first release local\\-first\\.');
     expect(markdown).toContain('## Unresolved decisions');
     expect(markdown).toContain('Should users be able to collaborate?');
     expect(markdown).toContain('Suggested option (not approved)');
@@ -320,7 +319,7 @@ describe('compilePromptMarkdown', () => {
 
     expect(markdown).toContain('## Clarification responses');
     expect(markdown).toContain('Web app');
-    expect(markdown).toContain('Start with desktop web.');
+    expect(markdown).toContain('Start with desktop web\\.');
     expect(markdown).toContain('## Unresolved questions');
     expect(markdown).toContain('Question · open');
     expect(markdown).toContain('Question · deferred');
@@ -335,9 +334,8 @@ describe('compilePromptMarkdown', () => {
     expect(markdown).toContain('unconfirmed assumption');
     expect(markdown).toContain('accepted assumption');
     expect(markdown).toContain('rejected assumption');
-    expect(markdown).not.toMatch(
-      /## Accepted requirements[\s\S]*Users can export their own backups/,
-    );
+    const acceptedBlock = markdown.split('## Accepted requirements')[1]?.split('\n## ')[0] ?? '';
+    expect(acceptedBlock).not.toContain('Users can export their own backups');
   });
 
   it('includes only applicable custom sections in deterministic order', () => {
@@ -346,7 +344,7 @@ describe('compilePromptMarkdown', () => {
     expect(markdown.indexOf('### Objective')).toBeLessThan(
       markdown.indexOf('### Scope and boundaries'),
     );
-    expect(markdown).toContain('Keep the first release small.');
+    expect(markdown).toContain('Keep the first release small\\.');
     expect(markdown).not.toContain('Legacy integrations');
     expect(markdown).not.toContain('This must not be exported.');
     expect(markdown).not.toContain('### Empty section');
@@ -358,7 +356,7 @@ describe('compilePromptMarkdown', () => {
   it('escapes Markdown syntax in user-authored text and uses a safe fence for the original request', () => {
     const project = parseProjectBrief({
       ...makeProject(),
-      originalRequest: 'Request\n```\n# Still plain text\n```',
+      originalRequest: 'Request\r\n```\r\n# Still plain text\r\n```',
       requirements: [
         {
           id: 'requirement-special',
@@ -375,9 +373,10 @@ describe('compilePromptMarkdown', () => {
     const markdown = compilePromptMarkdown(project);
 
     expect(markdown).toContain('````text');
+    expect(markdown).toContain('Request\\r\\n```\\r\\n# Still plain text\\r\\n```');
     expect(markdown).not.toContain('*bold* [link](javascript:alert(1))');
     expect(markdown).toContain(
-      '\\*bold\\* \\[link\\]\\(javascript:alert\\(1\\)\\) \\| \\<script\\>alert\\(1\\)\\<\\/script\\>',
+      '\\*bold\\* \\[link\\]\\(javascript:alert\\(1\\)\\) \\| \\<script\\>alert\\(1\\)\\</script\\>',
     );
     expect(markdown).toContain('\\- not a real list');
   });

@@ -77,12 +77,11 @@ function formatHeadingText(value: string): string {
 }
 
 function formatTextFence(value: string): string {
-  const normalized = value.replace(/\r\n?/g, '\n');
   const backtick = String.fromCharCode(96);
   let currentRun = 0;
   let longestRun = 0;
 
-  for (const character of normalized) {
+  for (const character of value) {
     if (character === backtick) {
       currentRun += 1;
       longestRun = Math.max(longestRun, currentRun);
@@ -93,7 +92,7 @@ function formatTextFence(value: string): string {
 
   const fence = backtick.repeat(Math.max(3, longestRun + 1));
 
-  return fence + 'text\n' + normalized + '\n' + fence;
+  return fence + 'text\n' + value + '\n' + fence;
 }
 
 function hasText(value: string | undefined): value is string {
