@@ -245,11 +245,12 @@ describe('analyzeGaps', () => {
       }),
     });
 
-    await expect(analyzeGaps({ provider, project: makeProject(), model: 'fake-model' })).rejects
-      .toMatchObject({
-        name: 'ModelProviderError',
-        code: 'invalid_response',
-      });
+    await expect(
+      analyzeGaps({ provider, project: makeProject(), model: 'fake-model' }),
+    ).rejects.toMatchObject({
+      name: 'ModelProviderError',
+      code: 'invalid_response',
+    });
   });
 
   it('rejects truncated provider output', async () => {
