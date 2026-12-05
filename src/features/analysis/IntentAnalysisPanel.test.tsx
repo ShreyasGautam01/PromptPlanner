@@ -41,96 +41,7 @@ afterEach(() => {
   window.localStorage.clear();
   vi.unstubAllGlobals();
 
-  it('previews prioritized gap questions and saves them as open clarifications only after confirmation', async () => {
-    const gapResponse = {
-      questions: [
-        {
-          prompt: 'Where should study data be stored?',
-          whyItMatters: 'Storage determines privacy, portability, and synchronization behavior.',
-          responseType: 'single_choice',
-          priority: { impact: 5, uncertainty: 4, dependency: 3 },
-          options: [
-            {
-              label: 'Only in this browser',
-              description: 'Keep records in local browser storage.',
-              tradeoffs: ['No automatic synchronization across devices.'],
-            },
-            {
-              label: 'Hosted synchronization',
-              description: 'Use a remote service to synchronize records.',
-              tradeoffs: ['Requires a trusted service and network access.'],
-            },
-          ],
-          recommendedOptionIndex: 0,
-          relatedRequirementIds: [],
-        },
-      ],
-    };
-    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
-      if (String(input).endsWith('/api/version')) {
-        return new Response(JSON.stringify({ version: '0.5.1' }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }
-      if (String(input).endsWith('/api/tags')) {
-        return new Response(JSON.stringify({ models: [{ name: 'qwen2.5:3b' }] }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }
 
-      return new Response(
-        JSON.stringify({
-          model: 'qwen2.5:3b',
-          message: { role: 'assistant', content: JSON.stringify(gapResponse) },
-          done: true,
-          done_reason: 'stop',
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      );
-    });
-    vi.stubGlobal('fetch', fetcher);
-    vi.stubGlobal('crypto', {
-      randomUUID: vi
-        .fn()
-        .mockReturnValueOnce('generated-question')
-        .mockReturnValueOnce('generated-option-local')
-        .mockReturnValueOnce('generated-option-hosted'),
-    });
-    const project = makeProject();
-    let savedProject: ProjectBrief | null = null;
-    const onSave = vi.fn(async (nextProject: ProjectBrief) => {
-      savedProject = nextProject;
-      return true;
-    });
-
-    render(<IntentAnalysisPanel project={project} isSaving={false} onSave={onSave} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Check connection' }));
-    await screen.findByText(/connected to ollama/i);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Find clarification gaps' }));
-    expect(await screen.findByText('Storage determines privacy, portability, and synchronization behavior.')).toBeInTheDocument();
-    expect(screen.getByText('No automatic synchronization across devices.')).toBeInTheDocument();
-    expect(onSave).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save clarification questions' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(savedProject?.questions).toEqual([
-      expect.objectContaining({
-        id: 'generated-question',
-        prompt: 'Where should study data be stored?',
-        status: 'open',
-        recommendedOptionId: 'generated-option-local',
-        options: expect.arrayContaining([
-          expect.objectContaining({
-            id: 'generated-option-hosted',
-            label: 'Hosted synchronization',
-          }),
-        ]),
-      }),
-    ]);
-  });
 
 });
 
@@ -272,5 +183,96 @@ describe('IntentAnalysisPanel', () => {
     });
 
     expect(screen.getByRole('note')).toHaveTextContent(/not a loopback address/i);
+  });
+
+  it('previews prioritized gap questions and saves them as open clarifications only after confirmation', async () => {
+    const gapResponse = {
+      questions: [
+        {
+          prompt: 'Where should study data be stored?',
+          whyItMatters: 'Storage determines privacy, portability, and synchronization behavior.',
+          responseType: 'single_choice',
+          priority: { impact: 5, uncertainty: 4, dependency: 3 },
+          options: [
+            {
+              label: 'Only in this browser',
+              description: 'Keep records in local browser storage.',
+              tradeoffs: ['No automatic synchronization across devices.'],
+            },
+            {
+              label: 'Hosted synchronization',
+              description: 'Use a remote service to synchronize records.',
+              tradeoffs: ['Requires a trusted service and network access.'],
+            },
+          ],
+          recommendedOptionIndex: 0,
+          relatedRequirementIds: [],
+        },
+      ],
+    };
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/api/version')) {
+        return new Response(JSON.stringify({ version: '0.5.1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (String(input).endsWith('/api/tags')) {
+        return new Response(JSON.stringify({ models: [{ name: 'qwen2.5:3b' }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          model: 'qwen2.5:3b',
+          message: { role: 'assistant', content: JSON.stringify(gapResponse) },
+          done: true,
+          done_reason: 'stop',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetcher);
+    vi.stubGlobal('crypto', {
+      randomUUID: vi
+        .fn()
+        .mockReturnValueOnce('generated-question')
+        .mockReturnValueOnce('generated-option-local')
+        .mockReturnValueOnce('generated-option-hosted'),
+    });
+    const project = makeProject();
+    let savedProject: ProjectBrief | null = null;
+    const onSave = vi.fn(async (nextProject: ProjectBrief) => {
+      savedProject = nextProject;
+      return true;
+    });
+
+    render(<IntentAnalysisPanel project={project} isSaving={false} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText(/connected to ollama/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Find clarification gaps' }));
+    expect(await screen.findByText('Storage determines privacy, portability, and synchronization behavior.')).toBeInTheDocument();
+    expect(screen.getByText('No automatic synchronization across devices.')).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save clarification questions' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(savedProject?.questions).toEqual([
+      expect.objectContaining({
+        id: 'generated-question',
+        prompt: 'Where should study data be stored?',
+        status: 'open',
+        recommendedOptionId: 'generated-option-local',
+        options: expect.arrayContaining([
+          expect.objectContaining({
+            id: 'generated-option-hosted',
+            label: 'Hosted synchronization',
+          }),
+        ]),
+      }),
+    ]);
   });
 });
