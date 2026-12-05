@@ -244,136 +244,142 @@ export class OllamaModelProvider implements ModelProvider {
   }
 
   async listModels(options: OllamaRequestOptions = {}): Promise<OllamaModelInfo[]> {
-    await this.getServerVersion(options);
-    const payload = await this.fetchJson('/api/tags', { method: 'GET' }, options);
-    const parsed = OllamaModelsResponseSchema.safeParse(payload);
+    return withRequestControls(this.id, options, async (signal) => {
+      await this.getServerVersion({ signal });
+      const payload = await this.fetchJson('/api/tags', { method: 'GET' }, { signal });
+      const parsed = OllamaModelsResponseSchema.safeParse(payload);
 
-    if (!parsed.success) {
-      throw new ModelProviderError(
-        'invalid_response',
-        'Ollama returned a model list in an unrecognized format.',
-        { providerId: this.id, cause: parsed.error },
-      );
-    }
+      if (!parsed.success) {
+        throw new ModelProviderError(
+          'invalid_response',
+          'Ollama returned a model list in an unrecognized format.',
+          { providerId: this.id, cause: parsed.error },
+        );
+      }
 
-    return parsed.data.models.map((item) => ({
-      name: item.model ?? item.name,
-      model: item.model ?? item.name,
-      ...(item.size !== undefined ? { size: item.size } : {}),
-      ...(item.modified_at ? { modifiedAt: item.modified_at } : {}),
-    }));
+      return parsed.data.models.map((item) => ({
+        name: item.model ?? item.name,
+        model: item.model ?? item.name,
+        ...(item.size !== undefined ? { size: item.size } : {}),
+        ...(item.modified_at ? { modifiedAt: item.modified_at } : {}),
+      }));
+    });
   }
 
-  async generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
-    const model = request.model?.trim();
+  generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
+    return withRequestControls(this.id, request, async (signal) => {
+      const model = request.model?.trim();
 
-    if (!model) {
-      throw new ModelProviderError(
-        'invalid_request',
-        'Select an installed Ollama model before running analysis.',
-        { providerId: this.id },
+      if (!model) {
+        throw new ModelProviderError(
+          'invalid_request',
+          'Select an installed Ollama model before running analysis.',
+          { providerId: this.id },
+        );
+      }
+
+      await this.getServerVersion({ signal });
+
+      if (request.outputSchema && !this.capabilities.structuredOutput) {
+        throw new ModelProviderError(
+          'unsupported_capability',
+          'The selected provider cannot request structured output.',
+          { providerId: this.id },
+        );
+      }
+
+      let inputContent: string;
+
+      try {
+        inputContent =
+          typeof request.input === 'string' ? request.input : JSON.stringify(request.input, null, 2);
+      } catch (error) {
+        throw new ModelProviderError(
+          'invalid_request',
+          'The model request input must be JSON-serializable.',
+          { providerId: this.id, cause: error },
+        );
+      }
+
+      const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
+
+      if (request.systemPrompt) {
+        messages.push({ role: 'system', content: request.systemPrompt });
+      }
+
+      messages.push({ role: 'user', content: inputContent });
+
+      const payload = await this.fetchJson(
+        '/api/chat',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model,
+            messages,
+            stream: false,
+            format: request.outputSchema ?? 'json',
+          }),
+        },
+        { signal },
       );
-    }
 
-    await this.getServerVersion(request);
+      const parsed = OllamaChatResponseSchema.safeParse(payload);
 
-    if (request.outputSchema && !this.capabilities.structuredOutput) {
-      throw new ModelProviderError(
-        'unsupported_capability',
-        'The selected provider cannot request structured output.',
-        { providerId: this.id },
-      );
-    }
+      if (!parsed.success) {
+        throw new ModelProviderError(
+          'invalid_response',
+          'Ollama returned a chat response in an unrecognized format.',
+          { providerId: this.id, cause: parsed.error },
+        );
+      }
 
-    let inputContent: string;
+      if (parsed.data.done === false) {
+        throw new ModelProviderError(
+          'invalid_response',
+          'Ollama returned an incomplete response.',
+          { providerId: this.id },
+        );
+      }
 
-    try {
-      inputContent =
-        typeof request.input === 'string' ? request.input : JSON.stringify(request.input, null, 2);
-    } catch (error) {
-      throw new ModelProviderError(
-        'invalid_request',
-        'The model request input must be JSON-serializable.',
-        { providerId: this.id, cause: error },
-      );
-    }
+      let output: unknown;
 
-    const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
+      try {
+        output = JSON.parse(parsed.data.message.content);
+      } catch (error) {
+        throw new ModelProviderError(
+          'invalid_response',
+          'Ollama did not return valid JSON. Your project has not been changed.',
+          { providerId: this.id, cause: error },
+        );
+      }
 
-    if (request.systemPrompt) {
-      messages.push({ role: 'system', content: request.systemPrompt });
-    }
+      const finishReason =
+        parsed.data.done_reason === 'length'
+          ? 'length'
+          : parsed.data.done_reason === 'stop'
+            ? 'stop'
+            : 'unknown';
 
-    messages.push({ role: 'user', content: inputContent });
-
-    const payload = await this.fetchJson(
-      '/api/chat',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          messages,
-          stream: false,
-          format: request.outputSchema ?? 'json',
-        }),
-      },
-      request,
-    );
-
-    const parsed = OllamaChatResponseSchema.safeParse(payload);
-
-    if (!parsed.success) {
-      throw new ModelProviderError(
-        'invalid_response',
-        'Ollama returned a chat response in an unrecognized format.',
-        { providerId: this.id, cause: parsed.error },
-      );
-    }
-
-    if (parsed.data.done === false) {
-      throw new ModelProviderError('invalid_response', 'Ollama returned an incomplete response.', {
+      return {
+        output: output as TOutput,
         providerId: this.id,
-      });
-    }
-
-    let output: unknown;
-
-    try {
-      output = JSON.parse(parsed.data.message.content);
-    } catch (error) {
-      throw new ModelProviderError(
-        'invalid_response',
-        'Ollama did not return valid JSON. Your project has not been changed.',
-        { providerId: this.id, cause: error },
-      );
-    }
-
-    const finishReason =
-      parsed.data.done_reason === 'length'
-        ? 'length'
-        : parsed.data.done_reason === 'stop'
-          ? 'stop'
-          : 'unknown';
-
-    return {
-      output: output as TOutput,
-      providerId: this.id,
-      model: parsed.data.model,
-      finishReason,
-      ...(parsed.data.prompt_eval_count !== undefined || parsed.data.eval_count !== undefined
-        ? {
-            usage: {
-              ...(parsed.data.prompt_eval_count !== undefined
-                ? { inputTokens: parsed.data.prompt_eval_count }
-                : {}),
-              ...(parsed.data.eval_count !== undefined
-                ? { outputTokens: parsed.data.eval_count }
-                : {}),
-            },
-          }
-        : {}),
-    };
+        model: parsed.data.model,
+        finishReason,
+        ...(parsed.data.prompt_eval_count !== undefined || parsed.data.eval_count !== undefined
+          ? {
+              usage: {
+                ...(parsed.data.prompt_eval_count !== undefined
+                  ? { inputTokens: parsed.data.prompt_eval_count }
+                  : {}),
+                ...(parsed.data.eval_count !== undefined
+                  ? { outputTokens: parsed.data.eval_count }
+                  : {}),
+              },
+            }
+          : {}),
+      };
+    });
   }
 
   private async fetchJson(
