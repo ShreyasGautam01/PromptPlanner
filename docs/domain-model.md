@@ -1,6 +1,6 @@
 # ProjectBrief domain model
 
-- **Schema version:** 2
+- **Schema version:** 3
 - **Status:** Initial implementation
 - **Implementation:** `src/domain/project/project.schema.ts`
 
@@ -28,6 +28,7 @@ Do not use generated Markdown as the application's internal source of truth.
 | `requirements` | Explicit or proposed statements of scope |
 | `questions` | Clarifications presented to the user |
 | `decisions` | Alternatives and user-selected outcomes |
+| `consistencyFindings` | Contradiction findings linked to requirements and decisions, with user review status |
 | `assumptions` | Inferences that may need user confirmation |
 | `references` | URL, file metadata, or user-provided notes |
 | `exportHistory` | Record of generated artifacts |
@@ -79,6 +80,14 @@ Duplicate detection normalizes case, punctuation, and whitespace, then applies a
 
 A decided record must include exactly one listed or custom selection and a decision timestamp.
 
+### Consistency findings
+
+PP-012 adds the consistencyFindings array. Each record contains a stable project entity ID and a 16-hex fingerprint derived from the referenced entity snapshots and finding category; a category (requirement conflict, decision conflict, or cross-entity conflict); severity (low, medium, high); a title, explanation, and suggested next step; two to six typed references to existing requirements and/or decisions; review status (open, deferred, resolved); an optional review note, required when the user marks the finding resolved; and creation/update timestamps.
+
+Requirement-conflict findings must link to at least two requirements; decision-conflict findings must link to at least two decisions; cross-entity findings must link to at least one of each. The project schema checks category/reference shape and referential integrity. The application use case additionally permits only accepted requirements and decided decisions to be linked as conflicting commitments.
+
+The model can propose findings but cannot resolve or defer them. Findings are persisted as open only after an explicit user save action. Resolving requires a user-authored note; deferring is a separate user action and may include a note. Neither action edits either source requirement or decision. The workspace links each finding back to the exact source cards.
+
 ### Assumption status
 
 - `unconfirmed`, `accepted`, `rejected`, `deferred`.
@@ -102,7 +111,7 @@ The schema validates structural consistency. It does not replace domain commands
 
 The migration entry point is `migrateProjectBrief(input: unknown)`.
 
-Version 2 adds optional `archivedAt` metadata. Version-1 records migrate by retaining every existing field and setting `schemaVersion` to 2; the missing archive field means active. The migration is deterministic and the result is validated by the current strict schema. Version 0, malformed records, and newer unsupported versions are rejected explicitly.
+Version 2 adds optional `archivedAt` metadata. Version 3 adds the consistencyFindings array. Version-1 and version-2 records migrate by retaining existing user data, setting the current schema version, and initializing consistencyFindings to an empty array. Version-2 archive metadata is preserved; a missing archive field means active. Each migration is deterministic and the result is validated by the current strict schema. Version 0, malformed records, and newer unsupported versions are rejected explicitly.
 
 For future schema upgrades:
 

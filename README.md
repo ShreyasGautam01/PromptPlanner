@@ -18,10 +18,10 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-011 clarification and wording review:
+The repository now contains the PP-001 scaffold through PP-012 consistency checking:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
-- Zod `ProjectBrief` schema version 2, including validated archive metadata and a lossless version-1 migration.
+- Zod `ProjectBrief` schema version 3, including archive metadata, persisted consistency findings, and deterministic migrations from versions 1 and 2.
 - Pure domain commands for requirement/question review and project creation, rename, archive, and restore operations.
 - A no-provider intake flow with Quick refinement and Deep planning modes.
 - An IndexedDB-backed project repository behind an application-facing interface.
@@ -36,6 +36,8 @@ The repository now contains the PP-001 scaffold through PP-011 clarification and
 - An Ollama gap-analysis action that previews prioritized questions and options before an explicit save.
 - A clarification review UI for custom, single-choice, and multiple-choice answers, recommendation use, answer revision, skip, and defer; each action is persisted as an explicit user decision.
 - Side-by-side source-request and AI-proposed requirement wording review. Editing an accepted AI proposal returns it to proposed status so revised wording must be approved again.
+- A versioned consistency-check operation that compares accepted requirements and decided decisions, validates linked IDs, fingerprints entity snapshots, removes duplicate findings, and ranks results by severity.
+- A consistency review workspace that previews reports before saving open findings, links directly to affected requirements/decisions, and records user-authored resolution or deferral notes without silently rewriting either side.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 

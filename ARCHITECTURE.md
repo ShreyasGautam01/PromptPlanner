@@ -72,6 +72,11 @@ The workspace keeps the original request read-only. User-entered requirements ar
 
 The Clarifications panel displays saved questions in priority order. It supports single-choice, multiple-choice, and custom answers, revision of saved answers, skip, and defer. Each transition uses a user-only domain command and is reflected only after repository persistence succeeds. Skipped/deferred questions remain unresolved history rather than becoming answers.
 
+### Consistency review
+
+The consistency review panel presents versioned model findings only after a preview and explicit save. The application validates that each finding links to existing accepted requirements or decided decisions; it fingerprints the referenced entity snapshots and removes duplicates against prior findings. Findings remain open until a user records a resolution note or defers them with an optional note. A resolved finding requires a note. The consistency checker is read-only and never rewrites requirements or decisions.
+
+
 ### Application layer
 
 Coordinates use cases:
@@ -305,12 +310,14 @@ Avoid creating empty directories for hypothetical future features. Add each fold
 - Original request remains unchanged after refinement.
 - Requirement status transitions are valid.
 - Question answer/skip/defer transitions are valid.
+- Consistency findings link only to existing accepted requirements and decided decisions; only user actions resolve or defer them.
 - Stable IDs remain stable when a requirement is edited.
 
 ### Application tests
 
 - Provider errors do not alter the last saved project.
-- Invalid model output is rejected.
+- Invalid model output and links to unapproved/nonexistent entities are rejected.
+- Consistency reports are read-only until an explicit user save action.
 - Project creation and resume work through repository interfaces.
 - Export includes accepted requirements and marks unresolved items.
 

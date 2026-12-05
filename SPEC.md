@@ -132,7 +132,7 @@ Priority definitions: **P0** required for the first usable release; **P1** valua
 
 - **FR-030 (P0):** Show original wording next to proposed refinements.
 - **FR-031 (P0):** Require user approval before an AI-proposed refinement becomes an accepted requirement.
-- **FR-032 (P0):** Detect obvious contradictions and surface them for review.
+- **FR-032 (P0):** Detect explicit contradictions between accepted requirements and decided decisions, present linked findings as suggestions, and require a user-authored resolution or deferral action. The checker must not rewrite either side.
 - **FR-033 (P0):** Keep assumptions and unresolved questions visible in the project workspace and exports.
 - **FR-034 (P1):** Maintain a revision history for important changes and compiled outputs.
 
@@ -220,10 +220,10 @@ Detailed TypeScript/Zod definitions will be created during the implementation fo
 Do not use one unconstrained call to generate a giant final document. Implement separate operations:
 
 1. `analyzeIntent`: original request → structured interpretation.
-2. `identifyGaps`: current brief → prioritized questions and potential conflicts.
+2. `identifyGaps`: current brief → prioritized clarification questions and consequential unanswered gaps.
 3. `explainOptions`: selected decision context → options, trade-offs, and qualified recommendation.
 4. `proposeRefinement`: source statement → proposed wording, rationale, and preserved meaning.
-5. `checkConsistency`: brief → contradictions, dependencies, and missing required information.
+5. `checkConsistency`: scoped brief → explicit contradictions between accepted requirements and decided decisions, each linked to the source entities. Findings are suggestions until the user saves and resolves or defers them.
 6. `compileReview`: accepted brief → final readiness report (the actual Markdown rendering remains deterministic code).
 
 Each operation must have a versioned schema. Validate all model output before applying it. On validation failure, retry at most a bounded number of times with a repair instruction, then show a recoverable error and retain the last valid project state.
