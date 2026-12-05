@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { ProjectRepository } from './application/ports/project.repository';
 import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
+import { proposeRequirement } from './domain/project/project.commands';
+import { createProject as createProjectBrief } from './domain/project/project.lifecycle';
 import { IndexedDbProjectRepository } from './persistence/indexeddb/project-indexeddb.repository';
 
 let databaseSequence = 0;
@@ -219,4 +221,157 @@ describe('App', () => {
       'Enter a request before creating a project.',
     );
   });
+
+  it('adds, edits, navigates to, and reloads a brief section', async () => {
+    const repository = createTestRepository();
+    const view = renderApp(repository);
+    await createProject('Build a study planner.');
+
+    fireEvent.change(screen.getByLabelText('New section title'), {
+      target: { value: 'Problem statement' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add section' }));
+
+    await screen.findByRole('heading', { name: 'Problem statement' });
+    expect(screen.getByRole('link', { name: 'Problem statement' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^#brief-section-/),
+    );
+
+    fireEvent.change(screen.getByLabelText('Section content'), {
+      target: { value: 'Students need one place to organize study sessions.' },
+    });
+    fireEvent.change(screen.getByLabelText('Section status'), {
+      target: { value: 'in_progress' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save section' }));
+
+    expect(await screen.findByText('Workspace changes saved locally.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Build a study planner.' }));
+
+    expect(
+      await screen.findByLabelText('Section content'),
+    ).toHaveValue('Students need one place to organize study sessions.');
+    expect(screen.getByLabelText('Section status')).toHaveValue('in_progress');
+    view.unmount();
+  });
+
+  it('adds a user requirement and edits its wording without losing the original text', async () => {
+    renderApp();
+    await createProject('Build an accessible note app.');
+
+    const originalText = 'The application must support keyboard navigation.';
+    fireEvent.change(screen.getByLabelText('Add a requirement you have explicitly decided on'), {
+      target: { value: originalText },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add accepted requirement' }));
+
+    expect(await screen.findByText(originalText)).toBeInTheDocument();
+    expect(screen.getByText('User-provided')).toBeInTheDocument();
+    expect(screen.getByText('accepted')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit wording' }));
+    const editedText = 'All core workflows must be keyboard operable.';
+    fireEvent.change(screen.getByLabelText('Requirement wording'), {
+      target: { value: editedText },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save wording' }));
+
+    expect(await screen.findByText(editedText)).toBeInTheDocument();
+    expect(screen.getByText(`Original wording: ${originalText}`)).toBeInTheDocument();
+  });
+
+  it('keeps assumptions distinct from requirements and lists unconfirmed ones as open items', async () => {
+    renderApp();
+    await createProject('Build a local-first planning tool.');
+
+    const statement = 'Users will have a modern browser available.';
+    fireEvent.change(screen.getByLabelText(/record something that may be true/i), {
+      target: { value: statement },
+    });
+    fireEvent.change(screen.getByLabelText(/why might this assumption matter/i), {
+      target: { value: 'The storage adapter depends on browser support.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add unconfirmed assumption' }));
+
+    expect(await screen.findByText(statement)).toBeInTheDocument();
+    expect(screen.getByText('unconfirmed')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: /open items/i }));
+
+    expect(screen.getByRole('heading', { name: 'Open items' })).toBeInTheDocument();
+    expect(screen.getByText(statement)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm assumption' }));
+
+    expect(await screen.findByText('accepted')).toBeInTheDocument();
+    expect(screen.getByText('No unresolved items have been recorded')).toBeInTheDocument();
+  });
+
+  it('requires an explicit user action before an AI-proposed requirement is accepted', async () => {
+    const repository = createTestRepository();
+    const created = createProjectBrief(
+      {
+        id: 'workspace-ai-review',
+        originalRequest: 'Plan a keyboard-friendly workspace.',
+        workflowMode: 'deep_planning',
+      },
+      { actor: 'user', now: '2026-12-05T12:00:00.000Z' },
+    );
+    const withProposal = proposeRequirement(
+      created,
+      {
+        id: 'ai-requirement-1',
+        text: 'The workspace should support keyboard navigation.',
+      },
+      { actor: 'ai', now: '2026-12-05T12:01:00.000Z' },
+    );
+    await repository.save(withProposal);
+
+    renderApp(repository);
+    await screen.findByRole('heading', { name: 'Plan a keyboard-friendly workspace.' });
+
+    expect(screen.getByText('AI-proposed')).toBeInTheDocument();
+    expect(screen.getByText('proposed')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(await screen.findByText('accepted')).toBeInTheDocument();
+    expect(screen.getByText('AI-proposed')).toBeInTheDocument();
+  });
+
+  it('does not display a workspace edit as saved when IndexedDB persistence fails', async () => {
+    const project = createProjectBrief(
+      {
+        id: 'workspace-save-failure',
+        originalRequest: 'Build a reliable local workspace.',
+        workflowMode: 'quick_refinement',
+      },
+      { actor: 'user', now: '2026-12-05T12:00:00.000Z' },
+    );
+    const repository: ProjectRepository = {
+      list: async () => [project],
+      get: async () => project,
+      save: async () => {
+        throw new ProjectRepositoryError('operation_failed', 'The browser refused this change.');
+      },
+      delete: async () => undefined,
+    };
+
+    renderApp(repository);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open Build a reliable local workspace.' }),
+    );
+
+    const draft = 'The application must preserve local edits.';
+    fireEvent.change(screen.getByLabelText('Add a requirement you have explicitly decided on'), {
+      target: { value: draft },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add accepted requirement' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The browser refused this change.');
+    expect(screen.getByLabelText('Add a requirement you have explicitly decided on')).toHaveValue(
+      draft,
+    );
+    expect(screen.getByText('No requirements recorded yet')).toBeInTheDocument();
+  });
+
 });

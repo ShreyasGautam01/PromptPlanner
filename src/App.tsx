@@ -8,6 +8,7 @@ import {
 } from './domain/project/project.lifecycle';
 import type { DomainCommandContext } from './domain/project/project.commands';
 import type { ProjectBrief, WorkflowMode } from './domain/project/project.schema';
+import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
 
 type ProjectFilter = 'active' | 'archived';
 
@@ -228,6 +229,25 @@ export function App({ repository }: AppProps) {
     }
   }
 
+  async function handleWorkspaceSave(nextProject: ProjectBrief): Promise<boolean> {
+    clearFeedback();
+    setIsSaving(true);
+
+    try {
+      await repository.save(nextProject);
+      setProjects((current) =>
+        current.map((item) => (item.id === nextProject.id ? nextProject : item)),
+      );
+      setNotice('Workspace changes saved locally.');
+      return true;
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function beginRename(project: ProjectBrief) {
     clearFeedback();
     setRenamingProjectId(project.id);
@@ -391,46 +411,12 @@ export function App({ repository }: AppProps) {
       ) : selectedProject ? (
         <section className="project-detail" aria-labelledby="project-detail-title">
           {renderFeedback()}
-          <button
-            className="back-link"
-            disabled={isSaving}
-            onClick={() => setSelectedProjectId(null)}
-            type="button"
-          >
-            <span aria-hidden="true">←</span> Back to projects
-          </button>
-          <p className="eyebrow">
-            <span className="status-dot" aria-hidden="true" />
-            Project workspace · Manual mode
-          </p>
-          <div className="detail-heading">
-            <div>
-              <h1 id="project-detail-title">{selectedProject.title}</h1>
-              <p className="detail-subtitle">
-                {workflowLabel(selectedProject.workflowMode)} · Created{' '}
-                {formatDate(selectedProject.createdAt)}
-              </p>
-            </div>
-            <span className="manual-badge">No model required</span>
-          </div>
-          <section className="request-panel" aria-labelledby="original-request-title">
-            <div className="panel-heading">
-              <div>
-                <span className="section-kicker">Source of truth</span>
-                <h2 id="original-request-title">Original request</h2>
-              </div>
-              <span className="revision-label">Revision {selectedProject.revision}</span>
-            </div>
-            <pre className="original-request">{selectedProject.originalRequest}</pre>
-          </section>
-          <div className="next-step-panel">
-            <span className="section-kicker">Your next step</span>
-            <h2>Turn the request into a structured brief.</h2>
-            <p>
-              This project is ready for manual planning. You can continue without connecting an AI
-              provider; the requirement editor and structured workspace arrive in the next slices.
-            </p>
-          </div>
+          <ProjectWorkspace
+            isSaving={isSaving}
+            onBack={() => setSelectedProjectId(null)}
+            onSave={handleWorkspaceSave}
+            project={selectedProject}
+          />
         </section>
       ) : (
         <div className="home-content">
@@ -594,7 +580,7 @@ export function App({ repository }: AppProps) {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-005 · Saved locally in this browser</span>
+        <span className="build-status">PP-006 · Workspace and local persistence</span>
       </footer>
     </main>
   );

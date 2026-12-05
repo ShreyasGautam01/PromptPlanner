@@ -51,6 +51,12 @@ Every array is present in a normalized project, even when empty. Unknown propert
 
 AI provenance does not automatically mean a proposal is accepted. PP-003 implements the allowed state transitions through explicit user commands.
 
+### Section status
+
+- `not_started`, `in_progress`, `complete`, `not_applicable`, `deferred`.
+
+Sections are optional and user-defined. An empty section list is valid; the workspace does not force a fixed template onto every project. Section content and status are updated through user-only domain commands.
+
 ### Question status
 
 - `open`, `answered`, `skipped`, `deferred`.
@@ -97,3 +103,10 @@ For future schema upgrades:
 5. Add fixtures representing real prior-version records.
 
 Never guess the shape of an unversioned project or silently discard unknown fields.
+
+
+## Workspace editing
+
+PP-006 exposes the section, requirement, and assumption records through the manual workspace. User-entered requirements are created with `provenance: user` and `status: accepted`; AI-originated requirements stay `proposed` until a user-only status command accepts, rejects, or defers them. Editing requirement wording retains the first previous wording in `originalText`.
+
+Assumptions are a separate entity from requirements. A newly recorded user assumption has `provenance: user` and `status: unconfirmed`; confirming it is an explicit user action. Open items are a derived view, not a new persisted collection: it includes proposed/deferred requirements, open/deferred questions, pending/deferred decisions, and unconfirmed/deferred assumptions.
