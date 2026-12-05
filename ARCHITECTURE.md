@@ -68,7 +68,9 @@ It must not import React, provider SDKs, IndexedDB, or UI components.
 
 The project workspace is a presentation of canonical `ProjectBrief` state, not a second data store. Workspace interactions call user-only domain commands for section editing, requirement review, and assumption disposition. The UI persists the resulting complete project revision through the `ProjectRepository` port and only reflects a change after the save succeeds. Navigation uses semantic links to workspace regions and remains usable with a keyboard; the navigation layout collapses into a horizontally scrollable row on narrow screens.
 
-The workspace keeps the original request read-only. User-entered requirements are explicitly marked accepted with user provenance; uncertain premises are stored as unconfirmed assumptions. Proposed/deferred requirements, open/deferred questions, pending/deferred decisions, and unconfirmed/deferred assumptions are grouped as open items. An empty open-items list is not presented as an automated completeness judgment.
+The workspace keeps the original request read-only. User-entered requirements are explicitly marked accepted with user provenance; uncertain premises are stored as unconfirmed assumptions. Proposed/deferred requirements, open/deferred questions, pending/deferred decisions, and unconfirmed/deferred assumptions are grouped as open items. An empty open-items list is not presented as an automated completeness judgment. AI-proposed requirements show the immutable original request alongside the current proposal; the first generated wording is retained when the user edits. Editing an accepted AI proposal returns it to proposed status so the changed wording must be approved again.
+
+The Clarifications panel displays saved questions in priority order. It supports single-choice, multiple-choice, and custom answers, revision of saved answers, skip, and defer. Each transition uses a user-only domain command and is reflected only after repository persistence succeeds. Skipped/deferred questions remain unresolved history rather than becoming answers.
 
 ### Application layer
 
@@ -77,7 +79,9 @@ Coordinates use cases:
 - create/update/archive project;
 - analyze initial request;
 - generate gap analysis;
-- submit a user answer;
+- preview and explicitly save generated clarification questions;
+- submit, revise, skip, or defer a user answer;
+- edit and explicitly approve AI-proposed wording;
 - accept/reject/edit a proposal;
 - run consistency check;
 - compile/export project.

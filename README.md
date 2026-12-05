@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-010 gap analysis and prioritization:
+The repository now contains the PP-001 scaffold through PP-011 clarification and wording review:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 2, including validated archive metadata and a lossless version-1 migration.
@@ -33,7 +33,9 @@ The repository now contains the PP-001 scaffold through PP-010 gap analysis and 
 - An optional browser-to-local Ollama adapter with endpoint validation, server-version compatibility check (Ollama 0.5.0+), connection/model discovery, non-streaming structured chat, and normalized transport errors.
 - A versioned intent-analysis use case that sends only the original request and workflow/category metadata, validates the model response with Zod, and previews its interpretation before saving AI-proposed requirements and unconfirmed assumptions.
 - A versioned gap-analysis use case that sends a scoped brief context, validates up to eight clarification questions, links them only to existing requirements, removes duplicate prompts, and deterministically prioritizes the remaining questions.
-- An AI-only domain command that saves gap-analysis questions as open items in one revision; answering, skipping, and deferring remain explicit user actions.
+- An Ollama gap-analysis action that previews prioritized questions and options before an explicit save.
+- A clarification review UI for custom, single-choice, and multiple-choice answers, recommendation use, answer revision, skip, and defer; each action is persisted as an explicit user decision.
+- Side-by-side source-request and AI-proposed requirement wording review. Editing an accepted AI proposal returns it to proposed status so revised wording must be approved again.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 
