@@ -752,7 +752,9 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                       className="section-title-input"
                       id={`section-title-${section.id}`}
                       maxLength={160}
-                      onChange={(event) => updateSectionDraft(section, { title: event.target.value })}
+                      onChange={(event) =>
+                        updateSectionDraft(section, { title: event.target.value })
+                      }
                       required
                       value={draft.title}
                     />

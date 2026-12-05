@@ -281,9 +281,7 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save wording' }));
 
-    expect(
-      await screen.findByText(`Original wording: ${originalText}`),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(`Original wording: ${originalText}`)).toBeInTheDocument();
     expect(screen.getByText(editedText)).toBeInTheDocument();
   });
 
