@@ -154,6 +154,19 @@ describe('IntentAnalysisPanel', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it('does not persist credentials embedded in an endpoint URL', () => {
+    render(
+      <IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={async () => true} />,
+    );
+    fireEvent.change(screen.getByLabelText('Ollama endpoint'), {
+      target: { value: 'http://user:secret@127.0.0.1:11434' },
+    });
+
+    const storedPreferences = window.localStorage.getItem('promptplanner.ollama.preferences.v1') ?? '';
+    expect(storedPreferences).not.toContain('user');
+    expect(storedPreferences).not.toContain('secret');
+  });
+
   it('shows the remote endpoint warning when a non-loopback host is configured', () => {
     render(
       <IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={async () => true} />,
