@@ -44,9 +44,7 @@ function makeProject(overrides: Partial<ProjectBrief> = {}): ProjectBrief {
   });
 }
 
-function makeQuestion(
-  status: ClarificationQuestion['status'] = 'open',
-): ClarificationQuestion {
+function makeQuestion(status: ClarificationQuestion['status'] = 'open'): ClarificationQuestion {
   const base: ClarificationQuestion = {
     id: 'question-1',
     prompt: 'Which users should the application support?',
