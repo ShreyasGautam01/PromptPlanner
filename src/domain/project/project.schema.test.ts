@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PROJECT_SCHEMA_VERSION,
-  ProjectBriefSchema,
-  parseProjectBrief,
-} from './project.schema';
+import { PROJECT_SCHEMA_VERSION, ProjectBriefSchema, parseProjectBrief } from './project.schema';
 import { migrateProjectBrief, UnsupportedProjectSchemaVersionError } from './project.migrations';
 
 const timestamp = '2026-12-05T12:00:00.000Z';
@@ -40,7 +36,11 @@ function makeQuestion(overrides: Record<string, unknown> = {}) {
     priority: { impact: 5, uncertainty: 4, dependency: 5 },
     options: [
       { id: 'option-a', label: 'One user', tradeoffs: ['Simpler permissions'] },
-      { id: 'option-b', label: 'Multiple users', tradeoffs: ['Requires account and access design'] },
+      {
+        id: 'option-b',
+        label: 'Multiple users',
+        tradeoffs: ['Requires account and access design'],
+      },
     ],
     relatedRequirementIds: [],
     createdAt: timestamp,
@@ -125,9 +125,7 @@ describe('ProjectBriefSchema', () => {
 
   it('rejects an updated timestamp earlier than creation', () => {
     expect(
-      ProjectBriefSchema.safeParse(
-        makeProject({ updatedAt: '2026-12-04T12:00:00.000Z' }),
-      ).success,
+      ProjectBriefSchema.safeParse(makeProject({ updatedAt: '2026-12-04T12:00:00.000Z' })).success,
     ).toBe(false);
   });
 
@@ -197,7 +195,9 @@ describe('ProjectBriefSchema', () => {
 
   it('accepts a requirement with complete decision provenance', () => {
     const project = makeProject({
-      decisions: [makeDecision({ status: 'decided', selectedOptionId: 'postgres', decidedAt: timestamp })],
+      decisions: [
+        makeDecision({ status: 'decided', selectedOptionId: 'postgres', decidedAt: timestamp }),
+      ],
       requirements: [
         {
           id: 'requirement-1',
@@ -275,9 +275,7 @@ describe('ProjectBriefSchema', () => {
       response: { text: 'Only individual users for now.', answeredAt: timestamp },
     });
 
-    expect(ProjectBriefSchema.safeParse(makeProject({ questions: [question] })).success).toBe(
-      true,
-    );
+    expect(ProjectBriefSchema.safeParse(makeProject({ questions: [question] })).success).toBe(true);
   });
 
   it('requires a decided decision to record a selection and timestamp', () => {

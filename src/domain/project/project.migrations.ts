@@ -1,9 +1,5 @@
 import * as z from 'zod';
-import {
-  PROJECT_SCHEMA_VERSION,
-  ProjectBriefSchema,
-  type ProjectBrief,
-} from './project.schema';
+import { PROJECT_SCHEMA_VERSION, ProjectBriefSchema, type ProjectBrief } from './project.schema';
 
 const SchemaVersionEnvelope = z
   .object({

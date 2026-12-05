@@ -27,18 +27,9 @@ export const TaskCategorySchema = z.enum([
   'business',
 ]);
 
-export const RequirementProvenanceSchema = z.enum([
-  'user',
-  'ai_proposed',
-  'derived_from_decision',
-]);
+export const RequirementProvenanceSchema = z.enum(['user', 'ai_proposed', 'derived_from_decision']);
 
-export const RequirementStatusSchema = z.enum([
-  'proposed',
-  'accepted',
-  'rejected',
-  'deferred',
-]);
+export const RequirementStatusSchema = z.enum(['proposed', 'accepted', 'rejected', 'deferred']);
 
 export const SectionStatusSchema = z.enum([
   'not_started',
@@ -71,12 +62,7 @@ export const QuestionResponseTypeSchema = z.enum([
 
 export const DecisionStatusSchema = z.enum(['pending', 'decided', 'deferred']);
 
-export const AssumptionStatusSchema = z.enum([
-  'unconfirmed',
-  'accepted',
-  'rejected',
-  'deferred',
-]);
+export const AssumptionStatusSchema = z.enum(['unconfirmed', 'accepted', 'rejected', 'deferred']);
 
 export const AssumptionProvenanceSchema = RequirementProvenanceSchema;
 
@@ -150,8 +136,7 @@ export const QuestionResponseSchema = z
   })
   .strict()
   .refine(
-    (response) =>
-      (response.selectedOptionIds?.length ?? 0) > 0 || Boolean(response.text?.trim()),
+    (response) => (response.selectedOptionIds?.length ?? 0) > 0 || Boolean(response.text?.trim()),
     'A response must include a selected option or non-blank text.',
   );
 
@@ -198,10 +183,7 @@ export const ClarificationQuestionSchema = z
       });
     }
 
-    if (
-      question.recommendedOptionId &&
-      !uniqueOptionIds.has(question.recommendedOptionId)
-    ) {
+    if (question.recommendedOptionId && !uniqueOptionIds.has(question.recommendedOptionId)) {
       context.addIssue({
         code: 'custom',
         path: ['recommendedOptionId'],
@@ -247,8 +229,7 @@ export const ClarificationQuestionSchema = z
       }
 
       if (
-        (question.responseType === 'single_choice' ||
-          question.responseType === 'confirmation') &&
+        (question.responseType === 'single_choice' || question.responseType === 'confirmation') &&
         selectedIds.length > 1
       ) {
         context.addIssue({
@@ -319,10 +300,7 @@ export const DecisionSchema = z
       });
     }
 
-    if (
-      decision.recommendedOptionId &&
-      !uniqueOptionIds.has(decision.recommendedOptionId)
-    ) {
+    if (decision.recommendedOptionId && !uniqueOptionIds.has(decision.recommendedOptionId)) {
       context.addIssue({
         code: 'custom',
         path: ['recommendedOptionId'],
@@ -330,10 +308,7 @@ export const DecisionSchema = z
       });
     }
 
-    if (
-      decision.selectedOptionId &&
-      !uniqueOptionIds.has(decision.selectedOptionId)
-    ) {
+    if (decision.selectedOptionId && !uniqueOptionIds.has(decision.selectedOptionId)) {
       context.addIssue({
         code: 'custom',
         path: ['selectedOptionId'],
@@ -431,7 +406,10 @@ export const ExportRecordSchema = z
     format: ExportFormatSchema,
     generatedAt: IsoDateTimeSchema,
     projectRevision: z.number().int().positive(),
-    sha256: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
+    sha256: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/i)
+      .optional(),
   })
   .strict();
 
