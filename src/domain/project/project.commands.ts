@@ -280,6 +280,11 @@ export function editRequirementText(
   const updatedRequirement: ProjectRequirement = {
     ...requirement,
     text: newText,
+    // Editing an already-approved AI proposal invalidates its prior approval.
+    status:
+      requirement.provenance === 'ai_proposed' && requirement.status === 'accepted'
+        ? 'proposed'
+        : requirement.status,
     originalText: requirement.originalText ?? requirement.text,
     updatedAt: context.now,
   };

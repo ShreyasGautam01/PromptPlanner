@@ -339,7 +339,7 @@ describe('App', () => {
 
     expect(await screen.findByText('AI-proposed')).toBeInTheDocument();
     expect(screen.getByText('proposed')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approve requirement' }));
 
     expect(await screen.findByText('accepted')).toBeInTheDocument();
     expect(screen.getByText('AI-proposed')).toBeInTheDocument();

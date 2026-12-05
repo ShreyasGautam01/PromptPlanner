@@ -16,6 +16,7 @@ import {
 import type { ProjectBrief, ProjectSection } from '../../domain/project/project.schema';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 import { IntentAnalysisPanel } from '../analysis/IntentAnalysisPanel';
+import { ClarificationPanel } from '../clarification/ClarificationPanel';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -254,12 +255,14 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
 
       <MarkdownExportPanel project={project} />
       <IntentAnalysisPanel project={project} isSaving={isSaving} onSave={onSave} />
+      <ClarificationPanel project={project} isSaving={isSaving} onSave={onSave} />
 
       <div className="workspace-layout">
         <nav className="workspace-nav" aria-label="Project section navigation">
           <span className="section-kicker">Workspace</span>
           <a href="#workspace-overview">Overview</a>
           <a href="#workspace-requirements">Requirements</a>
+          <a href="#workspace-clarifications">Clarifications</a>
           <a href="#workspace-assumptions">Assumptions</a>
           <a href="#workspace-open-items">
             Open items <span className="nav-count">{unresolvedCount}</span>
@@ -421,19 +424,39 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                             );
                           }}
                         >
-                          <label
-                            className="field-label"
-                            htmlFor={`edit-requirement-${requirement.id}`}
-                          >
-                            Requirement wording
-                          </label>
-                          <textarea
-                            id={`edit-requirement-${requirement.id}`}
-                            onChange={(event) => setRequirementDraft(event.target.value)}
-                            required
-                            rows={3}
-                            value={requirementDraft}
-                          />
+                          {requirement.provenance === 'ai_proposed' ? (
+                            <div className="requirement-wording-comparison" aria-label="Original and proposed wording editor">
+                              <div className="requirement-wording-column">
+                                <span className="field-label">Original user request</span>
+                                <p>{project.originalRequest}</p>
+                              </div>
+                              <div className="requirement-wording-column">
+                                <label className="field-label" htmlFor={`edit-requirement-${requirement.id}`}>
+                                  Revised requirement wording
+                                </label>
+                                <textarea
+                                  id={`edit-requirement-${requirement.id}`}
+                                  onChange={(event) => setRequirementDraft(event.target.value)}
+                                  required
+                                  rows={5}
+                                  value={requirementDraft}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <label className="field-label" htmlFor={`edit-requirement-${requirement.id}`}>
+                                Requirement wording
+                              </label>
+                              <textarea
+                                id={`edit-requirement-${requirement.id}`}
+                                onChange={(event) => setRequirementDraft(event.target.value)}
+                                required
+                                rows={3}
+                                value={requirementDraft}
+                              />
+                            </>
+                          )}
                           <div className="workspace-actions">
                             <button
                               className="button button-small button-primary"
@@ -454,10 +477,25 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                         </form>
                       ) : (
                         <>
-                          <p className="workspace-item-text">{requirement.text}</p>
+                          {requirement.provenance === 'ai_proposed' ? (
+                            <div className="requirement-wording-comparison" aria-label="Original and proposed wording">
+                              <div className="requirement-wording-column">
+                                <span className="field-label">Original user request</span>
+                                <p>{project.originalRequest}</p>
+                              </div>
+                              <div className="requirement-wording-column">
+                                <span className="field-label">
+                                  {requirement.status === 'accepted' ? 'Approved requirement wording' : 'AI-proposed requirement wording'}
+                                </span>
+                                <p>{requirement.text}</p>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="workspace-item-text">{requirement.text}</p>
+                          )}
                           {requirement.originalText && (
                             <p className="original-wording">
-                              Original wording: {requirement.originalText}
+                              Initial AI wording, preserved before your first edit: {requirement.originalText}
                             </p>
                           )}
                           {requirement.rationale && (
@@ -486,7 +524,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                                 }
                                 type="button"
                               >
-                                Accept
+                                Approve requirement
                               </button>
                             )}
                             {canReject && (
@@ -698,6 +736,9 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                     </div>
                     <p className="workspace-item-text">{question.prompt}</p>
                     <p className="workspace-hint">{question.whyItMatters}</p>
+                    <a className="workspace-inline-link" href="#workspace-clarifications">
+                      Review clarification
+                    </a>
                   </article>
                 ))}
                 {unresolvedDecisions.map((decision) => (
