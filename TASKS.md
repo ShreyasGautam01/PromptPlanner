@@ -136,7 +136,7 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 
 **Acceptance:** System reports conflicts as suggestions; it does not silently rewrite either side.
 
-**Implementation:** The code and documentation are in [PR #13](https://github.com/ShreyasGautam01/PromptPlanner/pull/13). Final CI verification is pending on the formatted branch revision.
+**Implementation:** The code and documentation are in [PR #13](https://github.com/ShreyasGautam01/PromptPlanner/pull/13). The implementation is formatted; CI verification is being rerun on the formatted revision.
 
 ## Phase 4 — Exports
 
