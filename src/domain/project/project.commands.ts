@@ -5,6 +5,10 @@ import {
   type ProjectRequirement,
   type QuestionResponse,
 } from './project.schema';
+import {
+  areDuplicateQuestionPrompts,
+  MAX_QUESTIONS_PER_GAP_ANALYSIS,
+} from './project.policy';
 
 export type CommandActor = 'user' | 'ai' | 'system';
 
@@ -628,5 +632,75 @@ export function addAiAnalysisProposals(
   return commitProjectChange(project, context, {
     requirements: [...project.requirements, ...requirements],
     assumptions: [...project.assumptions, ...assumptions],
+  });
+}
+
+
+export interface AddAiGapAnalysisQuestionsInput {
+  questions: Array<{
+    id: string;
+    prompt: string;
+    whyItMatters: string;
+    responseType: ClarificationQuestion['responseType'];
+    priority: ClarificationQuestion['priority'];
+    options: Array<{
+      id: string;
+      label: string;
+      description?: string;
+      tradeoffs: string[];
+    }>;
+    recommendedOptionId?: string;
+    relatedRequirementIds: string[];
+  }>;
+}
+
+/**
+ * Saves one validated gap-analysis batch as open questions for user review.
+ * The AI cannot answer, skip, defer, or decide its own questions.
+ */
+export function addAiGapAnalysisQuestions(
+  projectInput: ProjectBrief,
+  input: AddAiGapAnalysisQuestionsInput,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'ai');
+  const project = parseProjectBrief(projectInput);
+  validateContext(project, context);
+
+  if (input.questions.length === 0 || input.questions.length > MAX_QUESTIONS_PER_GAP_ANALYSIS) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      `A gap-analysis batch must contain between 1 and ${MAX_QUESTIONS_PER_GAP_ANALYSIS} questions.`,
+    );
+  }
+
+  const prompts: string[] = project.questions.map((question) => question.prompt);
+
+  for (const question of input.questions) {
+    if (prompts.some((prompt) => areDuplicateQuestionPrompts(prompt, question.prompt))) {
+      throw new DomainCommandError(
+        'invalid_transition',
+        'The gap-analysis batch contains a question that duplicates an existing or earlier question.',
+      );
+    }
+
+    prompts.push(question.prompt);
+  }
+
+  const questions: ClarificationQuestion[] = input.questions.map((item) => ({
+    id: item.id,
+    prompt: item.prompt,
+    whyItMatters: item.whyItMatters,
+    responseType: item.responseType,
+    status: 'open',
+    priority: item.priority,
+    options: item.options,
+    ...(item.recommendedOptionId ? { recommendedOptionId: item.recommendedOptionId } : {}),
+    relatedRequirementIds: item.relatedRequirementIds,
+    createdAt: context.now,
+  }));
+
+  return commitProjectChange(project, context, {
+    questions: [...project.questions, ...questions],
   });
 }
