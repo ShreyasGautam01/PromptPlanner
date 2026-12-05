@@ -59,10 +59,12 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** Reload restores the last saved project; repository implementation is not imported directly by UI components.
 
 ### PP-006 — Build project workspace
-- [ ] Add section navigation.
-- [ ] Add requirement editor and status/provenance display.
-- [ ] Add assumptions and unresolved-items sections.
-- [ ] Add responsive layout and keyboard navigation.
+- [x] Add section navigation.
+- [x] Add requirement editor and status/provenance display.
+- [x] Add assumptions and unresolved-items sections.
+- [x] Add responsive layout and keyboard navigation.
+
+**Completed:** Implemented on `feat/pp-006-project-workspace`. Implementation CI [run #47555635281](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47555635281) passed dependency installation, Prettier, TypeScript typecheck, ESLint, 101 tests across 6 files, and production build. The workspace is manual-first and persist-first; original requests remain read-only, user requirements are accepted with user provenance, AI proposals require explicit review, and assumptions remain separate from requirements.
 
 **Acceptance:** User can manually edit the brief and clearly distinguish accepted requirements, proposals, and unknowns.
 
