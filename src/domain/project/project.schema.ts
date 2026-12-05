@@ -4,7 +4,7 @@ import * as z from 'zod';
  * Increment only when the persisted ProjectBrief shape changes.
  * Add a deterministic migration for each version step before incrementing.
  */
-export const PROJECT_SCHEMA_VERSION = 2 as const;
+export const PROJECT_SCHEMA_VERSION = 3 as const;
 
 const IdSchema = z.string().min(1).max(128);
 const nonBlankText = (maxLength = 20_000) =>
@@ -354,6 +354,105 @@ export const DecisionSchema = z
     }
   });
 
+
+export const ConsistencyEntityReferenceSchema = z
+  .object({
+    kind: z.enum(['requirement', 'decision']),
+    id: IdSchema,
+  })
+  .strict();
+
+export const ConsistencyFindingCategorySchema = z.enum([
+  'requirement_conflict',
+  'decision_conflict',
+  'requirement_decision_conflict',
+]);
+export const ConsistencyFindingSeveritySchema = z.enum(['low', 'medium', 'high']);
+export const ConsistencyFindingStatusSchema = z.enum(['open', 'resolved', 'deferred']);
+
+export const ConsistencyFindingSchema = z
+  .object({
+    id: IdSchema,
+    /** Stable non-cryptographic key derived from the conflicting entity snapshots. */
+    fingerprint: z.string().regex(/^[a-f0-9]{16}$/),
+    category: ConsistencyFindingCategorySchema,
+    severity: ConsistencyFindingSeveritySchema,
+    title: nonBlankText(800),
+    explanation: nonBlankText(5_000),
+    suggestedResolution: nonBlankText(3_000),
+    entityRefs: z.array(ConsistencyEntityReferenceSchema).min(2).max(6),
+    status: ConsistencyFindingStatusSchema,
+    reviewNote: nonBlankText(3_000).optional(),
+    createdAt: IsoDateTimeSchema,
+    updatedAt: IsoDateTimeSchema,
+  })
+  .strict()
+  .superRefine((finding, context) => {
+    const refKeys = finding.entityRefs.map((ref) => ref.kind + ':' + ref.id);
+
+    if (new Set(refKeys).size !== refKeys.length) {
+      context.addIssue({
+        code: 'custom',
+        path: ['entityRefs'],
+        message: 'A consistency finding cannot link the same entity more than once.',
+      });
+    }
+
+    const requirementCount = finding.entityRefs.filter((ref) => ref.kind === 'requirement').length;
+    const decisionCount = finding.entityRefs.filter((ref) => ref.kind === 'decision').length;
+
+    if (finding.category === 'requirement_conflict' && requirementCount < 2) {
+      context.addIssue({
+        code: 'custom',
+        path: ['entityRefs'],
+        message: 'A requirement conflict must link at least two requirements.',
+      });
+    }
+
+    if (finding.category === 'decision_conflict' && decisionCount < 2) {
+      context.addIssue({
+        code: 'custom',
+        path: ['entityRefs'],
+        message: 'A decision conflict must link at least two decisions.',
+      });
+    }
+
+    if (
+      finding.category === 'requirement_decision_conflict' &&
+      (requirementCount < 1 || decisionCount < 1)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['entityRefs'],
+        message: 'A requirement-decision conflict must link at least one of each entity type.',
+      });
+    }
+
+    if (finding.status === 'resolved' && !finding.reviewNote) {
+      context.addIssue({
+        code: 'custom',
+        path: ['reviewNote'],
+        message: 'A resolved finding must include the user’s resolution note.',
+      });
+    }
+
+    if (finding.status === 'open' && finding.reviewNote) {
+      context.addIssue({
+        code: 'custom',
+        path: ['reviewNote'],
+        message: 'An open finding cannot contain a resolution or deferral note.',
+      });
+    }
+
+    if (Date.parse(finding.updatedAt) < Date.parse(finding.createdAt)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['updatedAt'],
+        message: 'updatedAt cannot be earlier than createdAt.',
+      });
+    }
+  });
+
 export const AssumptionSchema = z
   .object({
     id: IdSchema,
@@ -439,6 +538,7 @@ export const ProjectBriefSchema = z
     requirements: z.array(RequirementSchema).max(500),
     questions: z.array(ClarificationQuestionSchema).max(300),
     decisions: z.array(DecisionSchema).max(300),
+    consistencyFindings: z.array(ConsistencyFindingSchema).max(300),
     assumptions: z.array(AssumptionSchema).max(300),
     references: z.array(ReferenceSchema).max(300),
     exportHistory: z.array(ExportRecordSchema).max(500),
@@ -466,6 +566,7 @@ export const ProjectBriefSchema = z
       ...project.requirements,
       ...project.questions,
       ...project.decisions,
+      ...project.consistencyFindings,
       ...project.assumptions,
       ...project.references,
       ...project.exportHistory,
@@ -549,6 +650,23 @@ export const ProjectBriefSchema = z
       }
     }
 
+    for (const [index, finding] of project.consistencyFindings.entries()) {
+      for (const [refIndex, reference] of finding.entityRefs.entries()) {
+        const exists =
+          reference.kind === 'requirement'
+            ? requirementIds.has(reference.id)
+            : decisionIds.has(reference.id);
+
+        if (!exists) {
+          context.addIssue({
+            code: 'custom',
+            path: ['consistencyFindings', index, 'entityRefs', refIndex, 'id'],
+            message: 'The linked requirement or decision does not exist in this project.',
+          });
+        }
+      }
+    }
+
     for (const [index, assumption] of project.assumptions.entries()) {
       for (const [relatedIndex, requirementId] of assumption.relatedRequirementIds.entries()) {
         if (!requirementIds.has(requirementId)) {
@@ -590,6 +708,11 @@ export type ClarificationQuestion = z.infer<typeof ClarificationQuestionSchema>;
 export type QuestionResponse = z.infer<typeof QuestionResponseSchema>;
 export type DecisionOption = z.infer<typeof DecisionOptionSchema>;
 export type ProjectDecision = z.infer<typeof DecisionSchema>;
+export type ConsistencyEntityReference = z.infer<typeof ConsistencyEntityReferenceSchema>;
+export type ConsistencyFindingCategory = z.infer<typeof ConsistencyFindingCategorySchema>;
+export type ConsistencyFindingSeverity = z.infer<typeof ConsistencyFindingSeveritySchema>;
+export type ConsistencyFindingStatus = z.infer<typeof ConsistencyFindingStatusSchema>;
+export type ConsistencyFinding = z.infer<typeof ConsistencyFindingSchema>;
 export type ProjectAssumption = z.infer<typeof AssumptionSchema>;
 export type ProjectReference = z.infer<typeof ReferenceSchema>;
 export type ProjectExportRecord = z.infer<typeof ExportRecordSchema>;

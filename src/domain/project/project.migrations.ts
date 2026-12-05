@@ -24,8 +24,8 @@ export class UnsupportedProjectSchemaVersionError extends Error {
 /**
  * Explicit migration entry point for persisted/imported project data.
  *
- * Version 2 adds optional archive metadata. Version-1 projects migrate
- * losslessly because the new field is optional and defaults to active.
+ * Version 2 adds optional archive metadata. Version 3 adds persisted
+ * consistency findings; older projects migrate with an empty findings list.
  */
 export function migrateProjectBrief(input: unknown): ProjectBrief {
   const envelope = SchemaVersionEnvelope.safeParse(input);
@@ -44,10 +44,11 @@ export function migrateProjectBrief(input: unknown): ProjectBrief {
     );
   }
 
-  if (receivedVersion === 1) {
+  if (receivedVersion === 1 || receivedVersion === 2) {
     return ProjectBriefSchema.parse({
       ...envelope.data,
       schemaVersion: PROJECT_SCHEMA_VERSION,
+      consistencyFindings: [],
     });
   }
 
