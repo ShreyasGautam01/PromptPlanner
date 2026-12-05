@@ -106,10 +106,12 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 ## Phase 3 — Clarification
 
 ### PP-010 — Implement gap analysis and prioritization
-- [ ] Define question and option schemas.
-- [ ] Add impact, uncertainty, and dependency fields or a documented priority representation.
-- [ ] Limit question batch size.
-- [ ] Detect duplicate questions.
+- [x] Define question and option schemas.
+- [x] Add impact, uncertainty, and dependency fields or a documented priority representation.
+- [x] Limit question batch size.
+- [x] Detect duplicate questions.
+
+**Completed:** Implemented on `feat/pp-010-gap-analysis`. Code CI [run #47564622582](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47564622582) passed dependency installation, Prettier, TypeScript typecheck, ESLint, 156 tests across 14 files, and production build. The versioned `gap-analysis` operation sends a scoped project context, validates contextual question/option output, verifies requirement links, removes normalized and near-identical lexical duplicates, and deterministically orders candidates using `impact × 3 + dependency × 2 + uncertainty`. A single AI-only domain command saves up to eight questions as open items in one revision. Generated questions remain unanswered and can be independently skipped or deferred through existing user-only commands.
 
 **Acceptance:** Questions are ordered, contextual, and can be skipped/deferred without blocking progress.
 
