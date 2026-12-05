@@ -1,6 +1,6 @@
 # ProjectBrief domain model
 
-- **Schema version:** 1
+- **Schema version:** 2
 - **Status:** Initial implementation
 - **Implementation:** `src/domain/project/project.schema.ts`
 
@@ -18,6 +18,7 @@ Do not use generated Markdown as the application's internal source of truth.
 | `id` | Stable project identifier |
 | `title` | User-visible project title |
 | `createdAt`, `updatedAt` | ISO 8601 UTC timestamps |
+| `archivedAt` | Optional ISO 8601 timestamp; absent for active projects |
 | `revision` | Monotonically increasing project revision |
 | `workflowMode` | Quick refinement or deep planning |
 | `taskCategory` | General task category |
@@ -85,12 +86,14 @@ The schema validates structural consistency. It does not replace domain commands
 
 The migration entry point is `migrateProjectBrief(input: unknown)`.
 
-Version 1 is the first persisted format, so no historical migration is registered. Missing, older, malformed, and newer schema versions are rejected explicitly. When introducing version 2:
+Version 2 adds optional `archivedAt` metadata. Version-1 records migrate by retaining every existing field and setting `schemaVersion` to 2; the missing archive field means active. The migration is deterministic and the result is validated by the current strict schema. Version 0, malformed records, and newer unsupported versions are rejected explicitly.
+
+For future schema upgrades:
 
 1. Increment `PROJECT_SCHEMA_VERSION`.
-2. Add a tested migration from version 1 to 2.
+2. Add a tested migration for every supported version step.
 3. Keep each migration deterministic and side-effect free.
 4. Validate the final result with the current schema.
-5. Add fixtures representing real version-1 persisted projects.
+5. Add fixtures representing real prior-version records.
 
 Never guess the shape of an unversioned project or silently discard unknown fields.

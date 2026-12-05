@@ -24,9 +24,8 @@ export class UnsupportedProjectSchemaVersionError extends Error {
 /**
  * Explicit migration entry point for persisted/imported project data.
  *
- * Version 1 is the first persisted schema, so there are no historical
- * migrations yet. Future version upgrades must register one migration for
- * every version step; unknown/older versions are rejected instead of guessed.
+ * Version 2 adds optional archive metadata. Version-1 projects migrate
+ * losslessly because the new field is optional and defaults to active.
  */
 export function migrateProjectBrief(input: unknown): ProjectBrief {
   const envelope = SchemaVersionEnvelope.safeParse(input);
@@ -43,6 +42,13 @@ export function migrateProjectBrief(input: unknown): ProjectBrief {
       PROJECT_SCHEMA_VERSION,
       `Project schema version ${receivedVersion} is newer than the supported version ${PROJECT_SCHEMA_VERSION}. Update PromptPlanner before opening this project.`,
     );
+  }
+
+  if (receivedVersion === 1) {
+    return ProjectBriefSchema.parse({
+      ...envelope.data,
+      schemaVersion: PROJECT_SCHEMA_VERSION,
+    });
   }
 
   if (receivedVersion < PROJECT_SCHEMA_VERSION) {
