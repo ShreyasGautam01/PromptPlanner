@@ -11,7 +11,12 @@ import {
   rejectRequirement,
   skipQuestion,
 } from './project.commands';
-import { PROJECT_SCHEMA_VERSION, parseProjectBrief, type ProjectBrief } from './project.schema';
+import {
+  PROJECT_SCHEMA_VERSION,
+  parseProjectBrief,
+  type ClarificationQuestion,
+  type ProjectBrief,
+} from './project.schema';
 
 const createdAt = '2026-12-05T12:00:00.000Z';
 const commandTime = '2026-12-05T12:01:00.000Z';
@@ -39,8 +44,10 @@ function makeProject(overrides: Partial<ProjectBrief> = {}): ProjectBrief {
   });
 }
 
-function makeQuestion(status: 'open' | 'answered' | 'skipped' | 'deferred' = 'open') {
-  const base = {
+function makeQuestion(
+  status: ClarificationQuestion['status'] = 'open',
+): ClarificationQuestion {
+  const base: ClarificationQuestion = {
     id: 'question-1',
     prompt: 'Which users should the application support?',
     whyItMatters: 'This affects the permission model.',
@@ -339,7 +346,7 @@ describe('question commands', () => {
   });
 
   it('answers a free-text question with a text response', () => {
-    const question = {
+    const question: ClarificationQuestion = {
       ...makeQuestion(),
       responseType: 'free_text',
       options: [],
