@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { ModelProvider, ModelRequest, ModelResult } from '../ports/model-provider';
-import { addAiGapAnalysisQuestions, addUserRequirement } from '../../domain/project/project.commands';
+import {
+  addAiGapAnalysisQuestions,
+  addUserRequirement,
+} from '../../domain/project/project.commands';
 import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { areDuplicateQuestionPrompts } from '../../domain/project/project.policy';
@@ -20,7 +23,8 @@ function makeProject(): ProjectBrief {
   const project = createProject(
     {
       id: 'gap-analysis-test',
-      originalRequest: 'Build a study planner that works offline and helps organize weekly study sessions.',
+      originalRequest:
+        'Build a study planner that works offline and helps organize weekly study sessions.',
       workflowMode: 'deep_planning',
       taskCategory: 'software',
     },
@@ -138,8 +142,16 @@ describe('analyzeGaps', () => {
             responseType: 'single_choice',
             priority: { impact: 4, uncertainty: 3, dependency: 4 },
             options: [
-              { id: 'existing-option-a', label: 'Password', tradeoffs: ['Familiar but requires password handling.'] },
-              { id: 'existing-option-b', label: 'Passkey', tradeoffs: ['Simpler sign-in but needs platform support.'] },
+              {
+                id: 'existing-option-a',
+                label: 'Password',
+                tradeoffs: ['Familiar but requires password handling.'],
+              },
+              {
+                id: 'existing-option-b',
+                label: 'Passkey',
+                tradeoffs: ['Simpler sign-in but needs platform support.'],
+              },
             ],
             relatedRequirementIds: [requirementId],
           },
@@ -151,18 +163,21 @@ describe('analyzeGaps', () => {
     const provider = new FakeModelProvider({
       respond: () => ({
         questions: [
-          makeQuestion(
-            'Which authentication method should users choose',
-            { impact: 5, uncertainty: 5, dependency: 5 },
-          ),
-          makeQuestion(
-            'Which timezone should the study planner use?',
-            { impact: 3, uncertainty: 3, dependency: 2 },
-          ),
-          makeQuestion(
-            'Which timezone should the study planner use!',
-            { impact: 2, uncertainty: 2, dependency: 2 },
-          ),
+          makeQuestion('Which authentication method should users choose', {
+            impact: 5,
+            uncertainty: 5,
+            dependency: 5,
+          }),
+          makeQuestion('Which timezone should the study planner use?', {
+            impact: 3,
+            uncertainty: 3,
+            dependency: 2,
+          }),
+          makeQuestion('Which timezone should the study planner use!', {
+            impact: 2,
+            uncertainty: 2,
+            dependency: 2,
+          }),
         ],
       }),
     });
@@ -187,11 +202,12 @@ describe('analyzeGaps', () => {
       }),
     });
 
-    await expect(analyzeGaps({ provider, project: makeProject(), model: 'fake-model' })).rejects
-      .toMatchObject({
-        name: 'ModelProviderError',
-        code: 'invalid_response',
-      });
+    await expect(
+      analyzeGaps({ provider, project: makeProject(), model: 'fake-model' }),
+    ).rejects.toMatchObject({
+      name: 'ModelProviderError',
+      code: 'invalid_response',
+    });
   });
 
   it('rejects an invalid recommended option index and leaves the project unchanged', async () => {
