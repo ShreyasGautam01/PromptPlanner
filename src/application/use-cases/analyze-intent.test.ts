@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ModelProvider, ModelRequest, ModelResult } from '../ports/model-provider';
 import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
 import { createProject } from '../../domain/project/project.lifecycle';
 import {
@@ -75,7 +76,7 @@ describe('analyzeIntent', () => {
       taskCategory: project.taskCategory,
     });
     expect(observedRequest?.systemPrompt).toContain('careful requirements analyst');
-    expect(observedRequest?.outputSchema?.type).toBe('object');
+    expect(observedRequest?.outputSchema?.['type']).toBe('object');
     expect(project.requirements).toEqual([]);
     expect(project.assumptions).toEqual([]);
   });
@@ -95,14 +96,16 @@ describe('analyzeIntent', () => {
   });
 
   it('rejects a truncated provider response rather than accepting incomplete JSON', async () => {
-    const provider = {
+    const provider: ModelProvider = {
       id: 'truncating-provider',
       capabilities: { structuredOutput: true, streaming: false },
-      generate: async () => ({
-        output: analysis,
+      generate: async <TInput, TOutput>(
+        _request: ModelRequest<TInput>,
+      ): Promise<ModelResult<TOutput>> => ({
+        output: analysis as TOutput,
         providerId: 'truncating-provider',
         model: 'truncated-model',
-        finishReason: 'length' as const,
+        finishReason: 'length',
       }),
     };
 
