@@ -5,10 +5,7 @@ import {
   type ProjectRequirement,
   type QuestionResponse,
 } from './project.schema';
-import {
-  areDuplicateQuestionPrompts,
-  MAX_QUESTIONS_PER_GAP_ANALYSIS,
-} from './project.policy';
+import { areDuplicateQuestionPrompts, MAX_QUESTIONS_PER_GAP_ANALYSIS } from './project.policy';
 
 export type CommandActor = 'user' | 'ai' | 'system';
 
@@ -634,7 +631,6 @@ export function addAiAnalysisProposals(
     assumptions: [...project.assumptions, ...assumptions],
   });
 }
-
 
 export interface AddAiGapAnalysisQuestionsInput {
   questions: Array<{
