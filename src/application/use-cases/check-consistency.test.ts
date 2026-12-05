@@ -178,7 +178,9 @@ describe('checkConsistency', () => {
     const truncated: ModelProvider = {
       id: 'truncated',
       capabilities: { structuredOutput: true, streaming: false },
-      async generate<TInput, TOutput>(_request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
+      async generate<TInput, TOutput>(
+        _request: ModelRequest<TInput>,
+      ): Promise<ModelResult<TOutput>> {
         return {
           output: { findings: [] } as TOutput,
           providerId: 'truncated',
