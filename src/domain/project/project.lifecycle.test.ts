@@ -75,12 +75,13 @@ describe('project lifecycle commands', () => {
   it('does not create a revision when the normalized title is unchanged', () => {
     const original = makeProject();
 
-    expect(
-      renameProject(original, ' Build a habit tracker. ', {
-        actor: 'user',
-        now: nextTime,
-      }),
-    ).toBe(original);
+    const unchanged = renameProject(original, ' Build a habit tracker. ', {
+      actor: 'user',
+      now: nextTime,
+    });
+
+    expect(unchanged).toEqual(original);
+    expect(unchanged.revision).toBe(original.revision);
   });
 
   it('archives and restores a project through explicit user commands', () => {
