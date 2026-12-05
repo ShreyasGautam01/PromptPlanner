@@ -100,13 +100,16 @@ describe('analyzeIntent', () => {
       id: 'truncating-provider',
       capabilities: { structuredOutput: true, streaming: false },
       generate: async <TInput, TOutput>(
-        _request: ModelRequest<TInput>,
-      ): Promise<ModelResult<TOutput>> => ({
-        output: analysis as TOutput,
-        providerId: 'truncating-provider',
-        model: 'truncated-model',
-        finishReason: 'length',
-      }),
+        request: ModelRequest<TInput>,
+      ): Promise<ModelResult<TOutput>> => {
+        void request;
+        return {
+          output: analysis as TOutput,
+          providerId: 'truncating-provider',
+          model: 'truncated-model',
+          finishReason: 'length',
+        };
+      },
     };
 
     await expect(
