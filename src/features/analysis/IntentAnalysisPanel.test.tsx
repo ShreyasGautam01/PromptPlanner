@@ -4,7 +4,7 @@ import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { IntentAnalysisPanel } from './IntentAnalysisPanel';
 
-const timestamp = '2026-12-06T12:00:00.000Z';
+const timestamp = '2026-12-05T12:00:00.000Z';
 
 function makeProject(): ProjectBrief {
   return createProject(
