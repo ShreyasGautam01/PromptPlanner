@@ -126,6 +126,8 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 
 **Acceptance:** Every accepted refinement remains traceable to the immutable original request and an explicit user approval action.
 
+**Review:** Implementation is in [PR #12](https://github.com/ShreyasGautam01/PromptPlanner/pull/12); final CI verification is pending.
+
 ### PP-012 — Add consistency checking
 - [ ] Define consistency report schema.
 - [ ] Detect conflicting requirements and decisions.
