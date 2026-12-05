@@ -103,19 +103,23 @@ The implementation should use typed operation contracts rather than allowing arb
 
 Provider adapters own endpoint details, model identifiers, request options, parsing, timeout/cancellation, and provider error normalization.
 
-The provider port is defined in `src/application/ports/model-provider.ts`. Requests carry an operation name/version, typed input, optional model override, caller `AbortSignal`, and bounded timeout. Results report the provider and actual model identifiers plus finish metadata. Runtime operation schemas remain in application use cases; generic TypeScript output types do not replace validation of untrusted model output.
+The provider port is defined in `src/application/ports/model-provider.ts`. Requests carry an operation name/version, typed input, optional system prompt and JSON Schema, model override, caller `AbortSignal`, and bounded timeout. Results report the provider and actual model identifiers plus finish metadata. Runtime operation schemas remain in application use cases; generic TypeScript output types do not replace validation of untrusted model output.
 
 Provider adapters share `src/providers/shared/with-request-controls.ts` to compose caller cancellation with timeout, abort underlying work, and normalize unexpected failures. Provider failures use `ModelProviderError` with a stable code, provider ID, and explicit retryability hint. User-facing error messages must not include prompts, credentials, or complete model responses.
 
 PP-008 adds a deterministic `FakeModelProvider` for tests. It requires no network, SDK, endpoint, or credentials and does not retain request input. The contract currently supports complete responses only. Capability metadata includes structured-output and streaming flags, but the streaming API/event protocol is deferred; adapters must report streaming as unavailable until that interface exists.
 
-#### Ollama considerations
+#### Ollama implementation and considerations
+
+PP-009 implements `src/providers/ollama/ollama-provider.ts` using the documented HTTP API, without importing the Ollama SDK. It defaults to `http://127.0.0.1:11434`, checks `GET /api/version` and requires Ollama 0.5.0 or newer for JSON Schema structured output, discovers installed models with `GET /api/tags`, and sends complete structured requests to `POST /api/chat` with `stream: false` and the operation's JSON Schema in `format`. The API adapter parses the JSON envelope; the application use case separately validates the decoded content against its versioned Zod schema.
 
 - Treat Ollama as an optional service running on the user's machine.
-- Provide a connection check and clear setup guidance.
-- Handle unavailable server, CORS/origin configuration, unavailable model, and malformed output.
-- Do not assume a deployed PromptPlanner origin can reach localhost without explicit user configuration.
-- Never expose an Ollama server to the public network as a default setup.
+- Provide an explicit connection check and installed-model selection.
+- Handle unavailable server, CORS/origin configuration, unavailable model, malformed JSON, schema-invalid output, timeout, and cancellation.
+- Browser cross-origin access depends on Ollama's allowed origins. A local Vite origin may need to be added to `OLLAMA_ORIGINS`; see [Ollama setup](docs/ollama-provider.md).
+- Do not assume a deployed PromptPlanner origin can reach localhost without explicit user configuration. The endpoint refers to the user's browser machine, not the deployment server.
+- Only the original request and workflow/category metadata are sent for intent analysis. Do not send the full saved project by default.
+- Ollama has no authentication layer in the default local setup. Keep it bound to loopback; never expose an unauthenticated Ollama server to the public network.
 
 #### OpenRouter considerations
 

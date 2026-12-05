@@ -1,0 +1,161 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createProject } from '../../domain/project/project.lifecycle';
+import type { ProjectBrief } from '../../domain/project/project.schema';
+import { IntentAnalysisPanel } from './IntentAnalysisPanel';
+
+const timestamp = '2026-12-06T12:00:00.000Z';
+
+function makeProject(): ProjectBrief {
+  return createProject(
+    {
+      id: 'ollama-panel-project',
+      originalRequest: 'Build a small local-first study planner.',
+      workflowMode: 'deep_planning',
+      taskCategory: 'software',
+    },
+    { actor: 'user', now: timestamp },
+  );
+}
+
+const intentAnalysis = {
+  summary: 'A local-first tool for organizing personal study plans.',
+  objective: 'Help one person plan study sessions and track progress.',
+  targetUsers: ['A person organizing their own study schedule.'],
+  desiredOutcomes: ['A clear weekly plan.'],
+  requirements: [
+    {
+      text: 'Users can create and edit study plans.',
+      rationale: 'Plan creation and maintenance are central to the request.',
+    },
+  ],
+  assumptions: [
+    {
+      statement: 'The first version is intended for one person.',
+      rationale: 'The request does not mention collaboration.',
+    },
+  ],
+};
+
+afterEach(() => {
+  window.localStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+describe('IntentAnalysisPanel', () => {
+  it('connects, selects a model, previews analysis, and saves unresolved proposals', async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/api/version')) {
+        return new Response(JSON.stringify({ version: '0.5.1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (String(input).endsWith('/api/tags')) {
+        return new Response(JSON.stringify({ models: [{ name: 'qwen2.5:3b', model: 'qwen2.5:3b' }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          model: 'qwen2.5:3b',
+          message: { role: 'assistant', content: JSON.stringify(intentAnalysis) },
+          done: true,
+          done_reason: 'stop',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetcher);
+    vi.stubGlobal('crypto', { randomUUID: vi.fn().mockReturnValueOnce('generated-requirement').mockReturnValueOnce('generated-assumption') });
+    const project = makeProject();
+    const onSave = vi.fn(async (_nextProject: ProjectBrief) => true);
+
+    render(<IntentAnalysisPanel project={project} isSaving={false} onSave={onSave} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    expect(await screen.findByText(/connected to ollama/i)).toBeInTheDocument();
+
+    expect(screen.getByLabelText('Installed model')).toHaveValue('qwen2.5:3b');
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
+
+    expect(await screen.findByText('Review before adding to the brief')).toBeInTheDocument();
+    expect(screen.getByText(intentAnalysis.summary)).toBeInTheDocument();
+    expect(screen.getByText(intentAnalysis.requirements[0].text)).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save proposals for review' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0]?.[0];
+    expect(saved?.requirements).toEqual([
+      expect.objectContaining({
+        id: 'generated-requirement',
+        provenance: 'ai_proposed',
+        status: 'proposed',
+      }),
+    ]);
+    expect(saved?.assumptions).toEqual([
+      expect.objectContaining({
+        id: 'generated-assumption',
+        provenance: 'ai_proposed',
+        status: 'unconfirmed',
+      }),
+    ]);
+    expect(await screen.findByRole('button', { name: 'Proposals saved' })).toBeDisabled();
+  });
+
+  it('does not save project changes when the model returns an invalid structured response', async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/api/version')) {
+        return new Response(JSON.stringify({ version: '0.5.1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (String(input).endsWith('/api/tags')) {
+        return new Response(JSON.stringify({ models: [{ name: 'test-model' }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(
+        JSON.stringify({
+          model: 'test-model',
+          message: { role: 'assistant', content: JSON.stringify({ summary: 'Incomplete' }) },
+          done: true,
+          done_reason: 'stop',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const onSave = vi.fn(async () => true);
+
+    render(<IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText(/connected to ollama/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/did not match the intent-analysis schema/i);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('shows the remote endpoint warning when a non-loopback host is configured', () => {
+    render(
+      <IntentAnalysisPanel
+        project={makeProject()}
+        isSaving={false}
+        onSave={async () => true}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Ollama endpoint'), {
+      target: { value: 'http://192.168.1.50:11434' },
+    });
+
+    expect(screen.getByRole('note')).toHaveTextContent(/not a loopback address/i);
+  });
+});

@@ -1,5 +1,5 @@
 /**
- * Provider-neutral contract for one non-streaming model operation.
+ * Provider-neutral contract for one model operation.
  *
  * Operation-specific input and output schemas belong to application use cases,
  * not to provider adapters. The application must validate untrusted output.
@@ -12,6 +12,10 @@ export interface ModelRequest<TInput = unknown> {
   input: TInput;
   /** Optional provider model override; omit to use the provider's configured default. */
   model?: string;
+  /** Optional system instruction, translated by each adapter to its native API format. */
+  systemPrompt?: string;
+  /** Optional JSON Schema used when the provider supports structured output. */
+  outputSchema?: Readonly<Record<string, unknown>>;
   /** Maximum request duration, measured from the call to generate(). */
   timeoutMs?: number;
   /** Caller-owned cancellation signal. */

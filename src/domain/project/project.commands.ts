@@ -570,3 +570,64 @@ export function deferAssumption(
 ): ProjectBrief {
   return changeAssumptionStatus(project, assumptionId, 'deferred', context);
 }
+
+export interface AddAiAnalysisProposalsInput {
+  requirements: Array<{
+    id: string;
+    text: string;
+    rationale?: string;
+  }>;
+  assumptions: Array<{
+    id: string;
+    statement: string;
+    rationale?: string;
+  }>;
+}
+
+/**
+ * Saves one validated intent-analysis batch as unresolved AI-originated items.
+ * A single project revision is created, and no item is accepted implicitly.
+ */
+export function addAiAnalysisProposals(
+  projectInput: ProjectBrief,
+  input: AddAiAnalysisProposalsInput,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'ai');
+  const project = parseProjectBrief(projectInput);
+  validateContext(project, context);
+
+  if (input.requirements.length === 0 && input.assumptions.length === 0) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      'The analysis contains no requirements or assumptions to save.',
+    );
+  }
+
+  const requirements: ProjectRequirement[] = input.requirements.map((item) => ({
+    id: item.id,
+    text: item.text,
+    provenance: 'ai_proposed',
+    status: 'proposed',
+    referenceIds: [],
+    createdAt: context.now,
+    updatedAt: context.now,
+    ...(item.rationale ? { rationale: item.rationale } : {}),
+  }));
+
+  const assumptions: ProjectBrief['assumptions'] = input.assumptions.map((item) => ({
+    id: item.id,
+    statement: item.statement,
+    provenance: 'ai_proposed',
+    status: 'unconfirmed',
+    relatedRequirementIds: [],
+    createdAt: context.now,
+    ...(item.rationale ? { rationale: item.rationale } : {}),
+  }));
+
+  return commitProjectChange(project, context, {
+    requirements: [...project.requirements, ...requirements],
+    assumptions: [...project.assumptions, ...assumptions],
+  });
+}
+
