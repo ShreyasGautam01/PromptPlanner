@@ -1,7 +1,4 @@
-import {
-  ModelProviderError,
-  type ModelRequest,
-} from '../../application/ports/model-provider';
+import { ModelProviderError, type ModelRequest } from '../../application/ports/model-provider';
 
 export const MAX_MODEL_REQUEST_TIMEOUT_MS = 2_147_483_647;
 
@@ -57,9 +54,7 @@ export async function withRequestControls<T>(
 
   const onCallerAbort = () => {
     abortWithError(
-      new ModelProviderError('cancelled', 'The model request was cancelled.', {
-        providerId,
-      }),
+      new ModelProviderError('cancelled', 'The model request was cancelled.', { providerId }),
     );
   };
 
@@ -85,11 +80,10 @@ export async function withRequestControls<T>(
         throw error;
       }
 
-      throw new ModelProviderError(
-        'unknown',
-        'The model provider request failed.',
-        { providerId, cause: error },
-      );
+      throw new ModelProviderError('unknown', 'The model provider request failed.', {
+        providerId,
+        cause: error,
+      });
     });
 
   try {

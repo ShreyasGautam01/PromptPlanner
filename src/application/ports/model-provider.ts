@@ -46,9 +46,7 @@ export interface ModelProvider {
   readonly id: string;
   readonly capabilities: Readonly<ModelProviderCapabilities>;
 
-  generate<TInput, TOutput>(
-    request: ModelRequest<TInput>,
-  ): Promise<ModelResult<TOutput>>;
+  generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>>;
 }
 
 export type ModelProviderErrorCode =
@@ -77,11 +75,7 @@ export class ModelProviderError extends Error {
   readonly providerId: string;
   readonly retryable: boolean;
 
-  constructor(
-    code: ModelProviderErrorCode,
-    message: string,
-    options: ModelProviderErrorOptions,
-  ) {
+  constructor(code: ModelProviderErrorCode, message: string, options: ModelProviderErrorOptions) {
     super(message, { cause: options.cause });
     this.name = 'ModelProviderError';
     this.code = code;

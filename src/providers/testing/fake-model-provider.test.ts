@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ModelProviderError,
-  type ModelRequest,
-} from '../../application/ports/model-provider';
+import { ModelProviderError, type ModelRequest } from '../../application/ports/model-provider';
 import { FakeModelProvider } from './fake-model-provider';
 
 function makeRequest(
@@ -27,10 +24,7 @@ describe('FakeModelProvider', () => {
       }),
     });
 
-    const result = await provider.generate<
-      { topic: string },
-      { summary: string }
-    >(makeRequest());
+    const result = await provider.generate<{ topic: string }, { summary: string }>(makeRequest());
 
     expect(result).toEqual({
       output: { summary: 'Analyzed: local-first notes app' },
