@@ -240,9 +240,9 @@ describe('IntentAnalysisPanel', () => {
         .mockReturnValueOnce('generated-option-hosted'),
     });
     const project = makeProject();
-    let savedProject: ProjectBrief | null = null;
+    const savedProjects: ProjectBrief[] = [];
     const onSave = vi.fn(async (nextProject: ProjectBrief) => {
-      savedProject = nextProject;
+      savedProjects.push(nextProject);
       return true;
     });
 
@@ -261,7 +261,7 @@ describe('IntentAnalysisPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Save clarification questions' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(savedProject?.questions).toEqual([
+    expect(savedProjects[0]?.questions).toEqual([
       expect.objectContaining({
         id: 'generated-question',
         prompt: 'Where should study data be stored?',

@@ -68,9 +68,9 @@ const singleChoice = {
 describe('ClarificationPanel', () => {
   it('explains a question, shows option trade-offs, and saves a user-selected answer', async () => {
     const project = makeProject([singleChoice]);
-    let savedProject: ProjectBrief | null = null;
+    const savedProjects: ProjectBrief[] = [];
     const onSave = vi.fn(async (nextProject: ProjectBrief) => {
-      savedProject = nextProject;
+      savedProjects.push(nextProject);
       return true;
     });
 
@@ -92,7 +92,7 @@ describe('ClarificationPanel', () => {
     );
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(savedProject?.questions[0]).toEqual(
+    expect(savedProjects[0]?.questions[0]).toEqual(
       expect.objectContaining({
         status: 'answered',
         response: expect.objectContaining({
@@ -115,9 +115,9 @@ describe('ClarificationPanel', () => {
       relatedRequirementIds: [],
     };
     const project = makeProject([question]);
-    let savedProject: ProjectBrief | null = null;
+    const savedProjects: ProjectBrief[] = [];
     const onSave = vi.fn(async (nextProject: ProjectBrief) => {
-      savedProject = nextProject;
+      savedProjects.push(nextProject);
       return true;
     });
 
@@ -132,16 +132,16 @@ describe('ClarificationPanel', () => {
     );
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(savedProject?.questions[0]?.response?.text).toBe(
+    expect(savedProjects[0]?.questions[0]?.response?.text).toBe(
       'I can create a weekly plan and review my completed sessions.',
     );
   });
 
   it('lets the user defer an open question without answering it', async () => {
     const project = makeProject([singleChoice]);
-    let savedProject: ProjectBrief | null = null;
+    const savedProjects: ProjectBrief[] = [];
     const onSave = vi.fn(async (nextProject: ProjectBrief) => {
-      savedProject = nextProject;
+      savedProjects.push(nextProject);
       return true;
     });
 
@@ -153,8 +153,8 @@ describe('ClarificationPanel', () => {
     );
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(savedProject?.questions[0]?.status).toBe('deferred');
-    expect(savedProject?.questions[0]?.response).toBeUndefined();
+    expect(savedProjects[0]?.questions[0]?.status).toBe('deferred');
+    expect(savedProjects[0]?.questions[0]?.response).toBeUndefined();
   });
 
   it('lets the user skip a deferred question without treating it as answered', async () => {
@@ -178,9 +178,9 @@ describe('ClarificationPanel', () => {
         status: 'deferred' as const,
       })),
     };
-    let savedProject: ProjectBrief | null = null;
+    const savedProjects: ProjectBrief[] = [];
     const onSave = vi.fn(async (nextProject: ProjectBrief) => {
-      savedProject = nextProject;
+      savedProjects.push(nextProject);
       return true;
     });
 
@@ -192,8 +192,8 @@ describe('ClarificationPanel', () => {
     );
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(savedProject?.questions[0]?.status).toBe('skipped');
-    expect(savedProject?.questions[0]?.response).toBeUndefined();
+    expect(savedProjects[0]?.questions[0]?.status).toBe('skipped');
+    expect(savedProjects[0]?.questions[0]?.response).toBeUndefined();
   });
 
   it('does not save when a custom answer is blank', () => {
