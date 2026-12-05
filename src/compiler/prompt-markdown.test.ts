@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { compilePromptMarkdown } from './prompt-markdown';
-import { PROJECT_SCHEMA_VERSION, parseProjectBrief, type ProjectBrief } from '../domain/project/project.schema';
+import {
+  PROJECT_SCHEMA_VERSION,
+  parseProjectBrief,
+  type ProjectBrief,
+} from '../domain/project/project.schema';
 
 const timestamp = '2026-12-05T12:00:00.000Z';
 
@@ -14,7 +18,8 @@ function makeProject(): ProjectBrief {
     revision: 8,
     workflowMode: 'deep_planning',
     taskCategory: 'software',
-    originalRequest: 'Build a study planner.\nDo not change this request.\n```\nKeep the embedded fence.',
+    originalRequest:
+      'Build a study planner.\nDo not change this request.\n```\nKeep the embedded fence.',
     summary: 'A local-first tool for organizing study work.',
     sections: [
       {
@@ -121,7 +126,11 @@ function makeProject(): ProjectBrief {
           { id: 'web', label: 'Web app', tradeoffs: ['No installation required'] },
           { id: 'mobile', label: 'Mobile app', tradeoffs: ['Native device features'] },
         ],
-        response: { selectedOptionIds: ['web'], text: 'Start with desktop web.', answeredAt: timestamp },
+        response: {
+          selectedOptionIds: ['web'],
+          text: 'Start with desktop web.',
+          answeredAt: timestamp,
+        },
         relatedRequirementIds: [],
         createdAt: timestamp,
       },
@@ -326,7 +335,9 @@ describe('compilePromptMarkdown', () => {
     expect(markdown).toContain('unconfirmed assumption');
     expect(markdown).toContain('accepted assumption');
     expect(markdown).toContain('rejected assumption');
-    expect(markdown).not.toMatch(/## Accepted requirements[\s\S]*Users can export their own backups/);
+    expect(markdown).not.toMatch(
+      /## Accepted requirements[\s\S]*Users can export their own backups/,
+    );
   });
 
   it('includes only applicable custom sections in deterministic order', () => {

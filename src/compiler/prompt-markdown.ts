@@ -69,11 +69,7 @@ function escapeMarkdownText(value: string): string {
 }
 
 function formatPlainText(value: string): string {
-  return value
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .map(escapeMarkdownText)
-    .join('  \n');
+  return value.replace(/\r\n?/g, '\n').split('\n').map(escapeMarkdownText).join('  \n');
 }
 
 function formatHeadingText(value: string): string {
@@ -110,9 +106,7 @@ function formatBullet(
   details: Array<{ label: string; value: string }> = [],
 ): string {
   const lines = formatPlainText(value).split('\n');
-  const output = [
-    '- **' + formatHeadingText(label) + '** — ' + (lines.shift() ?? ''),
-  ];
+  const output = ['- **' + formatHeadingText(label) + '** — ' + (lines.shift() ?? '')];
 
   output.push(...lines.map((line) => '  ' + line));
 
@@ -148,9 +142,7 @@ function renderAcceptedRequirement(requirement: ProjectRequirement): string {
 }
 
 function renderDecision(decision: ProjectDecision): string {
-  const selectedOption = decision.options.find(
-    (option) => option.id === decision.selectedOptionId,
-  );
+  const selectedOption = decision.options.find((option) => option.id === decision.selectedOptionId);
   const selection = selectedOption?.label ?? decision.customSelection ?? '';
   const details: Array<{ label: string; value: string }> = [];
 
@@ -207,9 +199,7 @@ function renderUnresolvedDecision(decision: ProjectDecision): string {
   return formatBullet('Decision requiring review', decision.question, details);
 }
 
-function renderQuestionResponse(
-  question: ProjectBrief['questions'][number],
-): string {
+function renderQuestionResponse(question: ProjectBrief['questions'][number]): string {
   const selectedLabels = (question.response?.selectedOptionIds ?? [])
     .map((optionId) => question.options.find((option) => option.id === optionId)?.label)
     .filter((label): label is string => Boolean(label));
@@ -304,10 +294,7 @@ export function compilePromptMarkdown(projectInput: unknown): string {
     );
 
   if (applicableSections.length > 0) {
-    document.push(
-      '## Project brief',
-      applicableSections.map(renderSection).join('\n\n'),
-    );
+    document.push('## Project brief', applicableSections.map(renderSection).join('\n\n'));
   }
 
   const acceptedRequirements = project.requirements.filter(
@@ -331,9 +318,7 @@ export function compilePromptMarkdown(projectInput: unknown): string {
           formatBullet(
             requirement.status + ' · ' + requirementProvenanceLabels[requirement.provenance],
             requirement.text,
-            requirement.rationale
-              ? [{ label: 'Rationale', value: requirement.rationale }]
-              : [],
+            requirement.rationale ? [{ label: 'Rationale', value: requirement.rationale }] : [],
           ),
         )
         .join('\n'),

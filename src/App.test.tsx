@@ -403,9 +403,7 @@ describe('App', () => {
 
     try {
       renderApp(repository);
-      fireEvent.click(
-        await screen.findByRole('button', { name: 'Open Export copy test' }),
-      );
+      fireEvent.click(await screen.findByRole('button', { name: 'Open Export copy test' }));
       fireEvent.click(await screen.findByRole('button', { name: 'Copy Markdown' }));
 
       expect(await screen.findByRole('status')).toHaveTextContent('PROMPT.md copied');
@@ -439,11 +437,11 @@ describe('App', () => {
     const createObjectURL = vi.fn((_blob: Blob) => 'blob:promptplanner-download-test');
     const revokeObjectURL = vi.fn();
     const downloadedFiles: string[] = [];
-    const anchorClick = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        downloadedFiles.push(this.download);
-      });
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadedFiles.push(this.download);
+    });
 
     Object.defineProperty(URL, 'createObjectURL', {
       configurable: true,
@@ -481,5 +479,4 @@ describe('App', () => {
       }
     }
   });
-
 });

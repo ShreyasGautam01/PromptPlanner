@@ -97,7 +97,10 @@ export function MarkdownExportPanel({ project }: MarkdownExportPanelProps) {
   }
 
   return (
-    <section className="workspace-panel markdown-export-panel" aria-labelledby="markdown-export-title">
+    <section
+      className="workspace-panel markdown-export-panel"
+      aria-labelledby="markdown-export-title"
+    >
       <div className="workspace-panel-heading">
         <div>
           <span className="section-kicker">Portable handoff</span>
