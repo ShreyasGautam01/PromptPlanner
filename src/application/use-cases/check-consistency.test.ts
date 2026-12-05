@@ -15,6 +15,7 @@ import type { ProjectBrief } from '../../domain/project/project.schema';
 const timestamp = '2026-01-01T10:00:00.000Z';
 const requirementA = 'consistency-requirement-a';
 const requirementB = 'consistency-requirement-b';
+const requirementC = 'consistency-requirement-c';
 
 function makeProject(): ProjectBrief {
   let project = createProject(
@@ -31,10 +32,15 @@ function makeProject(): ProjectBrief {
     { id: requirementA, text: 'All study data must remain on this device.' },
     { actor: 'user', now: '2026-01-01T10:01:00.000Z' },
   );
-  return addUserRequirement(
+  project = addUserRequirement(
     project,
     { id: requirementB, text: 'All study data must synchronize to the cloud.' },
     { actor: 'user', now: '2026-01-01T10:02:00.000Z' },
+  );
+  return addUserRequirement(
+    project,
+    { id: requirementC, text: 'Offline mode must work without network access.' },
+    { actor: 'user', now: '2026-01-01T10:03:00.000Z' },
   );
 }
 
@@ -96,23 +102,42 @@ describe('checkConsistency', () => {
     const project = makeProject();
     const findings = [
       { ...conflictingRequirements, severity: 'low', title: 'Minor contradiction' },
-      { ...conflictingRequirements, severity: 'high', title: 'Important contradiction' },
-      { ...conflictingRequirements, severity: 'medium', title: 'Moderate contradiction' },
+      {
+        ...conflictingRequirements,
+        severity: 'high',
+        title: 'Important contradiction',
+        entityRefs: [
+          { kind: 'requirement', id: requirementA },
+          { kind: 'requirement', id: requirementC },
+        ],
+      },
+      {
+        ...conflictingRequirements,
+        severity: 'medium',
+        title: 'Moderate contradiction',
+        entityRefs: [
+          { kind: 'requirement', id: requirementB },
+          { kind: 'requirement', id: requirementC },
+        ],
+      },
     ];
-    const provider = new FakeModelProvider({ response: { findings } });
+    const provider = new FakeModelProvider({ respond: () => ({ findings }) });
     const result = await checkConsistency({ provider, project, model: 'test-model' });
 
     expect(result.findings.map((item) => item.severity)).toEqual(['high', 'medium', 'low']);
     expect(result.findings[0]?.fingerprint).toMatch(/^[a-f0-9]{16}$/);
     expect(
-      createConsistencyFingerprint(project, 'requirement_conflict', conflictingRequirements.entityRefs),
+      createConsistencyFingerprint(project, 'requirement_conflict', [
+        { kind: 'requirement', id: requirementA },
+        { kind: 'requirement', id: requirementC },
+      ]),
     ).toBe(result.findings[0]?.fingerprint);
   });
 
   it('rejects references to unknown project entities', async () => {
     const project = makeProject();
     const provider = new FakeModelProvider({
-      response: {
+      respond: () => ({
         findings: [{
           ...conflictingRequirements,
           entityRefs: [
@@ -120,7 +145,7 @@ describe('checkConsistency', () => {
             { kind: 'requirement', id: 'not-in-this-project' },
           ],
         }],
-      },
+      }),
     });
 
     await expect(checkConsistency({ provider, project, model: 'test-model' })).rejects.toMatchObject({
@@ -132,12 +157,12 @@ describe('checkConsistency', () => {
   it('rejects category/link mismatches and truncated output', async () => {
     const project = makeProject();
     const mismatch = new FakeModelProvider({
-      response: {
+      respond: () => ({
         findings: [{
           ...conflictingRequirements,
           category: 'decision_conflict',
         }],
-      },
+      }),
     });
     await expect(checkConsistency({ provider: mismatch, project, model: 'test-model' })).rejects.toMatchObject({
       code: 'invalid_response',
@@ -150,7 +175,7 @@ describe('checkConsistency', () => {
         return {
           output: { findings: [] } as TOutput,
           providerId: 'truncated',
-          modelId: 'test',
+          model: 'test',
           finishReason: 'length',
         };
       },
@@ -179,7 +204,7 @@ describe('checkConsistency', () => {
         updatedAt: '2026-01-01T10:04:00.000Z',
       }],
     };
-    const provider = new FakeModelProvider({ response: { findings: [conflictingRequirements] } });
+    const provider = new FakeModelProvider({ respond: () => ({ findings: [conflictingRequirements] }) });
     const result = await checkConsistency({ provider, project: withReview, model: 'test-model' });
     expect(result.findings).toEqual([]);
     expect(result.duplicatesRemoved).toBe(1);
@@ -188,7 +213,7 @@ describe('checkConsistency', () => {
   it('returns no findings for a clean report and never mutates the input snapshot', async () => {
     const project = makeProject();
     const snapshot = structuredClone(project);
-    const provider = new FakeModelProvider({ response: { findings: [] } });
+    const provider = new FakeModelProvider({ respond: () => ({ findings: [] }) });
     const result = await checkConsistency({ provider, project, model: 'test-model' });
     expect(result).toEqual({ findings: [], duplicatesRemoved: 0 });
     expect(project).toEqual(snapshot);

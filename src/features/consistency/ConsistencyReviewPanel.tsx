@@ -86,7 +86,11 @@ export function ConsistencyReviewPanel({
     const note = drafts[finding.id] ?? '';
 
     return (
-      <article className="consistency-finding-card" key={finding.id}>
+      <article
+        className="consistency-finding-card"
+        id={'consistency-finding-' + finding.id}
+        key={finding.id}
+      >
         <div className="workspace-item-meta">
           <span className={'status-chip status-' + finding.status}>
             {finding.status.replace(/_/g, ' ')}
@@ -123,15 +127,16 @@ export function ConsistencyReviewPanel({
             <strong>Resolution recorded by you</strong>
             <p>{finding.reviewNote}</p>
           </div>
-        ) : finding.status === 'deferred' ? (
-          <div className="consistency-review-note">
-            <strong>Deferred by you</strong>
-            {finding.reviewNote && <p>{finding.reviewNote}</p>}
-          </div>
         ) : (
           <div className="consistency-review-actions">
+            {finding.status === 'deferred' && (
+              <div className="consistency-review-note">
+                <strong>Deferred by you</strong>
+                {finding.reviewNote && <p>{finding.reviewNote}</p>}
+              </div>
+            )}
             <label className="field-label" htmlFor={'consistency-note-' + finding.id}>
-              Resolution note or reason for deferral
+              {finding.status === 'deferred' ? 'Resolution note' : 'Resolution note or reason for deferral'}
             </label>
             <textarea
               id={'consistency-note-' + finding.id}
@@ -158,24 +163,26 @@ export function ConsistencyReviewPanel({
               >
                 Mark resolved
               </button>
-              <button
-                className="button button-small button-quiet"
-                disabled={isBusy}
-                onClick={() =>
-                  void persistFindingChange(finding, () =>
-                    deferConsistencyFinding(
-                      project,
-                      finding.id,
-                      note.trim() ? note : undefined,
-                      commandContext(),
-                    ),
-                  )
-                }
-                type="button"
-                aria-label={'Defer finding: ' + finding.title}
-              >
-                Defer
-              </button>
+{finding.status === 'open' && (
+                <button
+                  className="button button-small button-quiet"
+                  disabled={isBusy}
+                  onClick={() =>
+                    void persistFindingChange(finding, () =>
+                      deferConsistencyFinding(
+                        project,
+                        finding.id,
+                        note.trim() ? note : undefined,
+                        commandContext(),
+                      ),
+                    )
+                  }
+                  type="button"
+                  aria-label={'Defer finding: ' + finding.title}
+                >
+                  Defer
+                </button>
+              )}
             </div>
           </div>
         )}

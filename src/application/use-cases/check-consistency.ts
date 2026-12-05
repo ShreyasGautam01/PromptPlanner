@@ -228,7 +228,7 @@ export function buildConsistencyCheckContext(project: ProjectBrief): Consistency
       const answerSummary = [
         question.response?.text,
         ...(selectedLabels.length > 0 ? ['Selected: ' + selectedLabels.join('; ')] : []),
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       return {
         prompt: question.prompt,
         status: question.status,
@@ -292,10 +292,10 @@ export const CONSISTENCY_CHECK_JSON_SCHEMA = {
 const CONSISTENCY_SYSTEM_PROMPT = [
   'You are a careful requirements consistency analyst.',
   'Find only explicit contradictions between active requirements and decisions, including contradictions between two requirements, two decisions, or a requirement and a decision.',
-  'Treat accepted requirements and decided decisions as authoritative current commitments; proposed or deferred requirements and pending or deferred decisions are unresolved context, not approved commitments.',
+  'Only accepted requirements and decided decisions are authoritative commitments eligible to be linked in a contradiction. Do not report proposed, deferred, pending, rejected, or skipped items as one side of a contradiction.',
   'Do not treat a missing detail, a reasonable difference in scope, a dependency, or an unanswered question as a contradiction.',
   'Do not infer a conflict from absent information. Every finding must quote or accurately paraphrase the incompatible claims and explain why they cannot both hold.',
-  'Do not report rejected requirements as active constraints. Ignore contradictions involving only rejected items.',
+  'Do not report rejected requirements as active constraints. Ignore contradictions involving rejected or unresolved entities.',
   'Link each finding to at least two exact existing entity IDs. Requirement conflicts require two requirements; decision conflicts require two decisions; cross-conflicts require at least one of each.',
   'Do not invent entity IDs, rewrite requirements, change decision selections, or claim a conflict is resolved.',
   'Use severity low, medium, or high according to the practical impact of leaving the contradiction unresolved.',

@@ -770,9 +770,9 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
               <div className="workspace-empty">
                 <h3>No unresolved items have been recorded</h3>
                 <p>
-                  This means no open questions, pending decisions, unconfirmed assumptions, or
-                  unreviewed requirements are currently stored in this brief. It is not an automated
-                  completeness assessment.
+                  This means no open questions, pending decisions, unconfirmed assumptions,
+                  unreviewed requirements, or unresolved consistency findings are currently stored
+                  in this brief. It is not an automated completeness assessment.
                 </p>
               </div>
             ) : (
@@ -832,7 +832,10 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                   </article>
                 ))}
                 {unresolvedConsistencyFindings.map((finding) => (
-                  <article className="workspace-item" key={finding.id}>
+                  <article
+                    className="workspace-item"
+                    key={finding.id}
+                  >
                     <div className="workspace-item-meta">
                       <span className="status-chip status-open">
                         Consistency · {labelFor(finding.status)}
@@ -840,7 +843,10 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                     </div>
                     <p className="workspace-item-text">{finding.title}</p>
                     <p className="workspace-hint">{finding.explanation}</p>
-                    <a className="workspace-inline-link" href="#workspace-consistency">
+                    <a
+                      className="workspace-inline-link"
+                      href={'#consistency-finding-' + finding.id}
+                    >
                       Review consistency finding
                     </a>
                   </article>
