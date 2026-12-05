@@ -299,7 +299,7 @@ const CONSISTENCY_SYSTEM_PROMPT = [
   'Link each finding to at least two exact existing entity IDs. Requirement conflicts require two requirements; decision conflicts require two decisions; cross-conflicts require at least one of each.',
   'Do not invent entity IDs, rewrite requirements, change decision selections, or claim a conflict is resolved.',
   'Use severity low, medium, or high according to the practical impact of leaving the contradiction unresolved.',
-  'Suggest a possible next step, but do not choose the user's resolution. Preserve both sides as they are.',
+  "Suggest a possible next step, but do not choose the user's resolution. Preserve both sides as they are.",
   'Prior resolved or deferred findings are shown for context. Do not repeat the same finding unless the current entity content still contains a materially different contradiction.',
   'Return an empty findings array when no explicit contradictions are present.',
   'Return one JSON object matching the supplied JSON Schema. Do not include Markdown or extra properties.',
