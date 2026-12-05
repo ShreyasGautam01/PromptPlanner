@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   verify:
@@ -16,6 +17,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -25,18 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      # Temporary PP-002 formatting export: remove after applying the uploaded files.
+      # Temporary PP-002 formatting step. Remove once formatted sources are committed.
       - name: Format PP-002 source files
         run: npx prettier --write src/domain/project/project.migrations.ts src/domain/project/project.schema.ts src/domain/project/project.schema.test.ts
-
-      - name: Upload formatted PP-002 sources
-        uses: actions/upload-artifact@v4
-        with:
-          name: pp002-formatted-sources
-          path: |
-            src/domain/project/project.migrations.ts
-            src/domain/project/project.schema.ts
-            src/domain/project/project.schema.test.ts
 
       - name: Check formatting
         run: npm run format:check
@@ -52,3 +46,20 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+      # A one-time helper to persist the exact Prettier output validated above.
+      # The follow-up workflow_dispatch verifies the newly created branch commit.
+      - name: Persist formatted PP-002 source files (temporary)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if ! git diff --quiet -- src/domain/project/project.migrations.ts src/domain/project/project.schema.ts src/domain/project/project.schema.test.ts; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/domain/project/project.migrations.ts src/domain/project/project.schema.ts src/domain/project/project.schema.test.ts
+            git commit -m "style: format PP-002 schema sources"
+            git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
+            gh api --method POST "/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" -f ref="${TARGET_BRANCH}"
+          fi

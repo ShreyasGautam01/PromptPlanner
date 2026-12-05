@@ -87,18 +87,6 @@ export const ExportFormatSchema = z.enum([
   'agent_skill',
 ]);
 
-export const SectionSchema = z
-  .object({
-    id: IdSchema,
-    key: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/),
-    title: nonBlankText(160),
-    description: nonBlankText(2_000).optional(),
-    content: z.string().max(50_000).optional(),
-    status: SectionStatusSchema,
-    order: z.number().int().min(0).max(10_000),
-  })
-  .strict();
-
 export const RequirementSchema = z
   .object({
     id: IdSchema,
