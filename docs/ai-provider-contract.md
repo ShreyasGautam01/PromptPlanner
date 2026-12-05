@@ -1,8 +1,8 @@
 # AI provider contract
 
-- **Milestones:** PP-008 and PP-009
-- **Status:** Provider-neutral contract with an Ollama HTTP adapter
-- **Scope:** One complete, non-streaming model response and versioned intent analysis
+- **Milestones:** PP-008 through PP-010
+- **Status:** Provider-neutral contract, Ollama HTTP adapter, and versioned gap analysis
+- **Scope:** Complete non-streaming model responses, intent analysis, and prioritized clarification generation
 
 ## Boundary
 
@@ -127,6 +127,20 @@ uses the AI-only domain batch command to add requirements with
 project revision. No AI item is implicitly accepted. A provider, timeout,
 cancellation, or output-validation failure leaves canonical project data
 unchanged.
+
+## Gap analysis (PP-010)
+
+`analyzeGaps` is operation `gap-analysis`, version `1`. Its input is a validated, scoped context containing the original request, applicable brief sections, requirement text/provenance/status, decisions, assumptions, and existing questions with any saved answer summary. It does not send the full persisted project, export history, or references.
+
+The operation-specific Zod schema validates each question and option. Choice questions require at least two options; free-text questions have none. Each question includes a contextual explanation, a response type, priority dimensions from 1 (low) to 5 (high), and links to existing requirement IDs only. A recommended option is represented as a zero-based index in the model response so model-generated IDs never enter canonical state.
+
+The operation requests at most eight questions per batch. The application computes `priorityScore = impact × 3 + dependency × 2 + uncertainty`, then sorts descending with stable model-order tie-breaking. This makes impact the strongest individual factor, dependency second, and uncertainty third. The score is derived at runtime; the canonical question stores the three dimensions.
+
+The application removes normalized exact duplicates and conservative near-identical lexical matches against both saved questions and earlier candidates in the same response. It reports the number removed. This is a deterministic heuristic and does not claim to detect every semantic paraphrase.
+
+Saving is separate from generation. The AI-only domain command creates one revision containing the batch as `status: open`; it cannot create answered, skipped, or deferred questions. The existing user-only answer/skip/defer commands remain authoritative. Provider errors, truncated output, schema failures, unknown requirement links, cancellation, and timeout leave canonical project data unchanged.
+
+The operation currently has an application use case, deterministic tests, and a guarded persistence command. The interactive question/answer and wording-review UI is the subsequent PP-011 slice.
 
 ## Intentionally deferred
 
