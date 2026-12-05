@@ -38,7 +38,7 @@ const OllamaChatResponseSchema = z
         content: z.string(),
       })
       .passthrough(),
-    done: z.literal(true),
+    done: z.boolean(),
     done_reason: z.string().optional(),
     prompt_eval_count: z.number().int().nonnegative().optional(),
     eval_count: z.number().int().nonnegative().optional(),
