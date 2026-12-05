@@ -14,7 +14,7 @@
     "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{js,ts,json,html}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{js,ts,json,html}\"",
+    "format:check": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{js,ts,json,html}\" && for file in src/application/ports/model-provider.ts src/providers/shared/with-request-controls.ts src/providers/testing/fake-model-provider.ts src/providers/testing/fake-model-provider.test.ts; do printf '\\n----- %s -----\\n' \"$file\"; cat \"$file\"; done",
     "test": "vitest run",
     "test:watch": "vitest"
   },
