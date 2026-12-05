@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import type { ProjectRepository } from './application/ports/project.repository';
 import {
   archiveProject,
   createProject,
@@ -32,13 +33,19 @@ function getErrorMessage(error: unknown): string {
     : 'The action could not be completed. Please try again.';
 }
 
-export function App() {
+export interface AppProps {
+  repository: ProjectRepository;
+}
+
+export function App({ repository }: AppProps) {
   const [projects, setProjects] = useState<ProjectBrief[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [request, setRequest] = useState('');
   const [workflowMode, setWorkflowMode] = useState<WorkflowMode>('quick_refinement');
   const [filter, setFilter] = useState<ProjectFilter>('active');
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [renamingProjectId, setRenamingProjectId] = useState<string | null>(null);
@@ -47,19 +54,31 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
+    setIsLoading(true);
+    setLoadError(null);
 
-    // PP-004 uses an in-memory collection. PP-005 will replace this bootstrap
-    // with the repository's asynchronous load operation.
-    Promise.resolve().then(() => {
-      if (!cancelled) {
-        setIsLoading(false);
-      }
-    });
+    repository
+      .list()
+      .then((savedProjects) => {
+        if (!cancelled) {
+          setProjects(savedProjects);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(getErrorMessage(error));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [repository]);
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
   const visibleProjects = projects
@@ -73,15 +92,51 @@ export function App() {
     setNotice(null);
   }
 
-  function handleCreateProject(event: FormEvent<HTMLFormElement>) {
+  async function retryLoad() {
+    setIsLoading(true);
+    setLoadError(null);
+
+    try {
+      setProjects(await repository.list());
+    } catch (error) {
+      setLoadError(getErrorMessage(error));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function renderFeedback() {
+    if (!errorMessage && !notice) {
+      return null;
+    }
+
+    return (
+      <div className={errorMessage ? 'feedback feedback-error' : 'feedback feedback-success'}>
+        <p role={errorMessage ? 'alert' : 'status'}>{errorMessage ?? notice}</p>
+        <button
+          aria-label="Dismiss message"
+          className="feedback-dismiss"
+          onClick={clearFeedback}
+          type="button"
+        >
+          ×
+        </button>
+      </div>
+    );
+  }
+
+  async function handleCreateProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearFeedback();
 
-    try {
-      if (!request.trim()) {
-        throw new Error('Enter a request before creating a project.');
-      }
+    if (!request.trim()) {
+      setErrorMessage('Enter a request before creating a project.');
+      return;
+    }
 
+    setIsSaving(true);
+
+    try {
       const project = createProject(
         {
           id: crypto.randomUUID(),
@@ -91,62 +146,86 @@ export function App() {
         commandContext(),
       );
 
+      await repository.save(project);
       setProjects((current) => [project, ...current]);
       setRequest('');
       setFilter('active');
       setSelectedProjectId(project.id);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
     }
   }
 
-  function handleRename(event: FormEvent<HTMLFormElement>, project: ProjectBrief) {
+  async function handleRename(event: FormEvent<HTMLFormElement>, project: ProjectBrief) {
     event.preventDefault();
     clearFeedback();
+    setIsSaving(true);
 
     try {
       const renamed = renameProject(project, renameDraft, commandContext());
+      await repository.save(renamed);
       setProjects((current) => current.map((item) => (item.id === renamed.id ? renamed : item)));
       setRenamingProjectId(null);
-      setNotice('Project renamed.');
+      setNotice('Project renamed and saved.');
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
     }
   }
 
-  function handleArchive(project: ProjectBrief) {
+  async function handleArchive(project: ProjectBrief) {
     clearFeedback();
+    setIsSaving(true);
 
     try {
       const archived = archiveProject(project, commandContext());
+      await repository.save(archived);
       setProjects((current) => current.map((item) => (item.id === archived.id ? archived : item)));
-      setNotice('Project archived. You can restore it from the archived list.');
+      setNotice('Project archived and saved. You can restore it from the archived list.');
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
     }
   }
 
-  function handleRestore(project: ProjectBrief) {
+  async function handleRestore(project: ProjectBrief) {
     clearFeedback();
+    setIsSaving(true);
 
     try {
       const restored = restoreProject(project, commandContext());
+      await repository.save(restored);
       setProjects((current) => current.map((item) => (item.id === restored.id ? restored : item)));
-      setNotice('Project restored. Switch to Active to open it.');
+      setNotice('Project restored and saved. Switch to Active to open it.');
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
     }
   }
 
-  function handleDelete(project: ProjectBrief) {
-    setProjects((current) => current.filter((item) => item.id !== project.id));
-    setDeleteConfirmationId(null);
-    setRenamingProjectId(null);
-    if (selectedProjectId === project.id) {
-      setSelectedProjectId(null);
+  async function handleDelete(project: ProjectBrief) {
+    clearFeedback();
+    setIsSaving(true);
+
+    try {
+      await repository.delete(project.id);
+      setProjects((current) => current.filter((item) => item.id !== project.id));
+      setDeleteConfirmationId(null);
+      setRenamingProjectId(null);
+      if (selectedProjectId === project.id) {
+        setSelectedProjectId(null);
+      }
+      setNotice('Project permanently deleted.');
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
     }
-    setNotice('Project permanently deleted from this session.');
-    setErrorMessage(null);
   }
 
   function beginRename(project: ProjectBrief) {
@@ -183,11 +262,12 @@ export function App() {
                 onChange={(event) => setRenameDraft(event.target.value)}
                 value={renameDraft}
               />
-              <button className="button button-small button-primary" type="submit">
-                Save
+              <button className="button button-small button-primary" disabled={isSaving} type="submit">
+                {isSaving ? 'Saving…' : 'Save'}
               </button>
               <button
                 className="button button-small button-quiet"
+                disabled={isSaving}
                 onClick={() => setRenamingProjectId(null)}
                 type="button"
               >
@@ -208,6 +288,7 @@ export function App() {
           <button
             aria-label={(project.archivedAt ? 'Restore ' : 'Open ') + project.title}
             className="button button-small button-primary"
+            disabled={isSaving}
             onClick={() => (project.archivedAt ? handleRestore(project) : openProject(project))}
             type="button"
           >
@@ -216,6 +297,7 @@ export function App() {
           <button
             aria-label={'Rename ' + project.title}
             className="button button-small button-quiet"
+            disabled={isSaving}
             onClick={() => beginRename(project)}
             type="button"
           >
@@ -225,6 +307,7 @@ export function App() {
             <button
               aria-label={'Archive ' + project.title}
               className="button button-small button-quiet"
+              disabled={isSaving}
               onClick={() => handleArchive(project)}
               type="button"
             >
@@ -234,6 +317,7 @@ export function App() {
           <button
             aria-label={'Delete ' + project.title}
             className="button button-small button-quiet"
+            disabled={isSaving}
             onClick={() => setDeleteConfirmationId(project.id)}
             type="button"
           >
@@ -247,6 +331,7 @@ export function App() {
             <div className="project-actions">
               <button
                 className="button button-small button-danger"
+                disabled={isSaving}
                 onClick={() => handleDelete(project)}
                 type="button"
               >
@@ -254,6 +339,7 @@ export function App() {
               </button>
               <button
                 className="button button-small button-quiet"
+                disabled={isSaving}
                 onClick={() => setDeleteConfirmationId(null)}
                 type="button"
               >
@@ -283,9 +369,28 @@ export function App() {
           <span className="loading-mark" aria-hidden="true" />
           <p>Opening your project space…</p>
         </section>
+      ) : loadError ? (
+        <section className="state-panel storage-error" aria-labelledby="storage-error-title">
+          <span className="storage-error-mark" aria-hidden="true">!</span>
+          <h1 id="storage-error-title">Could not load saved projects</h1>
+          <p>{loadError}</p>
+          <p>
+            Your saved records have not been intentionally removed. Enable browser storage for this
+            site, close other PromptPlanner tabs if they are blocking an upgrade, and retry.
+          </p>
+          <button className="button button-primary" onClick={retryLoad} type="button">
+            Retry loading projects
+          </button>
+        </section>
       ) : selectedProject ? (
         <section className="project-detail" aria-labelledby="project-detail-title">
-          <button className="back-link" onClick={() => setSelectedProjectId(null)} type="button">
+          {renderFeedback()}
+          <button
+            className="back-link"
+            disabled={isSaving}
+            onClick={() => setSelectedProjectId(null)}
+            type="button"
+          >
             <span aria-hidden="true">←</span> Back to projects
           </button>
           <p className="eyebrow">
@@ -339,19 +444,7 @@ export function App() {
             </p>
           </section>
 
-          {(errorMessage || notice) && (
-            <div className={errorMessage ? 'feedback feedback-error' : 'feedback feedback-success'}>
-              <p role={errorMessage ? 'alert' : 'status'}>{errorMessage ?? notice}</p>
-              <button
-                aria-label="Dismiss message"
-                className="feedback-dismiss"
-                onClick={clearFeedback}
-                type="button"
-              >
-                ×
-              </button>
-            </div>
-          )}
+          {renderFeedback()}
 
           <div className="workspace-grid">
             <section className="intake-panel" aria-labelledby="intake-title">
@@ -369,6 +462,7 @@ export function App() {
                 <textarea
                   id="project-request"
                   maxLength={100000}
+                  disabled={isSaving}
                   onChange={(event) => setRequest(event.target.value)}
                   placeholder="For example: I want to build a personal finance app that helps me track spending, set budgets, and understand where my money goes…"
                   rows={7}
@@ -391,6 +485,7 @@ export function App() {
                     <input
                       checked={workflowMode === 'quick_refinement'}
                       name="workflow-mode"
+                      disabled={isSaving}
                       onChange={() => setWorkflowMode('quick_refinement')}
                       type="radio"
                       value="quick_refinement"
@@ -410,6 +505,7 @@ export function App() {
                     <input
                       checked={workflowMode === 'deep_planning'}
                       name="workflow-mode"
+                      disabled={isSaving}
                       onChange={() => setWorkflowMode('deep_planning')}
                       type="radio"
                       value="deep_planning"
@@ -423,8 +519,13 @@ export function App() {
                   </label>
                 </fieldset>
 
-                <button className="button button-primary create-button" type="submit">
-                  Create project <span aria-hidden="true">→</span>
+                <button
+                  className="button button-primary create-button"
+                  disabled={isSaving}
+                  type="submit"
+                >
+                  {isSaving ? 'Saving project…' : 'Create project'}
+                  <span aria-hidden="true">→</span>
                 </button>
                 <p className="manual-note">No account, model, or API key is needed.</p>
               </form>
@@ -442,6 +543,7 @@ export function App() {
                 <button
                   aria-pressed={filter === 'active'}
                   className={filter === 'active' ? 'filter-tab filter-active' : 'filter-tab'}
+                  disabled={isSaving}
                   onClick={() => {
                     setFilter('active');
                     clearFeedback();
@@ -453,6 +555,7 @@ export function App() {
                 <button
                   aria-pressed={filter === 'archived'}
                   className={filter === 'archived' ? 'filter-tab filter-active' : 'filter-tab'}
+                  disabled={isSaving}
                   onClick={() => {
                     setFilter('archived');
                     clearFeedback();
@@ -485,7 +588,7 @@ export function App() {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-004 · Session-only until local persistence is added</span>
+        <span className="build-status">PP-005 · Saved locally in this browser</span>
       </footer>
     </main>
   );

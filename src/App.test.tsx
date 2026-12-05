@@ -1,6 +1,23 @@
+import { IDBFactory } from 'fake-indexeddb';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import type { ProjectRepository } from './application/ports/project.repository';
+import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
+import { IndexedDbProjectRepository } from './persistence/indexeddb/project-indexeddb.repository';
+
+let databaseSequence = 0;
+
+function createTestRepository(
+  factory = new IDBFactory(),
+  databaseName = 'promptplanner-app-test-' + databaseSequence++,
+): IndexedDbProjectRepository {
+  return new IndexedDbProjectRepository({ factory, databaseName });
+}
+
+function renderApp(repository: ProjectRepository = createTestRepository()) {
+  return render(<App repository={repository} />);
+}
 
 async function waitForProjectList() {
   await screen.findByRole('button', { name: 'Create project' });
@@ -24,7 +41,7 @@ async function createProject(
 
 describe('App', () => {
   it('renders the intake form and an empty project list without an AI provider', async () => {
-    render(<App />);
+    renderApp();
 
     await waitForProjectList();
 
@@ -37,7 +54,7 @@ describe('App', () => {
   });
 
   it('creates a project and preserves the exact original request and selected mode', async () => {
-    render(<App />);
+    renderApp();
     const request = '  Build a study planner.\nKeep the first release small.  ';
 
     await createProject(request, 'deep_planning');
@@ -51,7 +68,7 @@ describe('App', () => {
   });
 
   it('reopens a project from the project list', async () => {
-    render(<App />);
+    renderApp();
     await createProject('Build a personal budget tool.');
 
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
@@ -62,8 +79,31 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('restores a saved project after the app is unmounted and mounted again', async () => {
+    const factory = new IDBFactory();
+    const databaseName = 'promptplanner-app-reload';
+    const firstRender = renderApp(createTestRepository(factory, databaseName));
+
+    await createProject('Build a persistent reading log.');
+    firstRender.unmount();
+
+    renderApp(createTestRepository(factory, databaseName));
+
+    const openButton = await screen.findByRole('button', {
+      name: 'Open Build a persistent reading log.',
+    });
+    fireEvent.click(openButton);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Build a persistent reading log.' }),
+    ).toBeInTheDocument();
+    expect(document.querySelector('.original-request')?.textContent).toBe(
+      'Build a persistent reading log.',
+    );
+  });
+
   it('renames a project while retaining the original request', async () => {
-    render(<App />);
+    renderApp();
     await createProject('Build a reading tracker.');
 
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
@@ -76,21 +116,21 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Reading tracker' })).toBeInTheDocument();
     });
-    expect(screen.getByText(/project renamed/i)).toBeInTheDocument();
+    expect(screen.getByText(/project renamed and saved/i)).toBeInTheDocument();
   });
 
   it('archives and restores a project', async () => {
-    render(<App />);
+    renderApp();
     await createProject('Build a recipe organizer.');
 
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Archive Build a recipe organizer.' }));
-    expect(screen.getByText('No active projects yet')).toBeInTheDocument();
+    expect(await screen.findByText('No active projects yet')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Archived' }));
     fireEvent.click(screen.getByRole('button', { name: 'Restore Build a recipe organizer.' }));
 
-    expect(screen.getByText(/project restored/i)).toBeInTheDocument();
+    expect(await screen.findByText(/project restored and saved/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Active' }));
     fireEvent.click(screen.getByRole('button', { name: 'Open Build a recipe organizer.' }));
 
@@ -100,7 +140,7 @@ describe('App', () => {
   });
 
   it('requires confirmation before permanently deleting a project', async () => {
-    render(<App />);
+    renderApp();
     await createProject('Build a trip planner.');
 
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
@@ -109,11 +149,57 @@ describe('App', () => {
     expect(screen.getByText(/this cannot be undone/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }));
 
+    expect(await screen.findByText('No active projects yet')).toBeInTheDocument();
+  });
+
+  it('keeps the request visible and reports failure when a save is rejected', async () => {
+    const repository: ProjectRepository = {
+      list: async () => [],
+      get: async () => null,
+      save: async () => {
+        throw new ProjectRepositoryError(
+          'operation_failed',
+          'The browser refused to save this project.',
+        );
+      },
+      delete: async () => undefined,
+    };
+
+    renderApp(repository);
+    await waitForProjectList();
+
+    const request = '  Keep this draft visible if storage fails.  ';
+    fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
+      target: { value: request },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The browser refused to save this project.',
+    );
+    expect(screen.getByLabelText(/describe it in your own words/i)).toHaveValue(request);
     expect(screen.getByText('No active projects yet')).toBeInTheDocument();
   });
 
+  it('shows an explicit load error and offers a retry when the repository cannot load', async () => {
+    const repository: ProjectRepository = {
+      list: async () => {
+        throw new ProjectRepositoryError('storage_unavailable', 'IndexedDB is unavailable.');
+      },
+      get: async () => null,
+      save: async () => undefined,
+      delete: async () => undefined,
+    };
+
+    renderApp(repository);
+
+    expect(await screen.findByRole('heading', { name: 'Could not load saved projects' })).toBeInTheDocument();
+    expect(screen.getByText(/indexeddb is unavailable/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry loading projects' })).toBeInTheDocument();
+  });
+
   it('shows an actionable error for a blank request', async () => {
-    render(<App />);
+    renderApp();
     await waitForProjectList();
 
     fireEvent.click(screen.getByRole('button', { name: 'Create project' }));

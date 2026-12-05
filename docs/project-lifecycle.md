@@ -20,10 +20,14 @@ The archive timestamp was added in schema version 2. migrateProjectBrief upgrade
 
 ## Delete
 
-Permanent deletion is a collection operation rather than a mutation to the project brief. The PP-004 UI asks for confirmation and removes the project from the in-memory collection.
+Permanent deletion is a collection operation. The UI asks for confirmation and removes the project from the project repository before removing it from the visible list.
 
-## Persistence boundary
+## Persistence
 
-PP-004 intentionally uses session memory so the manual intake and project lifecycle can be reviewed before storage is introduced. Projects can be reopened from the list while the page remains loaded, but they are lost on refresh. PP-005 will add a ProjectRepository port and IndexedDB implementation, validate records during load, and test save/reload behavior. UI components must continue to avoid direct IndexedDB access.
+PP-005 provides the IndexedDB adapter behind the ProjectRepository port. A new page load reads and validates the saved project records before presenting the project list. Version-1 ProjectBrief records are migrated to version 2 and written back transactionally.
 
-No model provider is involved in any PP-004 operation, and no project content is sent over the network.
+Project mutations are persist-first: the UI updates its in-memory view only after the repository confirms the write transaction completed. On a failed save, rename, archive, restore, or delete, the previous visible state remains intact and an actionable error is shown. A failed new-project save leaves the typed request in the intake field. Invalid stored records are not silently skipped or deleted; the project list enters an explicit load-error state so the user knows that a record needs attention.
+
+IndexedDB is scoped to the browser profile and origin. Clearing site data, using a different browser/profile/device, private browsing restrictions, or browser storage eviction can make projects unavailable. This is local persistence, not cloud synchronization or encrypted secret storage.
+
+No model provider is involved in project creation or lifecycle operations, and no project content is sent over the network.

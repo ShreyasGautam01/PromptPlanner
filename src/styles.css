@@ -815,3 +815,41 @@ textarea:focus,
     text-align: left;
   }
 }
+
+
+.storage-error h1 {
+  max-width: 680px;
+  margin: 0 0 14px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.storage-error p {
+  max-width: 560px;
+  margin: 0 0 12px;
+  color: #75796f;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.storage-error-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: 18px;
+  border: 1px solid #e6c9c2;
+  border-radius: 50%;
+  color: #81443d;
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+.storage-error .button {
+  margin-top: 10px;
+}

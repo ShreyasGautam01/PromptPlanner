@@ -14,7 +14,7 @@ Do not use generated Markdown as the application's internal source of truth.
 
 | Field | Meaning |
 |---|---|
-| `schemaVersion` | Persisted data format version; currently `1` |
+| `schemaVersion` | Persisted data format version; currently `2` |
 | `id` | Stable project identifier |
 | `title` | User-visible project title |
 | `createdAt`, `updatedAt` | ISO 8601 UTC timestamps |
@@ -49,7 +49,7 @@ Every array is present in a normalized project, even when empty. Unknown propert
 - `rejected`: explicitly rejected.
 - `deferred`: deliberately postponed.
 
-AI provenance does not automatically mean a proposal is accepted. The schema records current state; PP-003 will implement the allowed state transitions.
+AI provenance does not automatically mean a proposal is accepted. PP-003 implements the allowed state transitions through explicit user commands.
 
 ### Question status
 
@@ -80,7 +80,7 @@ The schema checks:
 - URL references use HTTP or HTTPS.
 - Unknown object fields are rejected.
 
-The schema validates structural consistency. It does not replace domain commands or authorization rules. In particular, it cannot prove that an acceptance happened through a user action. PP-003 will enforce those transitions at the application/domain boundary.
+The schema validates structural consistency. It does not replace domain commands or authorization rules. In particular, it cannot prove that an acceptance happened through a user action; PP-003 enforces those transitions at the domain-command boundary.
 
 ## Migration policy
 
