@@ -201,7 +201,7 @@ describe('checkConsistency', () => {
     const fingerprint = createConsistencyFingerprint(
       project,
       'requirement_conflict',
-      conflictingRequirements.entityRefs,
+      [...conflictingRequirements.entityRefs],
     );
     const withReview: ProjectBrief = {
       ...project,
@@ -210,6 +210,7 @@ describe('checkConsistency', () => {
           id: 'saved-consistency-finding',
           fingerprint,
           ...conflictingRequirements,
+          entityRefs: [...conflictingRequirements.entityRefs],
           status: 'resolved',
           reviewNote: 'The second requirement was revised to keep data local.',
           createdAt: '2026-01-01T10:03:00.000Z',
