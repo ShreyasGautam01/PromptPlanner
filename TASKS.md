@@ -27,13 +27,13 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Acceptance:** Project data can be validated from unknown JSON; invalid model/import data cannot enter domain state.
 
 ### PP-003 — Implement domain invariants
-- [ ] Preserve immutable original request.
-- [ ] Implement requirement proposal/accept/reject/defer commands.
-- [ ] Implement question answer/skip/defer commands.
-- [ ] Keep stable IDs when editing text.
-- [ ] Add unit tests for forbidden transitions.
+- [x] Preserve immutable original request.
+- [x] Implement requirement proposal/accept/reject/defer commands.
+- [x] Implement question answer/skip/defer commands.
+- [x] Keep stable IDs when editing text.
+- [x] Add unit tests for forbidden transitions.
 
-**Execution note:** Implementation is on `feat/pp-003-domain-commands`. The command layer enforces actor and transition rules, preserves `originalRequest`, validates every returned project and increments revisions. Keep this task open until clean CI passes.
+**Completed:** Implemented on `feat/pp-003-domain-commands`. Clean read-only CI [run #47535212078](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47535212078) passed dependency installation, formatting, typecheck, lint, 62 tests, and production build.
 
 **Acceptance:** AI-generated proposal cannot be accepted except through an explicit user action.
 
