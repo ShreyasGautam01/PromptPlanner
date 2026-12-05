@@ -292,7 +292,9 @@ export class OllamaModelProvider implements ModelProvider {
 
       try {
         inputContent =
-          typeof request.input === 'string' ? request.input : JSON.stringify(request.input, null, 2);
+          typeof request.input === 'string'
+            ? request.input
+            : JSON.stringify(request.input, null, 2);
       } catch (error) {
         throw new ModelProviderError(
           'invalid_request',
