@@ -142,8 +142,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
       return this.databasePromise;
     }
 
-    let openPromise: Promise<IDBDatabase>;
-    openPromise = new Promise((resolve, reject) => {
+    const openPromise = new Promise<IDBDatabase>((resolve, reject) => {
       let settled = false;
       let request: IDBOpenDBRequest;
 
