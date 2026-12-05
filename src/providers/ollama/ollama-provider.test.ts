@@ -205,44 +205,39 @@ describe('OllamaModelProvider', () => {
   });
 
   it('applies one timeout across the version check and generation request', async () => {
-    vi.useFakeTimers();
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      // Each individual request is shorter than the timeout, but the combined
+      // operation is longer. A per-request timeout would incorrectly pass.
+      await new Promise((resolve) => setTimeout(resolve, 15));
 
-    try {
-      const fetcher = vi.fn(async (input: RequestInfo | URL) => {
-        await new Promise((resolve) => setTimeout(resolve, 5));
+      if (String(input).endsWith('/api/version')) {
+        return jsonResponse({ version: '0.5.1' });
+      }
 
-        if (String(input).endsWith('/api/version')) {
-          return jsonResponse({ version: '0.5.1' });
-        }
-
-        return jsonResponse({
-          model: 'qwen2.5:3b',
-          message: { role: 'assistant', content: '{}' },
-          done: true,
-        });
+      return jsonResponse({
+        model: 'qwen2.5:3b',
+        message: { role: 'assistant', content: '{}' },
+        done: true,
       });
-      const provider = new OllamaModelProvider({
-        baseUrl: 'http://127.0.0.1:11434',
-        fetcher,
-      });
-      const pending = provider.generate({
+    });
+    const provider = new OllamaModelProvider({
+      baseUrl: 'http://127.0.0.1:11434',
+      fetcher,
+    });
+
+    await expect(
+      provider.generate({
         operation: 'intent-analysis',
         operationVersion: 1,
         model: 'qwen2.5:3b',
         input: { originalRequest: 'Build a planner.' },
-        timeoutMs: 8,
-      });
-
-      await vi.advanceTimersByTimeAsync(8);
-
-      await expect(pending).rejects.toMatchObject({
-        name: 'ModelProviderError',
-        code: 'timeout',
-      });
-      expect(fetcher).toHaveBeenCalledTimes(2);
-    } finally {
-      vi.useRealTimers();
-    }
+        timeoutMs: 20,
+      }),
+    ).rejects.toMatchObject({
+      name: 'ModelProviderError',
+      code: 'timeout',
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('rejects non-JSON model content as invalid_response', async () => {
