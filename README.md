@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through the PP-006 project-workspace slice:
+The repository now contains the PP-001 scaffold through the PP-007 deterministic Markdown export slice:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 2, including validated archive metadata and a lossless version-1 migration.
@@ -28,9 +28,10 @@ The repository now contains the PP-001 scaffold through the PP-006 project-works
 - Read-time validation, transactional schema migrations, save/reload recovery, and explicit corrupt-record/storage error handling.
 - Persist-first UI mutations: projects are shown as updated only after their storage transaction succeeds.
 - A manual project workspace with navigable brief sections, editable section content/status, and requirement/assumption review.
+- A deterministic `PROMPT.md` compiler with accepted/unresolved status separation, escaped user text, clipboard copy, Markdown download, and an inspectable preview.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 
-Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider.
+Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
 
 ## Requirements
 

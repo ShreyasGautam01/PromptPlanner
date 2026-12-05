@@ -139,9 +139,11 @@ PP-005 implements this boundary with IndexedDB. React state is updated only afte
 
 ### Export layer
 
-Compile output from a validated immutable snapshot of `ProjectBrief`. Export functions must be deterministic: equivalent input data should produce equivalent document content, except for explicitly generated timestamps or version metadata.
+Compile output from a validated immutable snapshot of `ProjectBrief`. The first single-file compiler lives in `src/compiler/prompt-markdown.ts`; it has no React, storage, provider, clock, or random-ID dependencies. Equivalent project snapshots produce byte-for-byte identical `PROMPT.md` content.
 
-Do not use an LLM to format the final Markdown. LLMs propose structured content; deterministic code compiles it.
+The compiler includes accepted requirements and decided decisions in their approved sections. Proposed/deferred requirements, pending/deferred decisions, open/deferred questions, intentionally skipped questions, and assumptions are clearly labelled rather than promoted or hidden. User-authored plain text is escaped before it is placed into Markdown; the original request is preserved inside a dynamically sized text fence. Empty optional sections and sections marked not applicable are omitted.
+
+The workspace export panel handles browser-only clipboard and Markdown download actions. A failed copy/download reports an error; it does not mutate canonical project state. No LLM is used to format the final Markdown. LLMs propose structured content; deterministic code compiles it.
 
 ## 5. Canonical data model and state rules
 

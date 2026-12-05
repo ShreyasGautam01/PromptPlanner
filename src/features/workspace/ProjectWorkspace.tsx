@@ -14,6 +14,7 @@ import {
   type DomainCommandContext,
 } from '../../domain/project/project.commands';
 import type { ProjectBrief, ProjectSection } from '../../domain/project/project.schema';
+import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -249,6 +250,8 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
           {commandError}
         </p>
       )}
+
+      <MarkdownExportPanel project={project} />
 
       <div className="workspace-layout">
         <nav className="workspace-nav" aria-label="Project section navigation">
