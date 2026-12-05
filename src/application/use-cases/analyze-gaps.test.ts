@@ -6,14 +6,16 @@ import {
 } from '../../domain/project/project.commands';
 import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
-import { areDuplicateQuestionPrompts } from '../../domain/project/project.policy';
+import {
+  areDuplicateQuestionPrompts,
+  MAX_QUESTIONS_PER_GAP_ANALYSIS,
+} from '../../domain/project/project.policy';
 import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
 import {
   analyzeGaps,
   calculateQuestionPriorityScore,
   GAP_ANALYSIS_OPERATION,
   GAP_ANALYSIS_OPERATION_VERSION,
-  MAX_QUESTIONS_PER_GAP_ANALYSIS,
 } from './analyze-gaps';
 
 const timestamp = '2026-01-01T10:00:00.000Z';
