@@ -27,7 +27,8 @@ The repository currently contains the PP-001 scaffold and PP-002 canonical data 
 - A GitHub Actions workflow for formatting, typechecking, linting, tests, and production build.
 - Zod 4 `ProjectBrief` schema with explicit provenance, status, cross-reference, and timestamp validation.
 - Schema version 1 and an explicit migration/validation entry point.
-- Domain-model documentation and schema tests.
+- Pure domain commands for requirement and clarification-question transitions, actor checks, immutable updates, and revision increments.
+- Domain-model and command documentation with schema and domain-command tests.
 
 The application screen is still a foundation placeholder. Project intake, local persistence, AI providers, clarification UI, and exports are not implemented yet.
 
