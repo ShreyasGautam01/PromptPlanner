@@ -18,9 +18,7 @@ export async function withRequestControls<T>(
 
   if (
     timeoutMs !== undefined &&
-    (!Number.isSafeInteger(timeoutMs) ||
-      timeoutMs <= 0 ||
-      timeoutMs > MAX_MODEL_REQUEST_TIMEOUT_MS)
+    (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_MODEL_REQUEST_TIMEOUT_MS)
   ) {
     throw new ModelProviderError(
       'invalid_request',
@@ -65,11 +63,10 @@ export async function withRequestControls<T>(
   if (timeoutMs !== undefined) {
     timeoutId = setTimeout(() => {
       abortWithError(
-        new ModelProviderError(
-          'timeout',
-          'The model request exceeded its time limit.',
-          { providerId, retryable: true },
-        ),
+        new ModelProviderError('timeout', 'The model request exceeded its time limit.', {
+          providerId,
+          retryable: true,
+        }),
       );
     }, timeoutMs);
   }
@@ -81,11 +78,10 @@ export async function withRequestControls<T>(
         throw error;
       }
 
-      throw new ModelProviderError(
-        'unknown',
-        'The model provider request failed.',
-        { providerId, cause: error },
-      );
+      throw new ModelProviderError('unknown', 'The model provider request failed.', {
+        providerId,
+        cause: error,
+      });
     });
 
   try {
