@@ -83,10 +83,12 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 ## Phase 2 — Ollama
 
 ### PP-008 — Define AI provider contract
-- [ ] Define request/result/error types.
-- [ ] Add cancellation and timeout support.
-- [ ] Define capability flags for structured output and streaming.
-- [ ] Add a fake provider for deterministic tests.
+- [x] Define request/result/error types.
+- [x] Add cancellation and timeout support.
+- [x] Define capability flags for structured output and streaming.
+- [x] Add a fake provider for deterministic tests.
+
+**Completed:** Implemented on `feat/pp-008-provider-contract`. Final clean CI [run #47560060921](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47560060921) passed dependency installation, Prettier, TypeScript typecheck, ESLint, tests across 8 files, and production build. The provider-neutral port defines typed requests/results, normalized error codes and retryability, model/provider metadata, and capability flags. Shared request controls enforce caller cancellation and bounded timeouts; the fake provider supports deterministic, no-I/O application tests. Runtime validation of model output remains the responsibility of operation-specific schemas. The streaming capability is represented, but the streaming method/event protocol is intentionally deferred; providers must report it as unavailable until implemented.
 
 **Acceptance:** Application use cases can run against a fake provider without importing an Ollama SDK or endpoint.
 

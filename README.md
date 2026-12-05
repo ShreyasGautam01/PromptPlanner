@@ -29,6 +29,7 @@ The repository now contains the PP-001 scaffold through the PP-007 deterministic
 - Persist-first UI mutations: projects are shown as updated only after their storage transaction succeeds.
 - A manual project workspace with navigable brief sections, editable section content/status, and requirement/assumption review.
 - A deterministic `PROMPT.md` compiler with accepted/unresolved status separation, escaped user text, clipboard copy, Markdown download, and an inspectable preview.
+- A provider-neutral model-generation port with typed request/result/error contracts, timeout and cancellation handling, and a deterministic fake provider for tests.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 
 Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
