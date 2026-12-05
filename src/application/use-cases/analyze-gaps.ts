@@ -64,7 +64,7 @@ const GapAnalysisExistingQuestionSchema = z
   .object({
     prompt: requiredText(2_000),
     status: QuestionStatusSchema,
-    answerSummary: requiredText(10_000).optional(),
+    answerSummary: requiredText(20_000).optional(),
   })
   .strict();
 
@@ -391,10 +391,10 @@ export async function analyzeGaps(options: AnalyzeGapsOptions): Promise<GapAnaly
 
   const knownPrompts = options.project.questions.map((question) => question.prompt);
   const acceptedPrompts: string[] = [];
-  const prioritized: Array<PrioritizedGapAnalysisQuestion & { sourceIndex: number }> = [];
+  const prioritized: PrioritizedGapAnalysisQuestion[] = [];
   let duplicatesRemoved = 0;
 
-  for (const [sourceIndex, question] of parsed.data.questions.entries()) {
+  for (const question of parsed.data.questions) {
     const duplicatesExisting = knownPrompts.some((prompt) =>
       areDuplicateQuestionPrompts(question.prompt, prompt),
     );
@@ -411,7 +411,6 @@ export async function analyzeGaps(options: AnalyzeGapsOptions): Promise<GapAnaly
     prioritized.push({
       ...question,
       priorityScore: calculateQuestionPriorityScore(question.priority),
-      sourceIndex,
     });
   }
 
@@ -420,12 +419,12 @@ export async function analyzeGaps(options: AnalyzeGapsOptions): Promise<GapAnaly
       right.priorityScore - left.priorityScore ||
       right.priority.impact - left.priority.impact ||
       right.priority.dependency - left.priority.dependency ||
-      right.priority.uncertainty - left.priority.uncertainty ||
-      left.sourceIndex - right.sourceIndex,
+      right.priority.uncertainty - left.priority.uncertainty,
   );
 
   return {
-    questions: prioritized.map(({ sourceIndex: _sourceIndex, ...question }) => question),
+    // ECMAScript sorting is stable, so complete ties retain model order.
+    questions: prioritized,
     duplicatesRemoved,
   };
 }
