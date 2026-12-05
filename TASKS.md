@@ -5,6 +5,8 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 ## Phase 1 — Manual workbench
 
 ### PP-001 — Initialize application scaffold
+
+> **Execution note:** Scaffold implementation is being prepared on `feat/pp-001-app-scaffold`. Keep this task open until a clean dependency install and all acceptance checks (format, typecheck, lint, tests, production build) pass in CI.
 - [ ] Create React + TypeScript + Vite application.
 - [ ] Add formatting/linting and strict TypeScript settings.
 - [ ] Add Vitest and Testing Library.

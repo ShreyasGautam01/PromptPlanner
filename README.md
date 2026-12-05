@@ -1,10 +1,10 @@
 # PromptPlanner
 
-**Turn rough ideas into clear, reviewable, execution-ready specifications.**
+**Think it through. Then prompt.**
 
 PromptPlanner is a local-first prompt and specification workbench. It helps users express what they want, discover consequential gaps, understand relevant choices, approve refinements, and export portable instructions for the AI system they choose.
 
-It is not intended to be a button that merely makes prompts longer. Its job is to improve the quality of the underlying request while preserving the user's intent and making every AI-generated assumption visible.
+It is not a button that merely makes prompts longer. Its job is to improve the quality of the underlying request while preserving the user's intent and making every AI-generated assumption visible.
 
 ## Product principles
 
@@ -16,39 +16,66 @@ It is not intended to be a button that merely makes prompts longer. Its job is t
 6. **Portable outputs.** Generated artifacts should work outside PromptPlanner.
 7. **Recoverable workflow.** Users can edit, defer, skip, undo, and resume without losing work.
 
-## Initial product scope
+## Current implementation
 
-The first release focuses on three workflows:
+The repository currently contains the PP-001 application scaffold:
+
+- React 19 + TypeScript + Vite 8 application shell.
+- Strict TypeScript project configurations.
+- ESLint flat configuration and Prettier formatting.
+- Vitest, jsdom, and React Testing Library setup.
+- A minimal GitHub Actions workflow for formatting, typechecking, linting, tests, and production build.
+
+The application screen is deliberately a foundation placeholder. Project intake, project schema, local persistence, AI providers, clarification workflows, and exports are not implemented yet.
+
+## Requirements
+
+- Node.js **22.12.0 or newer**.
+- npm **10.0.0 or newer**.
+
+Vite 8 and Vitest 5 require a modern Node.js runtime. See the [Vite compatibility guidance](https://vite.dev/guide/) and [Vitest getting-started guide](https://vitest.dev/guide/).
+
+## Local setup
+
+```bash
+git clone https://github.com/ShreyasGautam01/PromptPlanner.git
+cd PromptPlanner
+npm install
+npm run dev
+```
+
+Vite prints the local development URL after startup.
+
+## Available commands
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Typecheck and create the production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run typecheck` | Run strict TypeScript project checks |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Format application and configuration files |
+| `npm run format:check` | Check formatting without modifying files |
+| `npm test` | Run the test suite once |
+| `npm run test:watch` | Run tests in watch mode |
+
+## Development workflow
+
+- Read [`SPEC.md`](SPEC.md) for product requirements and acceptance criteria.
+- Read [`ARCHITECTURE.md`](ARCHITECTURE.md) for system boundaries and invariants.
+- Use [`TASKS.md`](TASKS.md) as the implementation queue.
+- Follow [`AGENTS.md`](AGENTS.md) when working with coding agents.
+- Record significant architecture changes in [`docs/adr/`](docs/adr/).
+
+## Planned first-release workflows
 
 - **Create:** turn an unstructured idea into a structured prompt.
 - **Deep plan:** create a detailed software-project specification through adaptive clarification.
 - **Refine:** import an existing prompt, diagnose gaps, and propose reviewed improvements.
 
-The initial supported output is Markdown, with JSON retained as the canonical project representation. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional software/agent-oriented exports, not universal output formats.
+The canonical project representation will be versioned structured data. Markdown will be compiled deterministically from validated project state. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional, purpose-specific exports rather than universal output formats.
 
-## Current status
+## Privacy and provider direction
 
-This repository is at the specification and foundation stage. No application implementation is present yet. See:
-
-- [`SPEC.md`](SPEC.md) — product requirements and acceptance criteria.
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — system boundaries and technical design.
-- [`ROADMAP.md`](ROADMAP.md) — staged delivery plan.
-- [`TASKS.md`](TASKS.md) — implementation backlog.
-- [`AGENTS.md`](AGENTS.md) — persistent instructions for coding agents working in this repository.
-- [`docs/adr/`](docs/adr/) — architectural decision records.
-
-## Proposed initial stack
-
-- React + TypeScript + Vite
-- Tailwind CSS and a reusable accessible component system
-- Zod for runtime validation of application and model data
-- IndexedDB for local project persistence
-- A provider interface for Ollama and OpenRouter
-- Deterministic Markdown compilation from canonical project data
-- Vitest and Testing Library for unit/component tests; Playwright for critical end-to-end flows
-
-These are proposed choices, not implementation facts. The first implementation task should verify the current ecosystem versions and choose only the dependencies required for the first vertical slice.
-
-## Development status
-
-No code, dependencies, or test commands have been established. Do not assume scripts or paths exist until the initial scaffold has been created and verified.
+Manual editing and Markdown export must work without an AI provider. Ollama is the planned first inference adapter. Hosted inference through OpenRouter is planned as an opt-in integration and must disclose when project content leaves the device. No provider credentials belong in source control or persisted project data.
