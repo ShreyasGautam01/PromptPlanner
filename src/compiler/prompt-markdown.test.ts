@@ -467,7 +467,7 @@ describe('compilePromptMarkdown', () => {
     expect(markdown).toContain('Revisit after the offline prototype\\.');
     expect(markdown).toContain('## Resolved consistency findings');
     expect(markdown).toContain(
-      'The cloud requirement was revised to make synchronization optional.',
+      'The cloud requirement was revised to make synchronization optional\\.',
     );
   });
 });
