@@ -33,6 +33,8 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 - [ ] Keep stable IDs when editing text.
 - [ ] Add unit tests for forbidden transitions.
 
+**Execution note:** Implementation is on `feat/pp-003-domain-commands`. The command layer enforces actor and transition rules, preserves `originalRequest`, validates every returned project and increments revisions. Keep this task open until clean CI passes.
+
 **Acceptance:** AI-generated proposal cannot be accepted except through an explicit user action.
 
 ### PP-004 — Build intake and project list

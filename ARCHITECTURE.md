@@ -148,7 +148,9 @@ Mandatory invariants:
 - Questions distinguish `open`, `answered`, `skipped`, and `deferred`; answered questions require a valid response.
 - Decisions distinguish `pending`, `decided`, and `deferred`; decided records require a selected option/custom selection and timestamp.
 - Assumptions remain separately represented and distinguish `unconfirmed`, `accepted`, `rejected`, and `deferred`.
-- An AI-generated change is a proposal. Only an explicit domain command may accept it (implemented in PP-003).
+- An AI-generated change is a proposal. Only the user-only domain commands in `src/domain/project/project.commands.ts` may accept it.
+- Domain commands validate the incoming and resulting project, reject unauthorized actors and invalid transitions, preserve the original request, and increment revisions without mutating prior state.
+- The actor field is an application contract, not a browser security boundary; UI handlers must derive `user` from intentional interaction and AI adapters must use `ai`.
 - Unknown fields and unsupported schema versions are rejected, not silently discarded.
 - `migrateProjectBrief(input: unknown)` is the single entry point for validating/migrating persisted or imported project data.
 
