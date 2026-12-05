@@ -25,6 +25,19 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      # Temporary PP-002 formatting export: remove after applying the uploaded files.
+      - name: Format PP-002 source files
+        run: npx prettier --write src/domain/project/project.migrations.ts src/domain/project/project.schema.ts src/domain/project/project.schema.test.ts
+
+      - name: Upload formatted PP-002 sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: pp002-formatted-sources
+          path: |
+            src/domain/project/project.migrations.ts
+            src/domain/project/project.schema.ts
+            src/domain/project/project.schema.test.ts
+
       - name: Check formatting
         run: npm run format:check
 
