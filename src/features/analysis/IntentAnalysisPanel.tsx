@@ -43,7 +43,7 @@ function readPreferences(): OllamaPreferences {
       typeof parsed.model === 'string'
     ) {
       return {
-        endpoint: parsed.endpoint.slice(0, 2_048),
+        endpoint: normalizeOllamaEndpoint(parsed.endpoint),
         model: parsed.model.slice(0, 200),
       };
     }
@@ -83,9 +83,13 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+      const endpoint = normalizeOllamaEndpoint(preferences.endpoint);
+      window.localStorage.setItem(
+        PREFERENCES_KEY,
+        JSON.stringify({ endpoint, model: preferences.model }),
+      );
     } catch {
-      // Endpoint/model preferences are convenience only and are never required for analysis.
+      // Invalid endpoints (including URLs with embedded credentials) are never persisted.
     }
   }, [preferences]);
 
@@ -254,14 +258,14 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     >
       <div className="workspace-panel-heading">
         <div>
-          <span className="section-kicker">Optional local AI</span>
+          <span className="section-kicker">Optional Ollama AI</span>
           <h2 id="ollama-analysis-title">Analyze with Ollama</h2>
         </div>
-        <span className="revision-label">Local model</span>
+        <span className="revision-label">Ollama provider</span>
       </div>
 
       <p className="workspace-copy">
-        Connect to an Ollama server running on your machine, choose an installed model, and generate
+        Connect to an Ollama server (usually on the same machine), choose an installed model, and generate
         a structured interpretation of the original request.
       </p>
 
