@@ -79,7 +79,7 @@ describe('IntentAnalysisPanel', () => {
         .mockReturnValueOnce('generated-assumption'),
     });
     const project = makeProject();
-    const onSave = vi.fn(async (_nextProject: ProjectBrief) => true);
+    const onSave = vi.fn(async () => true);
 
     render(<IntentAnalysisPanel project={project} isSaving={false} onSave={onSave} />);
 
