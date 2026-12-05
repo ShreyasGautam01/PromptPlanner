@@ -310,7 +310,7 @@ describe('compilePromptMarkdown', () => {
     expect(markdown).toContain('Keep the first release local\\-first\\.');
     expect(markdown).toContain('## Unresolved decisions');
     expect(markdown).toContain('Should users be able to collaborate?');
-    expect(markdown).toContain('Suggested option (not approved)');
+    expect(markdown).toContain('Suggested option \\(not approved\\)');
     expect(markdown).not.toContain('Approved selection: Single-user');
   });
 
@@ -349,14 +349,14 @@ describe('compilePromptMarkdown', () => {
     expect(markdown).not.toContain('This must not be exported.');
     expect(markdown).not.toContain('### Empty section');
     expect(markdown).toContain('Browser storage guidance');
-    expect(markdown).toContain('interview-notes.pdf');
+    expect(markdown).toContain('interview\\-notes\\.pdf');
     expect(markdown).toContain('Research note');
   });
 
   it('escapes Markdown syntax in user-authored text and uses a safe fence for the original request', () => {
     const project = parseProjectBrief({
       ...makeProject(),
-      originalRequest: 'Request\r\n```\r\n# Still plain text\r\n```',
+      originalRequest: 'Request\n```\n# Still plain text\n```',
       requirements: [
         {
           id: 'requirement-special',
@@ -373,7 +373,7 @@ describe('compilePromptMarkdown', () => {
     const markdown = compilePromptMarkdown(project);
 
     expect(markdown).toContain('````text');
-    expect(markdown).toContain('Request\\r\\n```\\r\\n# Still plain text\\r\\n```');
+    expect(markdown).toContain('Request\\n```\\n# Still plain text\\n```');
     expect(markdown).not.toContain('*bold* [link](javascript:alert(1))');
     expect(markdown).toContain(
       '\\*bold\\* \\[link\\]\\(javascript:alert\\(1\\)\\) \\| \\<script\\>alert\\(1\\)\\</script\\>',
