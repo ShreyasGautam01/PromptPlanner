@@ -4,7 +4,6 @@ import { createProject } from '../../domain/project/project.lifecycle';
 import type { ModelProvider, ModelRequest, ModelResult } from '../ports/model-provider';
 import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
 import {
-  buildConsistencyCheckContext,
   checkConsistency,
   CONSISTENCY_CHECK_OPERATION,
   CONSISTENCY_CHECK_OPERATION_VERSION,
@@ -56,7 +55,7 @@ const conflictingRequirements = {
     { kind: 'requirement', id: requirementA },
     { kind: 'requirement', id: requirementB },
   ],
-};
+} as const;
 
 function requestRecorder(output: unknown) {
   const requests: ModelRequest<unknown>[] = [];
@@ -179,7 +178,7 @@ describe('checkConsistency', () => {
     const truncated: ModelProvider = {
       id: 'truncated',
       capabilities: { structuredOutput: true, streaming: false },
-      async generate<TInput, TOutput>(): Promise<ModelResult<TOutput>> {
+      async generate<TInput, TOutput>(_request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
         return {
           output: { findings: [] } as TOutput,
           providerId: 'truncated',
@@ -202,7 +201,7 @@ describe('checkConsistency', () => {
       'requirement_conflict',
       conflictingRequirements.entityRefs,
     );
-    const withReview = {
+    const withReview: ProjectBrief = {
       ...project,
       consistencyFindings: [
         {

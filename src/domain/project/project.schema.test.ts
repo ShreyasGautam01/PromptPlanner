@@ -468,7 +468,7 @@ describe('migrateProjectBrief', () => {
     const migrated = migrateProjectBrief(legacy);
 
     expect(migrated.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
-    expect(migrated.originalRequest).toBe(legacy.originalRequest);
+    expect(migrated.originalRequest).toBe(legacy['originalRequest']);
     expect(migrated.archivedAt).toBeUndefined();
     expect(migrated.consistencyFindings).toEqual([]);
   });
