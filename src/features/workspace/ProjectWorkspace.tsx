@@ -509,7 +509,9 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                           )}
                           {requirement.originalText && (
                             <p className="original-wording">
-                              Initial AI wording, preserved before your first edit:{' '}
+                              {requirement.provenance === 'ai_proposed'
+                                ? 'Initial AI wording, preserved before your first edit: '
+                                : 'Original wording: '}
                               {requirement.originalText}
                             </p>
                           )}

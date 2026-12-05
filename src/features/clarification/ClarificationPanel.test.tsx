@@ -5,7 +5,7 @@ import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { ClarificationPanel } from './ClarificationPanel';
 
-const timestamp = '2026-12-06T12:00:00.000Z';
+const timestamp = '2025-12-06T12:00:00.000Z';
 
 function makeProject(
   questions: Array<{
@@ -37,7 +37,7 @@ function makeProject(
   return addAiGapAnalysisQuestions(
     created,
     { questions },
-    { actor: 'ai', now: '2026-12-06T12:01:00.000Z' },
+    { actor: 'ai', now: '2025-12-06T12:01:00.000Z' },
   );
 }
 
@@ -169,7 +169,7 @@ describe('ClarificationPanel', () => {
     const opened = addAiGapAnalysisQuestions(
       base,
       { questions: [singleChoice] },
-      { actor: 'ai', now: '2026-12-06T12:01:00.000Z' },
+      { actor: 'ai', now: '2025-12-06T12:01:00.000Z' },
     );
     const project = {
       ...opened,
