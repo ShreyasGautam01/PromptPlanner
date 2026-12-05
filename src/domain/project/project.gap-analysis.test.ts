@@ -131,7 +131,10 @@ describe('addAiGapAnalysisQuestions', () => {
       makeProject(),
       {
         questions: [
-          questionInput('existing-gap-question', 'Which authentication method should users choose?'),
+          questionInput(
+            'existing-gap-question',
+            'Which authentication method should users choose?',
+          ),
         ],
       },
       { actor: 'ai', now: '2026-01-01T10:02:00.000Z' },
@@ -177,16 +180,14 @@ describe('addAiGapAnalysisQuestions', () => {
       },
       { actor: 'ai', now: '2026-01-01T10:02:00.000Z' },
     );
-    const deferred = deferQuestion(
-      project,
-      'deferable-question',
-      { actor: 'user', now: '2026-01-01T10:03:00.000Z' },
-    );
-    const skipped = skipQuestion(
-      deferred,
-      'skippable-question',
-      { actor: 'user', now: '2026-01-01T10:04:00.000Z' },
-    );
+    const deferred = deferQuestion(project, 'deferable-question', {
+      actor: 'user',
+      now: '2026-01-01T10:03:00.000Z',
+    });
+    const skipped = skipQuestion(deferred, 'skippable-question', {
+      actor: 'user',
+      now: '2026-01-01T10:04:00.000Z',
+    });
 
     expect(skipped.questions.map((question) => question.status)).toEqual(['deferred', 'skipped']);
     expect(skipped.revision).toBe(project.revision + 2);
