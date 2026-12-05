@@ -16,9 +16,6 @@ jobs:
     steps:
       - name: Check out feature branch
         uses: actions/checkout@v4
-        with:
-          ref: \${{ github.ref_name }}
-          token: \${{ github.token }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -32,8 +29,6 @@ jobs:
         run: npm run format
 
       - name: Commit formatting and remove this temporary workflow
-        env:
-          GH_TOKEN: \${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -44,4 +39,4 @@ jobs:
             exit 0
           fi
           git commit -m "style: format PP-011 implementation"
-          git push origin "HEAD:\${GITHUB_REF_NAME}"
+          git push origin HEAD:feat/pp-011-clarification-ui
