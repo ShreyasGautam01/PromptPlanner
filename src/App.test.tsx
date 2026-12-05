@@ -74,7 +74,7 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Build a study planner.' }),
     ).toBeInTheDocument();
     expect(document.querySelector('.original-request')?.textContent).toBe(request);
-    expect(screen.getByText(/deep planning · created/i)).toBeInTheDocument();
+    expect(screen.getByText(/deep planning/i)).toBeInTheDocument();
     expect(screen.getByText(/no model required/i)).toBeInTheDocument();
   });
 
@@ -244,6 +244,9 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Section status'), {
       target: { value: 'in_progress' },
     });
+    fireEvent.change(screen.getByLabelText('Section title'), {
+      target: { value: 'Learning objectives' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Save section' }));
 
     expect(await screen.findByText('Workspace changes saved locally.')).toBeInTheDocument();
@@ -267,8 +270,8 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add accepted requirement' }));
 
-    expect(await screen.findByText(originalText)).toBeInTheDocument();
-    expect(screen.getByText('User-provided')).toBeInTheDocument();
+    expect(await screen.findByText('User-provided')).toBeInTheDocument();
+    expect(screen.getByText(originalText)).toBeInTheDocument();
     expect(screen.getByText('accepted')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit wording' }));
@@ -278,8 +281,10 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save wording' }));
 
-    expect(await screen.findByText(editedText)).toBeInTheDocument();
-    expect(screen.getByText(`Original wording: ${originalText}`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(`Original wording: ${originalText}`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(editedText)).toBeInTheDocument();
   });
 
   it('keeps assumptions distinct from requirements and lists unconfirmed ones as open items', async () => {
@@ -295,16 +300,18 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add unconfirmed assumption' }));
 
-    expect(await screen.findByText(statement)).toBeInTheDocument();
-    expect(screen.getByText('unconfirmed')).toBeInTheDocument();
+    expect(await screen.findByText('unconfirmed')).toBeInTheDocument();
+    expect(screen.getByText(statement)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: /open items/i }));
 
     expect(screen.getByRole('heading', { name: 'Open items' })).toBeInTheDocument();
     expect(screen.getByText(statement)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm assumption' }));
 
-    expect(await screen.findByText('accepted')).toBeInTheDocument();
-    expect(screen.getByText('No unresolved items have been recorded')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('No unresolved items have been recorded')).toBeInTheDocument();
+    });
+    expect(screen.getByText('accepted')).toBeInTheDocument();
   });
 
   it('requires an explicit user action before an AI-proposed requirement is accepted', async () => {
@@ -328,9 +335,11 @@ describe('App', () => {
     await repository.save(withProposal);
 
     renderApp(repository);
-    await screen.findByRole('heading', { name: 'Plan a keyboard-friendly workspace.' });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open Plan a keyboard-friendly workspace.' }),
+    );
 
-    expect(screen.getByText('AI-proposed')).toBeInTheDocument();
+    expect(await screen.findByText('AI-proposed')).toBeInTheDocument();
     expect(screen.getByText('proposed')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
 

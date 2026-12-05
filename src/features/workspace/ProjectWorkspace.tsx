@@ -42,6 +42,14 @@ function labelFor(value: string): string {
   return value.replace(/_/g, ' ');
 }
 
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(value));
+}
+
 function provenanceLabel(provenance: ProjectBrief['requirements'][number]['provenance']): string {
   switch (provenance) {
     case 'user':
@@ -230,7 +238,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
           <h1 id="project-detail-title">{project.title}</h1>
           <p className="detail-subtitle">
             {project.workflowMode === 'quick_refinement' ? 'Quick refinement' : 'Deep planning'} ·
-            Revision {project.revision}
+            Created {formatDate(project.createdAt)} · Revision {project.revision}
           </p>
         </div>
         <span className="manual-badge">No model required</span>
@@ -736,6 +744,19 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                     );
                   }}
                 >
+                  <div className="form-field">
+                    <label className="field-label" htmlFor={`section-title-${section.id}`}>
+                      Section title
+                    </label>
+                    <input
+                      className="section-title-input"
+                      id={`section-title-${section.id}`}
+                      maxLength={160}
+                      onChange={(event) => updateSectionDraft(section, { title: event.target.value })}
+                      required
+                      value={draft.title}
+                    />
+                  </div>
                   <label className="field-label" htmlFor={`section-content-${section.id}`}>
                     Section content
                   </label>
