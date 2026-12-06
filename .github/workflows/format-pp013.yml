@@ -1,0 +1,38 @@
+name: PP-013 one-time formatter
+
+on:
+  push:
+    branches:
+      - feat/pp-013-software-spec-package
+    paths:
+      - .github/workflows/format-pp013.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Format PP-013 files
+        run: npx prettier --write src/compiler/software-package.ts src/compiler/software-package.test.ts src/features/export/SoftwarePackageExportPanel.tsx src/features/export/SoftwarePackageExportPanel.test.tsx src/styles.css
+
+      - name: Commit formatted files and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/compiler/software-package.ts src/compiler/software-package.test.ts src/features/export/SoftwarePackageExportPanel.tsx src/features/export/SoftwarePackageExportPanel.test.tsx src/styles.css
+          git rm .github/workflows/format-pp013.yml
+          git commit -m "style: format PP-013 package compiler and export panel"
+          git push origin HEAD:feat/pp-013-software-spec-package
