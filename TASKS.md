@@ -143,11 +143,13 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 ## Phase 4 — Exports
 
 ### PP-013 — Add software-specific specification compiler
-- [ ] Generate `SPECIFICATION.md`.
-- [ ] Generate `DECISIONS.md`.
-- [ ] Generate `ACCEPTANCE.md`.
-- [ ] Generate `TASKS.md`.
-- [ ] Generate `brief.json`.
+- [x] Generate `SPECIFICATION.md`.
+- [x] Generate `DECISIONS.md`.
+- [x] Generate `ACCEPTANCE.md`.
+- [x] Generate `TASKS.md`.
+- [x] Generate `brief.json`.
+
+**Completed:** Implemented on `feat/pp-013-software-spec-package`. A pure compiler validates one ProjectBrief snapshot and generates the five requested documents alongside the existing `PROMPT.md` handoff. All Markdown files identify the same source revision; acceptance IDs and task IDs map to the same accepted-requirement order; `brief.json` preserves the normalized canonical snapshot. Proposed requirements and unresolved decisions remain visibly separate. Acceptance checks are draft and unverified; tasks are a first-pass traceability backlog, with no fabricated verification method, owner, estimate, dependency, or completion status. A dependency-free ZIP writer packages all six files, and a software-category workspace panel previews the outputs and downloads the archive.
 
 **Acceptance:** Exported documents are consistent with the same project snapshot.
 

@@ -109,8 +109,8 @@ describe('compileSoftwareSpecificationPackage', () => {
     const result = compileSoftwareSpecificationPackage(project);
     const revisionLine = '> Source project revision: ' + project.revision;
 
+    expect(result.files['PROMPT.md']).toContain('**Project revision:** ' + project.revision);
     for (const fileName of [
-      'PROMPT.md',
       'SPECIFICATION.md',
       'DECISIONS.md',
       'ACCEPTANCE.md',
@@ -141,7 +141,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     expect(specification).toContain('Consider importing calendar files.');
 
     const acceptance = result.files['ACCEPTANCE.md'];
-    expect(acceptance).toContain('Draft acceptance candidates');
+    expect(acceptance).toContain('draft acceptance candidates');
     expect(acceptance).toContain('Not yet verified');
     expect(acceptance).toContain('Verification method');
     expect(acceptance).toContain('Not specified in the project snapshot.');
