@@ -51,3 +51,12 @@ Every change uses the corresponding user-only domain command and is displayed as
 ## Wording review
 
 AI-proposed requirements display the immutable original request alongside the current proposed wording. This is source context, not a claim that the proposal is a verbatim excerpt. Editing retains the first AI wording in the originalText field. The user must separately approve a proposal; editing an already-approved AI proposal returns it to proposed status so the revised wording requires a fresh approval.
+
+
+## Consistency review
+
+The optional Ollama consistency operation receives a scoped brief: the original request, applicable sections, requirements and their statuses, decisions with options/selections/rationale, assumptions, clarification summaries, and prior finding fingerprints/statuses. It excludes project IDs, revisions, export metadata, and external references.
+
+The checker looks for explicit contradictions between accepted requirements and decided decisions. It does not treat missing details, dependencies, proposed requirements, pending decisions, or deferred items as approved commitments. Each candidate must link to at least two exact existing entities, with category-specific reference rules. The application verifies those links and computes a stable fingerprint from the linked entity snapshots; unchanged findings are filtered on later runs.
+
+The Ollama panel previews the report and its suggested next steps before the user chooses to save it. Saving creates open review findings in one project revision; it does not edit the linked entities. The Consistency review panel sorts by severity, provides direct links to the original requirement/decision cards, and supports explicit resolution or deferral. A resolution requires a user-authored note; a deferral may include a note. Deferred findings can later be resolved with a note. Persisted PROMPT.md exports include unresolved and resolved findings with their review state.

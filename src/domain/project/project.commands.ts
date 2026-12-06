@@ -705,3 +705,143 @@ export function addAiGapAnalysisQuestions(
     questions: [...project.questions, ...questions],
   });
 }
+
+export interface AddAiConsistencyFindingsInput {
+  findings: Array<{
+    id: string;
+    fingerprint: string;
+    category: ProjectBrief['consistencyFindings'][number]['category'];
+    severity: ProjectBrief['consistencyFindings'][number]['severity'];
+    title: string;
+    explanation: string;
+    suggestedResolution: string;
+    entityRefs: ProjectBrief['consistencyFindings'][number]['entityRefs'];
+  }>;
+}
+
+/** Persists model findings only as open items after an explicit user save action. */
+export function addAiConsistencyFindings(
+  projectInput: ProjectBrief,
+  input: AddAiConsistencyFindingsInput,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'ai');
+  const project = parseProjectBrief(projectInput);
+  validateContext(project, context);
+
+  if (input.findings.length === 0 || input.findings.length > 20) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      'A consistency report must contain between 1 and 20 findings.',
+    );
+  }
+
+  const fingerprints = new Set(project.consistencyFindings.map((finding) => finding.fingerprint));
+
+  for (const finding of input.findings) {
+    if (fingerprints.has(finding.fingerprint)) {
+      throw new DomainCommandError(
+        'invalid_transition',
+        'The consistency report contains an existing or duplicate finding.',
+      );
+    }
+    fingerprints.add(finding.fingerprint);
+  }
+
+  const findings: ProjectBrief['consistencyFindings'] = input.findings.map((item) => ({
+    ...item,
+    status: 'open',
+    createdAt: context.now,
+    updatedAt: context.now,
+  }));
+
+  return commitProjectChange(project, context, {
+    consistencyFindings: [...project.consistencyFindings, ...findings],
+  });
+}
+
+function findConsistencyFinding(project: ProjectBrief, findingId: string) {
+  const finding = project.consistencyFindings.find((item) => item.id === findingId);
+
+  if (!finding) {
+    throw new DomainCommandError(
+      'entity_not_found',
+      'Consistency finding "' + findingId + '" was not found.',
+    );
+  }
+
+  return finding;
+}
+
+/** Resolving a finding is a user assertion accompanied by an explanation. */
+export function resolveConsistencyFinding(
+  projectInput: ProjectBrief,
+  findingId: string,
+  resolutionNote: string,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'user');
+  const project = parseProjectBrief(projectInput);
+  const finding = findConsistencyFinding(project, findingId);
+  const note = resolutionNote.trim();
+
+  if (finding.status === 'resolved') {
+    throw new DomainCommandError(
+      'invalid_transition',
+      'This consistency finding has already been resolved.',
+    );
+  }
+  if (!note || note.length > 3_000) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      'Enter a resolution note between 1 and 3,000 characters.',
+    );
+  }
+
+  return commitProjectChange(project, context, {
+    consistencyFindings: project.consistencyFindings.map((item) =>
+      item.id === findingId
+        ? { ...item, status: 'resolved' as const, reviewNote: note, updatedAt: context.now }
+        : item,
+    ),
+  });
+}
+
+/** Deferral records that the user has intentionally postponed a finding. */
+export function deferConsistencyFinding(
+  projectInput: ProjectBrief,
+  findingId: string,
+  reviewNote: string | undefined,
+  context: DomainCommandContext,
+): ProjectBrief {
+  requireActor(context, 'user');
+  const project = parseProjectBrief(projectInput);
+  const finding = findConsistencyFinding(project, findingId);
+  const note = reviewNote?.trim();
+
+  if (finding.status !== 'open') {
+    throw new DomainCommandError(
+      'invalid_transition',
+      'Only an open consistency finding can be deferred.',
+    );
+  }
+  if (note && note.length > 3_000) {
+    throw new DomainCommandError(
+      'invalid_transition',
+      'The deferral note cannot exceed 3,000 characters.',
+    );
+  }
+
+  return commitProjectChange(project, context, {
+    consistencyFindings: project.consistencyFindings.map((item) =>
+      item.id === findingId
+        ? {
+            ...item,
+            status: 'deferred' as const,
+            ...(note ? { reviewNote: note } : {}),
+            updatedAt: context.now,
+          }
+        : item,
+    ),
+  });
+}

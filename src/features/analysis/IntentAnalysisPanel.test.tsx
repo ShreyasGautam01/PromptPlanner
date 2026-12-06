@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { addUserRequirement } from '../../domain/project/project.commands';
 import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { IntentAnalysisPanel } from './IntentAnalysisPanel';
@@ -273,6 +274,94 @@ describe('IntentAnalysisPanel', () => {
             label: 'Hosted synchronization',
           }),
         ]),
+      }),
+    ]);
+  });
+
+  it('previews consistency findings and persists them as open only after confirmation', async () => {
+    const base = makeProject();
+    const project = addUserRequirement(
+      addUserRequirement(
+        base,
+        { id: 'consistency-local', text: 'Study data must remain on this device.' },
+        { actor: 'user', now: '2026-12-05T12:01:00.000Z' },
+      ),
+      { id: 'consistency-cloud', text: 'Study data must synchronize to cloud storage.' },
+      { actor: 'user', now: '2026-12-05T12:02:00.000Z' },
+    );
+    const report = {
+      findings: [
+        {
+          category: 'requirement_conflict',
+          severity: 'high',
+          title: 'Local-only storage conflicts with cloud synchronization',
+          explanation:
+            'One accepted requirement restricts data to this device while another requires cloud synchronization.',
+          suggestedResolution:
+            'Clarify whether the first release must stay local-only or may synchronize.',
+          entityRefs: [
+            { kind: 'requirement', id: 'consistency-local' },
+            { kind: 'requirement', id: 'consistency-cloud' },
+          ],
+        },
+      ],
+    };
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/api/version')) {
+        return new Response(JSON.stringify({ version: '0.5.1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (String(input).endsWith('/api/tags')) {
+        return new Response(JSON.stringify({ models: [{ name: 'qwen2.5:3b' }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          model: 'qwen2.5:3b',
+          message: { role: 'assistant', content: JSON.stringify(report) },
+          done: true,
+          done_reason: 'stop',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetcher);
+    vi.stubGlobal('crypto', {
+      randomUUID: vi.fn().mockReturnValueOnce('generated-consistency-finding'),
+    });
+    const savedProjects: ProjectBrief[] = [];
+    const onSave = vi.fn(async (nextProject: ProjectBrief) => {
+      savedProjects.push(nextProject);
+      return true;
+    });
+
+    render(<IntentAnalysisPanel project={project} isSaving={false} onSave={onSave} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText(/connected to ollama/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check consistency' }));
+    expect(
+      await screen.findByText(
+        'One accepted requirement restricts data to this device while another requires cloud synchronization.',
+      ),
+    ).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save findings for review' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(savedProjects[0]?.consistencyFindings).toEqual([
+      expect.objectContaining({
+        id: 'generated-consistency-finding',
+        category: 'requirement_conflict',
+        status: 'open',
+        entityRefs: [
+          { kind: 'requirement', id: 'consistency-local' },
+          { kind: 'requirement', id: 'consistency-cloud' },
+        ],
       }),
     ]);
   });

@@ -19,6 +19,7 @@ function makeProject(overrides: Record<string, unknown> = {}) {
     requirements: [],
     questions: [],
     decisions: [],
+    consistencyFindings: [],
     assumptions: [],
     references: [],
     exportHistory: [],
@@ -460,13 +461,16 @@ describe('migrateProjectBrief', () => {
     expect(() => migrateProjectBrief(input)).toThrow();
   });
 
-  it('migrates version-1 projects to version 2 without changing user content', () => {
-    const legacy = makeProject({ schemaVersion: 1 });
+  it('migrates version-1 projects to the current schema without changing user content', () => {
+    const legacy: Record<string, unknown> = makeProject({ schemaVersion: 1 });
+    delete legacy['archivedAt'];
+    delete legacy['consistencyFindings'];
     const migrated = migrateProjectBrief(legacy);
 
     expect(migrated.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
-    expect(migrated.originalRequest).toBe(legacy.originalRequest);
+    expect(migrated.originalRequest).toBe(legacy['originalRequest']);
     expect(migrated.archivedAt).toBeUndefined();
+    expect(migrated.consistencyFindings).toEqual([]);
   });
 
   it('rejects versions older than the registered migration path', () => {
@@ -486,5 +490,79 @@ describe('migrateProjectBrief', () => {
       );
       expect((error as Error).message).toMatch(/Update PromptPlanner/);
     }
+  });
+
+  it('migrates version-2 projects with archive metadata and initializes consistency findings', () => {
+    const legacy: Record<string, unknown> = makeProject({
+      schemaVersion: 2,
+      archivedAt: timestamp,
+    });
+    delete legacy['consistencyFindings'];
+    const migrated = migrateProjectBrief(legacy);
+
+    expect(migrated.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
+    expect(migrated.archivedAt).toBe(timestamp);
+    expect(migrated.consistencyFindings).toEqual([]);
+  });
+
+  it('validates finding categories, review notes, and links to real project entities', () => {
+    const validFinding = {
+      id: 'finding-schema-test',
+      fingerprint: '0123456789abcdef',
+      category: 'requirement_conflict',
+      severity: 'high',
+      title: 'Two requirements conflict',
+      explanation: 'The requirements cannot both hold.',
+      suggestedResolution: 'Clarify the intended behavior.',
+      entityRefs: [
+        { kind: 'requirement', id: 'requirement-a' },
+        { kind: 'requirement', id: 'requirement-b' },
+      ],
+      status: 'open',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+    const requirements = [
+      {
+        id: 'requirement-a',
+        text: 'Data must stay local.',
+        provenance: 'user',
+        status: 'accepted',
+        referenceIds: [],
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      },
+      {
+        id: 'requirement-b',
+        text: 'Data must sync to cloud.',
+        provenance: 'user',
+        status: 'accepted',
+        referenceIds: [],
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      },
+    ];
+    const project = makeProject({ requirements, consistencyFindings: [validFinding] });
+    expect(ProjectBriefSchema.safeParse(project).success).toBe(true);
+    expect(
+      ProjectBriefSchema.safeParse({
+        ...project,
+        consistencyFindings: [
+          {
+            ...validFinding,
+            entityRefs: [
+              { kind: 'requirement', id: 'requirement-a' },
+              { kind: 'requirement', id: 'missing-requirement' },
+            ],
+          },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      ProjectBriefSchema.safeParse({
+        ...project,
+        consistencyFindings: [{ ...validFinding, status: 'resolved' }],
+      }).success,
+    ).toBe(false);
   });
 });

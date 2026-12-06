@@ -37,6 +37,7 @@ function makeProject(overrides: Partial<ProjectBrief> = {}): ProjectBrief {
     requirements: [],
     questions: [],
     decisions: [],
+    consistencyFindings: [],
     assumptions: [],
     references: [],
     exportHistory: [],

@@ -129,12 +129,16 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Review:** Implementation is in [PR #12](https://github.com/ShreyasGautam01/PromptPlanner/pull/12). Final documentation-inclusive CI [run #47568826876](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47568826876) passed formatting, typecheck, lint, 164 tests across 16 files, and the production build.
 
 ### PP-012 — Add consistency checking
-- [ ] Define consistency report schema.
-- [ ] Detect conflicting requirements and decisions.
-- [ ] Present conflicts with links to relevant items.
-- [ ] Allow user resolution or deferral.
+- [x] Define consistency report schema.
+- [x] Detect conflicting requirements and decisions.
+- [x] Present conflicts with links to relevant items.
+- [x] Allow user resolution or deferral.
 
 **Acceptance:** System reports conflicts as suggestions; it does not silently rewrite either side.
+
+**Implementation:** Implemented on `feat/pp-012-consistency-checking`. ProjectBrief schema v3 persists findings and migrates versions 1 and 2 with an empty findings list. The versioned `consistency-check` operation sends a scoped brief, accepts only conflicts linked to existing accepted requirements or decided decisions, computes stable fingerprints from referenced entity snapshots, removes duplicate findings, and orders findings by severity. The Ollama panel previews the report before an explicit save. The review workspace links to affected items and allows explicit user resolution (with a required note) or deferral (with an optional note); deferred findings can later be resolved. Unresolved and resolved findings appear in deterministic Markdown exports. The checker never rewrites source requirements or decisions.
+
+**Review:** [PR #13](https://github.com/ShreyasGautam01/PromptPlanner/pull/13). Code CI [run #47572414621](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47572414621) passed formatting, TypeScript, ESLint, 186 tests across 19 files, and production build. Documentation-inclusive verification is running on the final PR revision.
 
 ## Phase 4 — Exports
 

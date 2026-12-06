@@ -108,6 +108,7 @@ export function createProject(
     requirements: [],
     questions: [],
     decisions: [],
+    consistencyFindings: [],
     assumptions: [],
     references: [],
     exportHistory: [],
