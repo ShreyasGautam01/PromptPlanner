@@ -1963,3 +1963,41 @@ textarea:focus,
     width: 100%;
   }
 }
+
+
+.task-category-field {
+  display: grid;
+  gap: 7px;
+  margin: 20px 0 3px;
+}
+
+.task-category-field label {
+  color: #444941;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.task-category-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #d8d9d1;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.task-category-field select:focus {
+  border-color: #7c967e;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(73 106 84 / 10%);
+}
+
+.task-category-field p {
+  margin: 0;
+  color: #858a80;
+  font-size: 10px;
+  line-height: 1.5;
+}

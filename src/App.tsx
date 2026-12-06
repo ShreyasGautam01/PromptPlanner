@@ -7,7 +7,7 @@ import {
   restoreProject,
 } from './domain/project/project.lifecycle';
 import type { DomainCommandContext } from './domain/project/project.commands';
-import type { ProjectBrief, WorkflowMode } from './domain/project/project.schema';
+import type { ProjectBrief, TaskCategory, WorkflowMode } from './domain/project/project.schema';
 import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
 
 type ProjectFilter = 'active' | 'archived';
@@ -43,6 +43,7 @@ export function App({ repository }: AppProps) {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [request, setRequest] = useState('');
   const [workflowMode, setWorkflowMode] = useState<WorkflowMode>('quick_refinement');
+  const [taskCategory, setTaskCategory] = useState<TaskCategory>('general');
   const [filter, setFilter] = useState<ProjectFilter>('active');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -143,6 +144,7 @@ export function App({ repository }: AppProps) {
           id: crypto.randomUUID(),
           originalRequest: request,
           workflowMode,
+          taskCategory,
         },
         commandContext(),
       );
@@ -463,6 +465,24 @@ export function App({ repository }: AppProps) {
                 <div className="input-meta">
                   <span>Your wording is preserved exactly.</span>
                   <span>{request.length.toLocaleString()} / 100,000</span>
+                </div>
+
+
+                <div className="task-category-field">
+                  <label htmlFor="task-category-select">Task category</label>
+                  <select
+                    id="task-category-select"
+                    disabled={isSaving}
+                    onChange={(event) => setTaskCategory(event.target.value as TaskCategory)}
+                    value={taskCategory}
+                  >
+                    <option value="general">General task / prompt</option>
+                    <option value="software">Software project</option>
+                  </select>
+                  <p>
+                    Choose Software project to generate a specification package with requirements,
+                    decisions, acceptance checks, and implementation tasks.
+                  </p>
                 </div>
 
                 <fieldset className="mode-picker">
