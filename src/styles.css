@@ -1879,3 +1879,88 @@ textarea:focus,
     padding: 13px;
   }
 }
+
+
+/* PP-013 software specification package */
+.software-package-export-panel {
+  border-color: #d9e0d5;
+  background: #fbfcf8;
+}
+
+.software-package-export-panel .workspace-panel-heading {
+  align-items: center;
+}
+
+.software-package-file-list {
+  display: grid;
+  gap: 0;
+  margin-top: 14px;
+  border: 1px solid #e3e6de;
+  border-radius: 9px;
+  background: #fffefa;
+}
+
+.software-package-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  color: #495247;
+  font-size: 11px;
+}
+
+.software-package-file + .software-package-file {
+  border-top: 1px solid #eceee8;
+}
+
+.software-package-file span:first-child {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.software-package-file span:last-child {
+  flex: 0 0 auto;
+  color: #7b8177;
+  font-size: 9px;
+}
+
+.software-package-actions {
+  margin-top: 15px;
+}
+
+.software-package-preview {
+  margin-top: 17px;
+  border-top: 1px solid #e4e7df;
+  padding-top: 13px;
+}
+
+.software-package-preview > summary,
+.software-package-file-preview > summary {
+  color: #596254;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  user-select: none;
+}
+
+.software-package-file-preview {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e6e8e1;
+}
+
+@media (width <= 640px) {
+  .software-package-file {
+    align-items: flex-start;
+  }
+
+  .software-package-file span:last-child {
+    text-align: right;
+  }
+
+  .software-package-actions .button {
+    width: 100%;
+  }
+}
