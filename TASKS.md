@@ -153,9 +153,7 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 
 **Acceptance:** Exported documents are consistent with the same project snapshot.
 
-**Validation:** Final CI verification is pending on the formatted branch revision.
-
-**Validation:** Final CI verification is pending on the formatted branch revision.
+**Validation:** [CI run #47621330391](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47621330391) passed on the implementation revision: formatting, TypeScript, ESLint, 195 tests across 21 files, and production build.
 
 ### PP-014 — Add optional agent instruction exports
 - [ ] Generate `AGENTS.md` only for repository-specific instructions.
