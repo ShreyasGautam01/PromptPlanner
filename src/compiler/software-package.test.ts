@@ -124,7 +124,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     expect(result.files['ACCEPTANCE.md']).toContain('AC-001');
     expect(result.files['ACCEPTANCE.md']).toContain('requirement\\-local\\-data');
     expect(result.files['TASKS.md']).toContain('TASK-001');
-    expect(result.files['TASKS.md']).toContain('AC-001');
+    expect(result.files['TASKS.md']).toContain('AC\\-001');
     expect(result.files['TASKS.md']).toContain('requirement-local-data');
     expect(result.files['DECISIONS.md']).toContain('decision-storage');
     expect(result.files['DECISIONS.md']).toContain('Local browser storage');
@@ -138,7 +138,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     expect(specification).toContain('## Accepted requirements');
     expect(specification).toContain('## Requirements requiring review');
     expect(specification).toContain('AI\\-proposed');
-    expect(specification).toContain('Consider importing calendar files.');
+    expect(specification).toContain('Consider importing calendar files\\.');
 
     const acceptance = result.files['ACCEPTANCE.md'];
     expect(acceptance).toContain('draft acceptance candidates');
