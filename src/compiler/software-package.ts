@@ -36,8 +36,25 @@ const categoryLabels: Record<ProjectBrief['taskCategory'], string> = {
   business: 'Business',
 };
 const markdownPunctuation = new Set([
-  '\\', String.fromCharCode(96), '*', '_', '{', '}', '[', ']', '(', ')',
-  '#', '+', '-', '.', '!', '|', '>', '~', '<',
+  '\\',
+  String.fromCharCode(96),
+  '*',
+  '_',
+  '{',
+  '}',
+  '[',
+  ']',
+  '(',
+  ')',
+  '#',
+  '+',
+  '-',
+  '.',
+  '!',
+  '|',
+  '>',
+  '~',
+  '<',
 ]);
 
 function compareStable(left: string, right: string): number {
@@ -166,7 +183,9 @@ function compileSpecification(project: ProjectBrief): string {
     lines.push(
       '## Rejected requirements (excluded from scope)',
       rejected
-        .map((item) => renderItem(item.id, 'Rejected · ' + provenanceLabels[item.provenance], item.text))
+        .map((item) =>
+          renderItem(item.id, 'Rejected · ' + provenanceLabels[item.provenance], item.text),
+        )
         .join('\n'),
     );
   }
@@ -177,10 +196,15 @@ function compileSpecification(project: ProjectBrief): string {
       '## Approved design decisions',
       decided
         .map((decision) => {
-          const selected = decision.options.find((option) => option.id === decision.selectedOptionId);
+          const selected = decision.options.find(
+            (option) => option.id === decision.selectedOptionId,
+          );
           return renderItem(decision.id, 'Decided', decision.question, [
             { label: 'Context', value: decision.context },
-            { label: 'Approved selection', value: selected?.label ?? decision.customSelection ?? '' },
+            {
+              label: 'Approved selection',
+              value: selected?.label ?? decision.customSelection ?? '',
+            },
             ...(decision.rationale ? [{ label: 'Rationale', value: decision.rationale }] : []),
           ]);
         })
@@ -193,9 +217,12 @@ function compileSpecification(project: ProjectBrief): string {
       '## Assumptions (not requirements)',
       project.assumptions
         .map((item) =>
-          renderItem(item.id, item.status + ' · ' + provenanceLabels[item.provenance], item.statement, [
-            ...(item.rationale ? [{ label: 'Rationale', value: item.rationale }] : []),
-          ]),
+          renderItem(
+            item.id,
+            item.status + ' · ' + provenanceLabels[item.provenance],
+            item.statement,
+            [...(item.rationale ? [{ label: 'Rationale', value: item.rationale }] : [])],
+          ),
         )
         .join('\n'),
     );
@@ -209,17 +236,21 @@ function compileSpecification(project: ProjectBrief): string {
   }
   for (const question of project.questions) {
     if (question.status === 'open' || question.status === 'deferred') {
-      unresolved.push(renderItem(question.id, 'Question · ' + question.status, question.prompt, [
-        { label: 'Why it matters', value: question.whyItMatters },
-      ]));
+      unresolved.push(
+        renderItem(question.id, 'Question · ' + question.status, question.prompt, [
+          { label: 'Why it matters', value: question.whyItMatters },
+        ]),
+      );
     }
   }
   for (const finding of project.consistencyFindings) {
     if (finding.status === 'open' || finding.status === 'deferred') {
-      unresolved.push(renderItem(finding.id, 'Consistency finding · ' + finding.status, finding.title, [
-        { label: 'Explanation', value: finding.explanation },
-        { label: 'Suggested resolution (not applied)', value: finding.suggestedResolution },
-      ]));
+      unresolved.push(
+        renderItem(finding.id, 'Consistency finding · ' + finding.status, finding.title, [
+          { label: 'Explanation', value: finding.explanation },
+          { label: 'Suggested resolution (not applied)', value: finding.suggestedResolution },
+        ]),
+      );
     }
   }
   if (unresolved.length > 0) lines.push('## Unresolved items', unresolved.join('\n'));
@@ -229,8 +260,10 @@ function compileSpecification(project: ProjectBrief): string {
       '## References',
       project.references
         .map((reference) => {
-          if (reference.kind === 'url') return renderItem(reference.id, reference.label, reference.url);
-          if (reference.kind === 'file') return renderItem(reference.id, reference.label, reference.fileName);
+          if (reference.kind === 'url')
+            return renderItem(reference.id, reference.label, reference.url);
+          if (reference.kind === 'file')
+            return renderItem(reference.id, reference.label, reference.fileName);
           return renderItem(reference.id, reference.label, reference.note);
         })
         .join('\n'),
@@ -254,14 +287,23 @@ function compileDecisions(project: ProjectBrief): string {
       '## Approved decisions',
       decided
         .map((decision) => {
-          const selected = decision.options.find((option) => option.id === decision.selectedOptionId);
+          const selected = decision.options.find(
+            (option) => option.id === decision.selectedOptionId,
+          );
           return renderItem(decision.id, 'Decided', decision.question, [
             { label: 'Context', value: decision.context },
             { label: 'Selected option', value: selected?.label ?? decision.customSelection ?? '' },
-            ...(selected?.description ? [{ label: 'Selection details', value: selected.description }] : []),
+            ...(selected?.description
+              ? [{ label: 'Selection details', value: selected.description }]
+              : []),
             ...(decision.rationale ? [{ label: 'Rationale', value: decision.rationale }] : []),
             ...(decision.relatedRequirementIds.length > 0
-              ? [{ label: 'Related requirements', value: decision.relatedRequirementIds.join(', ') }]
+              ? [
+                  {
+                    label: 'Related requirements',
+                    value: decision.relatedRequirementIds.join(', '),
+                  },
+                ]
               : []),
           ]);
         })
@@ -277,17 +319,25 @@ function compileDecisions(project: ProjectBrief): string {
             { label: 'Status', value: decision.status },
             { label: 'Context', value: decision.context },
             ...(decision.recommendedOptionId
-              ? [{
-                  label: 'Recommendation (not approved)',
-                  value: decision.options.find((option) => option.id === decision.recommendedOptionId)?.label ?? '',
-                }]
+              ? [
+                  {
+                    label: 'Recommendation (not approved)',
+                    value:
+                      decision.options.find((option) => option.id === decision.recommendedOptionId)
+                        ?.label ?? '',
+                  },
+                ]
               : []),
             ...decision.options.map((option) => ({
               label: 'Option · ' + option.label,
               value:
                 option.description +
-                (option.advantages.length > 0 ? '\nAdvantages: ' + option.advantages.join('; ') : '') +
-                (option.disadvantages.length > 0 ? '\nTrade-offs: ' + option.disadvantages.join('; ') : '') +
+                (option.advantages.length > 0
+                  ? '\nAdvantages: ' + option.advantages.join('; ')
+                  : '') +
+                (option.disadvantages.length > 0
+                  ? '\nTrade-offs: ' + option.disadvantages.join('; ')
+                  : '') +
                 (option.costImplications ? '\nCost: ' + option.costImplications : '') +
                 (option.complexity ? '\nComplexity: ' + option.complexity : ''),
             })),
@@ -304,12 +354,17 @@ function compileDecisions(project: ProjectBrief): string {
     lines.push(
       '## Requirements derived from decisions',
       derived
-        .map((item) => renderItem(item.id, item.status + ' · Decision ' + item.decisionId, item.text))
+        .map((item) =>
+          renderItem(item.id, item.status + ' · Decision ' + item.decisionId, item.text),
+        )
         .join('\n'),
     );
   }
   if (project.decisions.length === 0) {
-    lines.push('## Recorded decisions', 'No decisions have been recorded in this project snapshot.');
+    lines.push(
+      '## Recorded decisions',
+      'No decisions have been recorded in this project snapshot.',
+    );
   }
   lines.push(
     '## Decision policy',
@@ -397,22 +452,30 @@ function compileTasks(project: ProjectBrief): string {
   const planning: string[] = [];
   for (const decision of project.decisions) {
     if (decision.status === 'pending' || decision.status === 'deferred') {
-      planning.push(renderItem(decision.id, 'Resolve decision · ' + decision.status, decision.question));
+      planning.push(
+        renderItem(decision.id, 'Resolve decision · ' + decision.status, decision.question),
+      );
     }
   }
   for (const question of project.questions) {
     if (question.status === 'open' || question.status === 'deferred') {
-      planning.push(renderItem(question.id, 'Address clarification · ' + question.status, question.prompt));
+      planning.push(
+        renderItem(question.id, 'Address clarification · ' + question.status, question.prompt),
+      );
     }
   }
   for (const requirement of project.requirements) {
     if (requirement.status === 'proposed' || requirement.status === 'deferred') {
-      planning.push(renderItem(requirement.id, 'Review requirement · ' + requirement.status, requirement.text));
+      planning.push(
+        renderItem(requirement.id, 'Review requirement · ' + requirement.status, requirement.text),
+      );
     }
   }
   for (const finding of project.consistencyFindings) {
     if (finding.status === 'open' || finding.status === 'deferred') {
-      planning.push(renderItem(finding.id, 'Review consistency · ' + finding.status, finding.title));
+      planning.push(
+        renderItem(finding.id, 'Review consistency · ' + finding.status, finding.title),
+      );
     }
   }
   if (planning.length > 0) {

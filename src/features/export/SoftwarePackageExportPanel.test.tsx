@@ -44,7 +44,9 @@ describe('SoftwarePackageExportPanel', () => {
 
     try {
       render(<SoftwarePackageExportPanel project={makeProject()} />);
-      expect(screen.getByRole('heading', { name: 'Software specification package' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Software specification package' }),
+      ).toBeInTheDocument();
       expect(screen.getByText('SPECIFICATION.md')).toBeInTheDocument();
       expect(screen.getByText('DECISIONS.md')).toBeInTheDocument();
       expect(screen.getByText('ACCEPTANCE.md')).toBeInTheDocument();

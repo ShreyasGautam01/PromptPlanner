@@ -200,7 +200,10 @@ describe('createSoftwareSpecificationZip', () => {
       const contentLength = dataView.getUint32(18, true);
       const fileName = decoder.decode(first.slice(offset + 30, offset + 30 + fileNameLength));
       const contentStart = offset + 30 + fileNameLength + extraLength;
-      extracted.set(fileName, decoder.decode(first.slice(contentStart, contentStart + contentLength)));
+      extracted.set(
+        fileName,
+        decoder.decode(first.slice(contentStart, contentStart + contentLength)),
+      );
       offset = contentStart + contentLength;
     }
 

@@ -21,10 +21,7 @@ function createArchiveFileName(title: string): string {
 }
 
 export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPanelProps) {
-  const compiled = useMemo(
-    () => compileSoftwareSpecificationPackage(project),
-    [project],
-  );
+  const compiled = useMemo(() => compileSoftwareSpecificationPackage(project), [project]);
   const [downloadMessage, setDownloadMessage] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
@@ -68,8 +65,8 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
 
       <p className="workspace-copy">
         Generate the planning documents and canonical project data together. Every file below is
-        compiled from the same validated project snapshot; the package does not call an AI model
-        or change the project.
+        compiled from the same validated project snapshot; the package does not call an AI model or
+        change the project.
       </p>
 
       <div className="software-package-file-list" aria-label="Files included in package">
