@@ -1,4 +1,4 @@
-# PROMPT.md export contract
+# Prompt and software specification package export contract
 
 ## Source and determinism
 
@@ -36,3 +36,21 @@ The export panel offers:
 - **Download .md:** create a Markdown Blob and trigger a local browser download with a sanitized project-title filename. The temporary object URL is revoked after the click.
 
 Neither action changes the canonical project, increments its revision, writes export history, calls an AI provider, or sends project content over the network.
+
+
+## Software specification package
+
+`compileSoftwareSpecificationPackage(projectInput)` validates the input through the current ProjectBrief schema and returns a six-file package:
+
+- `PROMPT.md` — the existing downstream execution handoff.
+- `SPECIFICATION.md` — product intent, original request, applicable sections, accepted requirements, review-only requirements, decisions, assumptions, references, and unresolved items.
+- `DECISIONS.md` — decided selections and rationale, plus pending/deferred alternatives explicitly labelled as unresolved.
+- `ACCEPTANCE.md` — draft acceptance checks derived verbatim from accepted requirements.
+- `TASKS.md` — an initial requirement-to-task traceability backlog and planning follow-up.
+- `brief.json` — the normalized canonical ProjectBrief snapshot.
+
+Every generated Markdown document includes the same source project revision. `brief.json` carries that revision and the full schema-versioned project state. Acceptance IDs and task IDs follow the same accepted-requirement array order, so `AC-001` and `TASK-001` refer to the same requirement.
+
+The current ProjectBrief model stores no verification method, test result, owner, estimate, or implementation-task status. The compiler therefore labels acceptance checks as draft/unverified and task breakdown as a first-pass scaffold; it does not fabricate verification evidence, ownership, effort, dependencies, or completion.
+
+`createSoftwareSpecificationZip(files)` writes the six files into a UTF-8 ZIP archive using the standard store method. It adds no runtime library, does not transmit content, and uses fixed archive metadata so the same file set produces the same bytes. The package is generated on demand and is not written to project export history.

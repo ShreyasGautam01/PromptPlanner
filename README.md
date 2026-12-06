@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-012 consistency checking:
+The repository now contains the PP-001 scaffold through PP-013 software specification package:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 3, including archive metadata, persisted consistency findings, and deterministic migrations from versions 1 and 2.
@@ -38,6 +38,8 @@ The repository now contains the PP-001 scaffold through PP-012 consistency check
 - Side-by-side source-request and AI-proposed requirement wording review. Editing an accepted AI proposal returns it to proposed status so revised wording must be approved again.
 - A versioned consistency-check operation that compares accepted requirements and decided decisions, validates linked IDs, fingerprints entity snapshots, removes duplicate findings, and ranks results by severity.
 - A consistency review workspace that previews reports before saving open findings, links directly to affected requirements/decisions, and records user-authored resolution or deferral notes without silently rewriting either side.
+- A deterministic software specification package compiler generates `SPECIFICATION.md`, `DECISIONS.md`, `ACCEPTANCE.md`, `TASKS.md`, and canonical `brief.json` alongside `PROMPT.md`; all documents identify the same source project revision.
+- Software package downloads are assembled into a dependency-free ZIP archive and previewed before download. Draft acceptance checks and implementation tasks retain traceability to approved requirements and do not invent verification evidence, owners, estimates, or task status.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 

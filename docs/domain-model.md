@@ -14,7 +14,7 @@ Do not use generated Markdown as the application's internal source of truth.
 
 | Field | Meaning |
 |---|---|
-| `schemaVersion` | Persisted data format version; currently `2` |
+| `schemaVersion` | Persisted data format version; currently `3` |
 | `id` | Stable project identifier |
 | `title` | User-visible project title |
 | `createdAt`, `updatedAt` | ISO 8601 UTC timestamps |

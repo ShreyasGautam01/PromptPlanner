@@ -28,10 +28,14 @@ async function waitForProjectList() {
 async function createProject(
   request: string,
   mode: 'quick_refinement' | 'deep_planning' = 'quick_refinement',
+  category: 'general' | 'software' = 'general',
 ) {
   await waitForProjectList();
   fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
     target: { value: request },
+  });
+  fireEvent.change(screen.getByLabelText('Task category'), {
+    target: { value: category },
   });
 
   if (mode === 'deep_planning') {
@@ -76,6 +80,18 @@ describe('App', () => {
     expect(document.querySelector('.original-request')?.textContent).toBe(request);
     expect(document.querySelector('.detail-subtitle')?.textContent).toMatch(/deep planning/i);
     expect(screen.getByText(/no model required/i)).toBeInTheDocument();
+  });
+
+  it('creates a software-category project and exposes the specification package export', async () => {
+    renderApp();
+    await createProject('Build a local-first study planner.', 'deep_planning', 'software');
+
+    expect(
+      screen.getByRole('heading', { name: 'Software specification package' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Download software package (.zip)' }),
+    ).toBeInTheDocument();
   });
 
   it('reopens a project from the project list', async () => {
