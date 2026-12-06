@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { createProject } from '../../domain/project/project.lifecycle';
 import { SoftwarePackageExportPanel } from './SoftwarePackageExportPanel';
@@ -47,11 +47,12 @@ describe('SoftwarePackageExportPanel', () => {
       expect(
         screen.getByRole('heading', { name: 'Software specification package' }),
       ).toBeInTheDocument();
-      expect(screen.getByText('SPECIFICATION.md')).toBeInTheDocument();
-      expect(screen.getByText('DECISIONS.md')).toBeInTheDocument();
-      expect(screen.getByText('ACCEPTANCE.md')).toBeInTheDocument();
-      expect(screen.getByText('TASKS.md')).toBeInTheDocument();
-      expect(screen.getByText('brief.json')).toBeInTheDocument();
+      const fileList = within(screen.getByLabelText('Files included in package'));
+      expect(fileList.getByText('SPECIFICATION.md')).toBeInTheDocument();
+      expect(fileList.getByText('DECISIONS.md')).toBeInTheDocument();
+      expect(fileList.getByText('ACCEPTANCE.md')).toBeInTheDocument();
+      expect(fileList.getByText('TASKS.md')).toBeInTheDocument();
+      expect(fileList.getByText('brief.json')).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Download software package (.zip)' }));
 

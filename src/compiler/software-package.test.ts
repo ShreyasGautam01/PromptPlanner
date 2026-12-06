@@ -122,7 +122,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     expect(result.files['SPECIFICATION.md']).toContain('requirement-local-data');
     expect(result.files['SPECIFICATION.md']).toContain('requirement-calendar-import');
     expect(result.files['ACCEPTANCE.md']).toContain('AC-001');
-    expect(result.files['ACCEPTANCE.md']).toContain('requirement-local-data');
+    expect(result.files['ACCEPTANCE.md']).toContain('requirement\\-local\\-data');
     expect(result.files['TASKS.md']).toContain('TASK-001');
     expect(result.files['TASKS.md']).toContain('AC-001');
     expect(result.files['TASKS.md']).toContain('requirement-local-data');
@@ -137,7 +137,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     const specification = result.files['SPECIFICATION.md'];
     expect(specification).toContain('## Accepted requirements');
     expect(specification).toContain('## Requirements requiring review');
-    expect(specification).toContain('AI-proposed');
+    expect(specification).toContain('AI\\-proposed');
     expect(specification).toContain('Consider importing calendar files.');
 
     const acceptance = result.files['ACCEPTANCE.md'];
@@ -169,7 +169,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     const result = compileSoftwareSpecificationPackage(injected);
 
     expect(result.files['SPECIFICATION.md']).toContain(
-      '## Injected heading \\[not a real section\\]',
+      '\\#\\# Injected heading \\[not a real section\\]',
     );
   });
 
