@@ -125,7 +125,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     expect(result.files['ACCEPTANCE.md']).toContain('requirement\\-local\\-data');
     expect(result.files['TASKS.md']).toContain('TASK-001');
     expect(result.files['TASKS.md']).toContain('AC\\-001');
-    expect(result.files['TASKS.md']).toContain('requirement-local-data');
+    expect(result.files['TASKS.md']).toContain('requirement\\-local\\-data');
     expect(result.files['DECISIONS.md']).toContain('decision-storage');
     expect(result.files['DECISIONS.md']).toContain('Local browser storage');
     expect(result.files['brief.json']).toContain('"revision": ' + project.revision);
@@ -144,7 +144,7 @@ describe('compileSoftwareSpecificationPackage', () => {
     expect(acceptance).toContain('draft acceptance candidates');
     expect(acceptance).toContain('Not yet verified');
     expect(acceptance).toContain('Verification method');
-    expect(acceptance).toContain('Not specified in the project snapshot.');
+    expect(acceptance).toContain('Not specified in the project snapshot\\.');
     expect(acceptance).not.toContain('[x]');
   });
 
