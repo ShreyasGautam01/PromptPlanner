@@ -467,7 +467,6 @@ export function App({ repository }: AppProps) {
                   <span>{request.length.toLocaleString()} / 100,000</span>
                 </div>
 
-
                 <div className="task-category-field">
                   <label htmlFor="task-category-select">Task category</label>
                   <select

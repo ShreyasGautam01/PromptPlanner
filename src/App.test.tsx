@@ -89,7 +89,9 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { name: 'Software specification package' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Download software package (.zip)' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Download software package (.zip)' }),
+    ).toBeInTheDocument();
   });
 
   it('reopens a project from the project list', async () => {
