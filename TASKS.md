@@ -155,6 +155,8 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 
 **Validation:** Final CI verification is pending on the formatted branch revision.
 
+**Validation:** Final CI verification is pending on the formatted branch revision.
+
 ### PP-014 — Add optional agent instruction exports
 - [ ] Generate `AGENTS.md` only for repository-specific instructions.
 - [ ] Generate Agent Skills directory only for reusable workflows.
