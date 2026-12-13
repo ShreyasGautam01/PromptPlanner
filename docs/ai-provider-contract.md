@@ -62,6 +62,8 @@ code:
 | timeout | Request exceeded its time limit |
 | unavailable | Provider or model could not be reached |
 | authentication | Provider rejected authentication |
+| permission_denied | Provider or workspace denied permission |
+| payment_required | Credits, spending limit, or in-flight budget prevented the request |
 | rate_limited | Provider imposed a request limit |
 | invalid_request | Request or local configuration is invalid |
 | invalid_response | Response could not be parsed or interpreted |
