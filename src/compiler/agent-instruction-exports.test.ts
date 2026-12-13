@@ -38,7 +38,8 @@ function makeProject(): ProjectBrief {
         id: 'section-review-workflow',
         key: 'review-workflow',
         title: 'Review workflow',
-        description: 'Review a pull request and identify correctness risks. Use when asked to review code changes.',
+        description:
+          'Review a pull request and identify correctness risks. Use when asked to review code changes.',
         content: '1. Read the diff.\n2. Trace changed behavior.\n3. Report actionable findings.',
         status: 'complete',
         agentExportTarget: 'agent_skill',
@@ -108,7 +109,8 @@ describe('compileAgentInstructionExports', () => {
     expect(skill).toContain('# Review workflow');
     expect(skill).toContain('1. Read the diff.');
 
-    const taskPrompt = result.files['tasks/AC-001-all-study-data-must-remain-on-this-device.md'] ?? '';
+    const taskPrompt =
+      result.files['tasks/AC-001-all-study-data-must-remain-on-this-device.md'] ?? '';
     expect(taskPrompt).toContain('# Implementation task prompt: AC-001');
     expect(taskPrompt).toContain('All study data must remain on this device.');
     expect(taskPrompt).toContain('Draft and not yet verified');
@@ -209,11 +211,29 @@ describe('validateAgentSkillFile', () => {
 
   it.each([
     ['missing frontmatter', 'skills/review-workflow/SKILL.md', '# Skill\nInstructions'],
-    ['missing description', 'skills/review-workflow/SKILL.md', '---\nname: review-workflow\n---\n\n# Skill\nInstructions'],
-    ['empty body', 'skills/review-workflow/SKILL.md', '---\nname: review-workflow\ndescription: "Useful skill"\n---\n'],
-    ['invalid characters', 'skills/review--workflow/SKILL.md', '---\nname: review--workflow\ndescription: "Useful skill"\n---\n\n# Skill\nInstructions'],
+    [
+      'missing description',
+      'skills/review-workflow/SKILL.md',
+      '---\nname: review-workflow\n---\n\n# Skill\nInstructions',
+    ],
+    [
+      'empty body',
+      'skills/review-workflow/SKILL.md',
+      '---\nname: review-workflow\ndescription: "Useful skill"\n---\n',
+    ],
+    [
+      'invalid characters',
+      'skills/review--workflow/SKILL.md',
+      '---\nname: review--workflow\ndescription: "Useful skill"\n---\n\n# Skill\nInstructions',
+    ],
     ['name mismatch', 'skills/other-name/SKILL.md', validSkill],
-    ['description too long', 'skills/review-workflow/SKILL.md', '---\nname: review-workflow\ndescription: "' + 'A'.repeat(1025) + '"\n---\n\n# Skill\nInstructions'],
+    [
+      'description too long',
+      'skills/review-workflow/SKILL.md',
+      '---\nname: review-workflow\ndescription: "' +
+        'A'.repeat(1025) +
+        '"\n---\n\n# Skill\nInstructions',
+    ],
   ])('rejects %s', (_label, path, content) => {
     expect(() => validateAgentSkillFile(path, content)).toThrow();
   });

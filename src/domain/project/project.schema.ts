@@ -39,11 +39,7 @@ export const SectionStatusSchema = z.enum([
   'deferred',
 ]);
 
-export const AgentExportTargetSchema = z.enum([
-  'none',
-  'repository_instructions',
-  'agent_skill',
-]);
+export const AgentExportTargetSchema = z.enum(['none', 'repository_instructions', 'agent_skill']);
 
 export const SectionSchema = z
   .object({

@@ -37,29 +37,35 @@ describe('SoftwarePackageExportPanel', () => {
           id: 'section-review-workflow',
           key: 'review-workflow',
           title: 'Review workflow',
-          description: 'Review a pull request and identify correctness risks. Use when asked to review code changes.',
-          content: '1. Read the diff.\\n2. Trace changed behavior.\\n3. Report actionable findings.',
+          description:
+            'Review a pull request and identify correctness risks. Use when asked to review code changes.',
+          content:
+            '1. Read the diff.\\n2. Trace changed behavior.\\n3. Report actionable findings.',
           status: 'complete',
           agentExportTarget: 'agent_skill',
           order: 1,
         },
       ],
-      requirements: [{
-        id: 'requirement-task-prompt',
-        text: 'The workspace must preserve local project data.',
-        provenance: 'user',
-        status: 'accepted',
-        referenceIds: [],
-        createdAt: base.createdAt,
-        updatedAt: base.updatedAt,
-      }],
+      requirements: [
+        {
+          id: 'requirement-task-prompt',
+          text: 'The workspace must preserve local project data.',
+          provenance: 'user',
+          status: 'accepted',
+          referenceIds: [],
+          createdAt: base.createdAt,
+          updatedAt: base.updatedAt,
+        },
+      ],
     });
 
     render(<SoftwarePackageExportPanel project={project} />);
     const fileList = within(screen.getByLabelText('Files included in package'));
     expect(fileList.getByText('AGENTS.md')).toBeInTheDocument();
     expect(fileList.getByText('skills/review-workflow/SKILL.md')).toBeInTheDocument();
-    expect(fileList.getByText('tasks/AC-001-the-workspace-must-preserve-local-project-data.md')).toBeInTheDocument();
+    expect(
+      fileList.getByText('tasks/AC-001-the-workspace-must-preserve-local-project-data.md'),
+    ).toBeInTheDocument();
   });
 
   it('previews the package contents and downloads one revision-consistent ZIP archive', async () => {

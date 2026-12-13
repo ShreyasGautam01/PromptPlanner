@@ -1,4 +1,9 @@
-import { parseProjectBrief, type ProjectBrief, type ProjectRequirement, type ProjectSection } from '../domain/project/project.schema';
+import {
+  parseProjectBrief,
+  type ProjectBrief,
+  type ProjectRequirement,
+  type ProjectSection,
+} from '../domain/project/project.schema';
 
 export interface AgentInstructionExportPackage {
   /** Extra paths to merge into the software specification ZIP. */
@@ -94,11 +99,7 @@ function skillNameIsValid(name: string): boolean {
  */
 export function validateAgentSkillFile(filePath: string, content: string): void {
   const pathParts = filePath.split('/');
-  if (
-    pathParts.length !== 3 ||
-    pathParts[0] !== 'skills' ||
-    pathParts[2] !== 'SKILL.md'
-  ) {
+  if (pathParts.length !== 3 || pathParts[0] !== 'skills' || pathParts[2] !== 'SKILL.md') {
     throw new Error('Agent Skill file path must be skills/<name>/SKILL.md.');
   }
 
@@ -117,13 +118,17 @@ export function validateAgentSkillFile(filePath: string, content: string): void 
   const frontmatterLines = contentLines.slice(1, closingIndex);
   const body = contentLines.slice(closingIndex + 1).join('\n');
   if (frontmatterLines.length !== 2) {
-    throw new Error('Agent Skill frontmatter must contain only the required name and description fields.');
+    throw new Error(
+      'Agent Skill frontmatter must contain only the required name and description fields.',
+    );
   }
 
   const nameLine = frontmatterLines[0] ?? '';
   const descriptionLine = frontmatterLines[1] ?? '';
   if (!nameLine.startsWith('name: ') || !descriptionLine.startsWith('description: ')) {
-    throw new Error('Agent Skill frontmatter must contain name and description fields in that order.');
+    throw new Error(
+      'Agent Skill frontmatter must contain name and description fields in that order.',
+    );
   }
 
   const name = nameLine.slice('name: '.length);
@@ -148,7 +153,9 @@ export function validateAgentSkillFile(filePath: string, content: string): void 
     throw new Error('Agent Skill description must not exceed 1,024 characters.');
   }
   if (!body.trim()) {
-    throw new Error('Agent Skill must contain non-empty workflow instructions after its frontmatter.');
+    throw new Error(
+      'Agent Skill must contain non-empty workflow instructions after its frontmatter.',
+    );
   }
 }
 
@@ -183,9 +190,7 @@ function linkedQuestions(project: ProjectBrief, requirementId: string) {
 }
 
 function linkedAssumptions(project: ProjectBrief, requirementId: string) {
-  return project.assumptions.filter((item) =>
-    item.relatedRequirementIds.includes(requirementId),
-  );
+  return project.assumptions.filter((item) => item.relatedRequirementIds.includes(requirementId));
 }
 
 function linkedReferences(project: ProjectBrief, requirement: ProjectRequirement) {
@@ -240,11 +245,15 @@ function compileTaskPrompt(
       const selected = decision.options.find((option) => option.id === decision.selectedOptionId);
       lines.push(
         '',
-        '### ' + headingText(decision.id) + ' · ' + (decision.status === 'decided' ? 'Approved' : 'Unresolved'),
+        '### ' +
+          headingText(decision.id) +
+          ' · ' +
+          (decision.status === 'decided' ? 'Approved' : 'Unresolved'),
         textBlock(decision.question),
         textBlock(
           decision.status === 'decided'
-            ? 'Approved selection: ' + (selected?.label ?? decision.customSelection ?? 'Selection not recorded.')
+            ? 'Approved selection: ' +
+                (selected?.label ?? decision.customSelection ?? 'Selection not recorded.')
             : 'No selection is approved. Resolve this decision with the user before making a dependent choice.',
         ),
       );
@@ -267,7 +276,12 @@ function compileTaskPrompt(
     for (const assumption of assumptions) {
       lines.push(
         '',
-        '- **' + headingText(assumption.id) + ' · ' + assumption.status + '** — ' + textBlock(assumption.statement),
+        '- **' +
+          headingText(assumption.id) +
+          ' · ' +
+          assumption.status +
+          '** — ' +
+          textBlock(assumption.statement),
       );
     }
   }
@@ -349,7 +363,9 @@ export function compileAgentInstructionExports(
     const filePath = 'skills/' + name + '/SKILL.md';
     if (!section.description?.trim()) {
       issues.push(
-        '"' + section.title + '" was not exported as an Agent Skill because its description is missing.',
+        '"' +
+          section.title +
+          '" was not exported as an Agent Skill because its description is missing.',
       );
       continue;
     }

@@ -938,14 +938,19 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                       id={`section-export-target-${section.id}`}
                       onChange={(event) =>
                         updateSectionDraft(section, {
-                          agentExportTarget: event.target.value as ProjectSection['agentExportTarget'],
+                          agentExportTarget: event.target
+                            .value as ProjectSection['agentExportTarget'],
                         })
                       }
                       value={draft.agentExportTarget}
                     >
                       <option value="none">Do not include in agent exports</option>
-                      <option value="repository_instructions">Repository-specific instructions (AGENTS.md)</option>
-                      <option value="agent_skill">Reusable workflow (Agent Skill / SKILL.md)</option>
+                      <option value="repository_instructions">
+                        Repository-specific instructions (AGENTS.md)
+                      </option>
+                      <option value="agent_skill">
+                        Reusable workflow (Agent Skill / SKILL.md)
+                      </option>
                     </select>
                     {draft.agentExportTarget === 'agent_skill' && (
                       <p className="workspace-hint">

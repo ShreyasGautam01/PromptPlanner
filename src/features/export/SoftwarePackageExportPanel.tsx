@@ -89,7 +89,9 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
         <div className="workspace-hint" role="status" aria-label="Agent export validation">
           <strong>Agent exports need attention</strong>
           <ul>
-            {agentExports.issues.map((issue) => <li key={issue}>{issue}</li>)}
+            {agentExports.issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
           </ul>
         </div>
       )}

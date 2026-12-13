@@ -49,8 +49,7 @@ export function migrateProjectBrief(input: unknown): ProjectBrief {
     return ProjectBriefSchema.parse({
       ...envelope.data,
       schemaVersion: PROJECT_SCHEMA_VERSION,
-      consistencyFindings:
-        receivedVersion < 3 ? [] : envelope.data['consistencyFindings'],
+      consistencyFindings: receivedVersion < 3 ? [] : envelope.data['consistencyFindings'],
     });
   }
 
