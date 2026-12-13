@@ -663,7 +663,13 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
           </label>
           <select
             id="ollama-model"
-            disabled={!providerIsConnected || isBusy || (providerKind === 'ollama' ? models.length === 0 : openRouterModels.length === 0)}
+            disabled={
+              !providerIsConnected ||
+              isBusy ||
+              (providerKind === 'ollama'
+                ? models.length === 0
+                : openRouterModels.length === 0)
+            }
             onChange={(event) => updateModel(event.target.value)}
             value={selectedModel}
           >
@@ -686,7 +692,21 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
                 const model = openRouterModels.find((item) => item.id === selectedModel);
                 if (!model) return '';
                 const price = (value: number | undefined) =>
-                  value === undefined ? 'not listed' : '
+                  value === undefined
+                    ? 'not listed'
+                    : '$' + (value * 1_000_000).toFixed(3) + '/1M tokens';
+                return (
+                  'Context ' +
+                  (model.contextLength?.toLocaleString() ?? 'not listed') +
+                  ' tokens · Input ' +
+                  price(model.promptPrice) +
+                  ' · Output ' +
+                  price(model.completionPrice)
+                );
+              })()}
+            </span>
+          )}
+        </div>
         <button
           className="button button-primary ollama-analyze-button"
           disabled={!providerIsConnected || !selectedModel || isBusy}
