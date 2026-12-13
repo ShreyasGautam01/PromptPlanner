@@ -99,11 +99,20 @@ function parsePrice(value: string | number | undefined): number | undefined {
 }
 
 function normalizedRetryAfter(response: Response): string {
-  const value = response.headers.get('Retry-After');
+  const value = response.headers.get('Retry-After')?.trim();
   if (!value) return '';
+
   const seconds = Number(value);
-  return Number.isFinite(seconds) && seconds > 0
-    ? ` Wait at least ${Math.ceil(seconds)} second(s) before retrying.`
+  if (Number.isFinite(seconds) && seconds > 0) {
+    return ` Wait at least ${Math.ceil(seconds)} second(s) before retrying.`;
+  }
+
+  const retryAt = Date.parse(value);
+  const secondsUntilRetry = Number.isFinite(retryAt)
+    ? Math.ceil((retryAt - Date.now()) / 1_000)
+    : 0;
+  return secondsUntilRetry > 0
+    ? ` Wait until the provider's retry time (at least ${secondsUntilRetry} second(s)).`
     : '';
 }
 
