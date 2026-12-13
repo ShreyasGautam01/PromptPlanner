@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import { OpenRouterModelProvider } from './openrouter-provider';
+import {
+  OpenRouterModelProvider,
+  toOpenRouterStrictJsonSchema,
+} from './openrouter-provider';
 
 const apiKey = 'sk-or-v1-' + 'a'.repeat(64);
 const outputSchema = {
   type: 'object',
-  properties: { answer: { type: 'string' } },
+  properties: {
+    answer: { type: 'string' },
+    optionalNote: { type: 'string' },
+  },
   required: ['answer'],
   additionalProperties: false,
 };
@@ -82,7 +88,10 @@ describe('OpenRouterModelProvider', () => {
         choices: [
           {
             finish_reason: 'stop',
-            message: { role: 'assistant', content: JSON.stringify({ answer: 'ready' }) },
+            message: {
+              role: 'assistant',
+              content: JSON.stringify({ answer: 'ready', optionalNote: null }),
+            },
           },
         ],
         usage: { prompt_tokens: 42, completion_tokens: 9 },
@@ -133,10 +142,48 @@ describe('OpenRouterModelProvider', () => {
       json_schema: {
         name: 'intent-analysis',
         strict: true,
-        schema: outputSchema,
+        schema: {
+          ...outputSchema,
+          properties: {
+            answer: { type: 'string' },
+            optionalNote: { type: ['string', 'null'] },
+          },
+          required: ['answer', 'optionalNote'],
+        },
       },
     });
     expect(body.provider).toEqual({ require_parameters: true });
+  });
+
+  it('normalizes nested optional properties for OpenRouter strict JSON Schema', () => {
+    const schema = toOpenRouterStrictJsonSchema({
+      type: 'object',
+      properties: {
+        name: { type: 'string' },
+        details: {
+          type: 'object',
+          properties: {
+            enabled: { type: 'boolean' },
+            note: { type: 'string' },
+          },
+          required: ['enabled'],
+          additionalProperties: false,
+        },
+      },
+      required: ['name'],
+      additionalProperties: false,
+    });
+
+    expect(schema.required).toEqual(['name', 'details']);
+    expect((schema.properties as Record<string, unknown>).details).toEqual({
+      type: 'object',
+      properties: {
+        enabled: { type: 'boolean' },
+        note: { type: ['string', 'null'] },
+      },
+      required: ['enabled', 'note'],
+      additionalProperties: false,
+    });
   });
 
   it('requires a model and JSON Schema before sending generation requests', async () => {
