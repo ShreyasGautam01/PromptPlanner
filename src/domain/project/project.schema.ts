@@ -4,7 +4,7 @@ import * as z from 'zod';
  * Increment only when the persisted ProjectBrief shape changes.
  * Add a deterministic migration for each version step before incrementing.
  */
-export const PROJECT_SCHEMA_VERSION = 3 as const;
+export const PROJECT_SCHEMA_VERSION = 4 as const;
 
 const IdSchema = z.string().min(1).max(128);
 const nonBlankText = (maxLength = 20_000) =>
@@ -39,6 +39,12 @@ export const SectionStatusSchema = z.enum([
   'deferred',
 ]);
 
+export const AgentExportTargetSchema = z.enum([
+  'none',
+  'repository_instructions',
+  'agent_skill',
+]);
+
 export const SectionSchema = z
   .object({
     id: IdSchema,
@@ -46,6 +52,8 @@ export const SectionSchema = z
     title: nonBlankText(160),
     description: nonBlankText(2_000).optional(),
     content: z.string().max(50_000).optional(),
+    /** Explicitly controls whether this section can become an agent-facing export. */
+    agentExportTarget: AgentExportTargetSchema.default('none'),
     status: SectionStatusSchema,
     order: z.number().int().min(0).max(10_000),
   })
@@ -694,6 +702,7 @@ export type TaskCategory = z.infer<typeof TaskCategorySchema>;
 export type RequirementProvenance = z.infer<typeof RequirementProvenanceSchema>;
 export type RequirementStatus = z.infer<typeof RequirementStatusSchema>;
 export type SectionStatus = z.infer<typeof SectionStatusSchema>;
+export type AgentExportTarget = z.infer<typeof AgentExportTargetSchema>;
 export type QuestionStatus = z.infer<typeof QuestionStatusSchema>;
 export type QuestionResponseType = z.infer<typeof QuestionResponseTypeSchema>;
 export type DecisionStatus = z.infer<typeof DecisionStatusSchema>;

@@ -1,4 +1,4 @@
-# Prompt and software specification package export contract
+# Prompt, software specification package, and agent export contract
 
 ## Source and determinism
 
@@ -54,3 +54,16 @@ Every generated Markdown document includes the same source project revision. `br
 The current ProjectBrief model stores no verification method, test result, owner, estimate, or implementation-task status. The compiler therefore labels acceptance checks as draft/unverified and task breakdown as a first-pass scaffold; it does not fabricate verification evidence, ownership, effort, dependencies, or completion.
 
 `createSoftwareSpecificationZip(files)` writes the six files into a UTF-8 ZIP archive using the standard store method. It adds no runtime library, does not transmit content, and uses fixed archive metadata so the same file set produces the same bytes. The package is generated on demand and is not written to project export history.
+
+
+## Agent-specific exports
+
+`compileAgentInstructionExports(projectInput)` validates one `ProjectBrief` and produces optional files:
+
+- `AGENTS.md` is compiled only from complete sections explicitly assigned `agentExportTarget: repository_instructions`.
+- `skills/<name>/SKILL.md` is compiled only from complete sections explicitly assigned `agentExportTarget: agent_skill`. The directory name and frontmatter `name` are the normalized section key; `description` is the section description. The compiler validates the frontmatter structure, name/directory match, name syntax/length, description presence/length, and non-empty instruction body before including the file.
+- `tasks/AC-###-<slug>.md` contains one focused task prompt for each accepted requirement. Its `AC-###` ID matches the corresponding draft acceptance check in `ACCEPTANCE.md`. Proposals and deferred/rejected requirements are not turned into task prompts.
+
+The compiler reports incomplete or invalid designated sections as issues and omits those files; it never guesses a missing description or promotes an unfinished section. Task prompts include the immutable original request and only directly linked contextual records. The three output types have distinct purposes and are not copies of `PROMPT.md`.
+
+The workspace's section editor exposes the export purpose and description as persisted, user-controlled fields. Schema version 4 adds `agentExportTarget` with a default of `none`; older projects migrate deterministically without changing existing section text. The software package ZIP combines these optional outputs with the six specification files. No export writes project history, sends content over the network, or invokes a model.

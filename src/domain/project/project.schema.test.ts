@@ -81,6 +81,25 @@ describe('ProjectBriefSchema', () => {
     expect(ProjectBriefSchema.safeParse(makeProject()).success).toBe(true);
   });
 
+  it('defaults section agent-export intent to none when omitted', () => {
+    const parsed = parseProjectBrief(
+      makeProject({
+        sections: [
+          {
+            id: 'section-1',
+            key: 'overview',
+            title: 'Overview',
+            content: 'Ordinary project context.',
+            status: 'complete',
+            order: 0,
+          },
+        ],
+      }),
+    );
+
+    expect(parsed.sections[0]?.agentExportTarget).toBe('none');
+  });
+
   it('preserves the original request exactly, including whitespace and newlines', () => {
     const project = parseProjectBrief(makeProject());
 
@@ -490,6 +509,29 @@ describe('migrateProjectBrief', () => {
       );
       expect((error as Error).message).toMatch(/Update PromptPlanner/);
     }
+  });
+
+  it('migrates version-3 projects and defaults existing sections to no agent export', () => {
+    const legacy: Record<string, unknown> = makeProject({
+      schemaVersion: 3,
+      sections: [
+        {
+          id: 'section-legacy',
+          key: 'legacy-context',
+          title: 'Legacy context',
+          content: 'Preserve this existing text.',
+          status: 'complete',
+          order: 0,
+        },
+      ],
+      consistencyFindings: [],
+    });
+    const migrated = migrateProjectBrief(legacy);
+
+    expect(migrated.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
+    expect(migrated.sections[0]?.content).toBe('Preserve this existing text.');
+    expect(migrated.sections[0]?.agentExportTarget).toBe('none');
+    expect(migrated.consistencyFindings).toEqual([]);
   });
 
   it('migrates version-2 projects with archive metadata and initializes consistency findings', () => {

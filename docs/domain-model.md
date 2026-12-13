@@ -1,6 +1,6 @@
 # ProjectBrief domain model
 
-- **Schema version:** 3
+- **Schema version:** 4
 - **Status:** Initial implementation
 - **Implementation:** `src/domain/project/project.schema.ts`
 
@@ -24,7 +24,7 @@ Do not use generated Markdown as the application's internal source of truth.
 | `taskCategory` | General task category |
 | `originalRequest` | Exact, immutable initial user input |
 | `summary` | Optional project-level interpretation |
-| `sections` | Ordered specification sections |
+| `sections` | Ordered specification sections, each with an explicit agent-export purpose (`none`, `repository_instructions`, or `agent_skill`) |
 | `requirements` | Explicit or proposed statements of scope |
 | `questions` | Clarifications presented to the user |
 | `decisions` | Alternatives and user-selected outcomes |
@@ -129,3 +129,14 @@ Never guess the shape of an unversioned project or silently discard unknown fiel
 PP-006 exposes the section, requirement, and assumption records through the manual workspace. User-entered requirements are created with `provenance: user` and `status: accepted`; AI-originated requirements stay `proposed` until a user-only status command accepts, rejects, or defers them. Editing requirement wording retains the first previous wording in `originalText`.
 
 Assumptions are a separate entity from requirements. A newly recorded user assumption has `provenance: user` and `status: unconfirmed`; confirming it is an explicit user action. Open items are a derived view, not a new persisted collection: it includes proposed/deferred requirements, open/deferred questions, pending/deferred decisions, and unconfirmed/deferred assumptions.
+
+
+## Agent export purpose (schema version 4)
+
+Each section has `agentExportTarget`, defaulting to `none`. This is explicit user-authored metadata, not inferred from a section title or content:
+
+- `none`: ordinary specification material; never included in agent-specific files.
+- `repository_instructions`: when the section is complete and has content, include it under its own heading in `AGENTS.md`.
+- `agent_skill`: when the section is complete and has content plus a valid description, export it as `skills/<section-key>/SKILL.md`.
+
+Older schema versions migrate without changing their section content and default every section to `none`. This intentionally avoids retroactively turning existing brief material into instructions. The section key is the skill directory/name; the description supplies the Agent Skills `description` field. Name and description constraints are validated before export. Incomplete or invalid designated sections are omitted and listed as export issues.

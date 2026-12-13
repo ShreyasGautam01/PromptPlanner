@@ -76,7 +76,9 @@ The Clarifications panel displays saved questions in priority order. It supports
 
 The consistency review panel presents versioned model findings only after a preview and explicit save. The application validates that each finding links to existing accepted requirements or decided decisions; it fingerprints the referenced entity snapshots and removes duplicates against prior findings. Findings remain open until a user records a resolution note or defers them with an optional note. A resolved finding requires a note. The consistency checker is read-only and never rewrites requirements or decisions.
 
-The software specification compiler parses one `ProjectBrief` snapshot and creates `PROMPT.md`, `SPECIFICATION.md`, `DECISIONS.md`, `ACCEPTANCE.md`, `TASKS.md`, and `brief.json` from that normalized snapshot. The Markdown artifacts include the same source revision; requirement IDs are carried through the specification, acceptance checks, and implementation tasks. Draft acceptance checks are derived verbatim from accepted requirements and remain unverified because the current model does not store test methods or results. The task backlog is a traceability scaffold, not a sprint plan; owners, estimates, and dependencies are not invented. A dependency-free ZIP writer packages the six files without mutating the project.
+The software specification compiler parses one `ProjectBrief` snapshot and creates `PROMPT.md`, `SPECIFICATION.md`, `DECISIONS.md`, `ACCEPTANCE.md`, `TASKS.md`, and `brief.json` from that normalized snapshot. The Markdown artifacts include the same source revision; requirement IDs are carried through the specification, acceptance checks, and implementation tasks. Draft acceptance checks are derived verbatim from accepted requirements and remain unverified because the current model does not store test methods or results. The task backlog is a traceability scaffold, not a sprint plan; owners, estimates, and dependencies are not invented.
+
+Agent-facing exports are compiled separately from the same snapshot. A section's explicit `agentExportTarget` selects `repository_instructions` or `agent_skill`; the default `none` prevents ordinary brief content from entering agent instructions. Only complete, non-empty sections are eligible. Repository instructions become `AGENTS.md`; reusable workflows become `skills/<name>/SKILL.md` with validated Agent Skills metadata; accepted requirements produce separate `tasks/AC-###-*.md` task prompts. Task prompts use the acceptance ID sequence from the package compiler and include only directly linked decisions, questions, assumptions, and references. These formats are intentionally not interchangeable. The ZIP writer packages the combined output without mutating the project.
 
 
 ### Application layer
@@ -91,7 +93,7 @@ Coordinates use cases:
 - edit and explicitly approve AI-proposed wording;
 - accept/reject/edit a proposal;
 - run consistency check;
-- compile/export project and deterministic software specification package.
+- compile/export project, deterministic software specification package, and opt-in agent-facing files.
 
 Use cases should receive dependencies through interfaces so tests can substitute fake providers and persistence.
 

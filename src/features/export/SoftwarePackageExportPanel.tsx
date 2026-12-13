@@ -4,6 +4,7 @@ import {
   compileSoftwareSpecificationPackage,
   createSoftwareSpecificationZip,
 } from '../../compiler/software-package';
+import { compileAgentInstructionExports } from '../../compiler/agent-instruction-exports';
 
 interface SoftwarePackageExportPanelProps {
   project: ProjectBrief;
@@ -22,6 +23,11 @@ function createArchiveFileName(title: string): string {
 
 export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPanelProps) {
   const compiled = useMemo(() => compileSoftwareSpecificationPackage(project), [project]);
+  const agentExports = useMemo(() => compileAgentInstructionExports(project), [project]);
+  const packageFiles = useMemo(
+    () => ({ ...compiled.files, ...agentExports.files }),
+    [compiled.files, agentExports.files],
+  );
   const [downloadMessage, setDownloadMessage] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
@@ -30,7 +36,7 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
     setDownloadError(null);
 
     try {
-      const archive = createSoftwareSpecificationZip(compiled.files);
+      const archive = createSoftwareSpecificationZip(packageFiles);
       const archiveBuffer = archive.slice().buffer as ArrayBuffer;
       const blob = new Blob([archiveBuffer], { type: 'application/zip' });
       const objectUrl = URL.createObjectURL(blob);
@@ -64,13 +70,14 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
       </div>
 
       <p className="workspace-copy">
-        Generate the planning documents and canonical project data together. Every file below is
-        compiled from the same validated project snapshot; the package does not call an AI model or
-        change the project.
+        Generate planning documents, repository-specific instructions, reusable skills, and
+        requirement-level task prompts from the same validated project snapshot. Optional agent
+        files are included only when their source sections are explicitly designated and complete;
+        the package does not call an AI model or change the project.
       </p>
 
       <div className="software-package-file-list" aria-label="Files included in package">
-        {Object.entries(compiled.files).map(([fileName, content]) => (
+        {Object.entries(packageFiles).map(([fileName, content]) => (
           <div className="software-package-file" key={fileName}>
             <span>{fileName}</span>
             <span>{content.length.toLocaleString()} characters</span>
@@ -78,6 +85,14 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
         ))}
       </div>
 
+      {agentExports.issues.length > 0 && (
+        <div className="workspace-hint" role="status" aria-label="Agent export validation">
+          <strong>Agent exports need attention</strong>
+          <ul>
+            {agentExports.issues.map((issue) => <li key={issue}>{issue}</li>)}
+          </ul>
+        </div>
+      )}
       <div className="workspace-actions software-package-actions">
         <button className="button button-primary" onClick={handleDownload} type="button">
           Download software package (.zip)
@@ -97,7 +112,7 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
 
       <details className="software-package-preview">
         <summary>Preview all generated files</summary>
-        {Object.entries(compiled.files).map(([fileName, content]) => (
+        {Object.entries(packageFiles).map(([fileName, content]) => (
           <details className="software-package-file-preview" key={fileName}>
             <summary>{fileName}</summary>
             <pre className="markdown-preview">{content}</pre>

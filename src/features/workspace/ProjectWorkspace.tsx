@@ -29,8 +29,10 @@ interface ProjectWorkspaceProps {
 
 type SectionDraft = {
   title: string;
+  description: string;
   content: string;
   status: ProjectSection['status'];
+  agentExportTarget: ProjectSection['agentExportTarget'];
 };
 
 function commandContext(): DomainCommandContext {
@@ -146,8 +148,10 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
     return (
       sectionDrafts[section.id] ?? {
         title: section.title,
+        description: section.description ?? '',
         content: section.content ?? '',
         status: section.status,
+        agentExportTarget: section.agentExportTarget,
       }
     );
   }
@@ -912,6 +916,43 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                       required
                       value={draft.title}
                     />
+                  </div>
+                  <label className="field-label" htmlFor={`section-description-${section.id}`}>
+                    Section description
+                  </label>
+                  <textarea
+                    id={`section-description-${section.id}`}
+                    maxLength={2000}
+                    onChange={(event) =>
+                      updateSectionDraft(section, { description: event.target.value })
+                    }
+                    placeholder="For an Agent Skill, describe what it does and when to use it."
+                    rows={2}
+                    value={draft.description}
+                  />
+                  <div className="form-field">
+                    <label className="field-label" htmlFor={`section-export-target-${section.id}`}>
+                      Agent export purpose
+                    </label>
+                    <select
+                      id={`section-export-target-${section.id}`}
+                      onChange={(event) =>
+                        updateSectionDraft(section, {
+                          agentExportTarget: event.target.value as ProjectSection['agentExportTarget'],
+                        })
+                      }
+                      value={draft.agentExportTarget}
+                    >
+                      <option value="none">Do not include in agent exports</option>
+                      <option value="repository_instructions">Repository-specific instructions (AGENTS.md)</option>
+                      <option value="agent_skill">Reusable workflow (Agent Skill / SKILL.md)</option>
+                    </select>
+                    {draft.agentExportTarget === 'agent_skill' && (
+                      <p className="workspace-hint">
+                        Complete this section and provide a description of what the workflow does
+                        and when an agent should use it. Its section key becomes the skill name.
+                      </p>
+                    )}
                   </div>
                   <label className="field-label" htmlFor={`section-content-${section.id}`}>
                     Section content
