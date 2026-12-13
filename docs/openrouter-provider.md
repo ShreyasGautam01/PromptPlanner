@@ -38,6 +38,8 @@ The adapter only offers text models whose catalog metadata includes the `structu
 - the operation's JSON Schema in `response_format` using `type: json_schema` and `strict: true`;
 - `provider.require_parameters: true`, so routing fails rather than silently choosing an endpoint that ignores the structured-output requirement.
 
+The three PromptPlanner operation schemas contain optional properties. For strict mode, the adapter adds those properties to the JSON Schema `required` array and allows `null` for the fields that were optional. It removes those optional `null` values from parsed object properties before returning the response to the application. The operation-specific Zod schema remains unchanged and is still the final validator. This isolates OpenRouter's strict-mode representation from the application's domain and operation contracts.
+
 Catalog pricing is displayed as USD per million input/output tokens when provided by OpenRouter. Pricing and provider availability can change. Check the current model page and provider policy before using a model; PromptPlanner does not promise that a model is free.
 
 ## Hosted-data disclosure
@@ -68,7 +70,7 @@ The adapter maps common provider outcomes to normalized errors:
 | 429 | Rate limited |
 | 502 / 503 / 5xx | Upstream provider or service unavailable |
 
-When OpenRouter provides a numeric `Retry-After` header, PromptPlanner includes the wait guidance in the normalized error. It does not automatically retry billable generations. Retry manually after addressing the cause; some 402 spending-limit errors will not recover by waiting.
+When OpenRouter provides a `Retry-After` header in seconds or HTTP-date form, PromptPlanner includes the wait guidance in the normalized error. It does not automatically retry billable generations. Retry manually after addressing the cause; some 402 spending-limit errors will not recover by waiting.
 
 Requests are non-streaming because the existing provider contract returns complete validated objects. The cancel action aborts the browser fetch and stops PromptPlanner from waiting for a result. OpenRouter notes that cancellation of a non-streaming request may not stop upstream generation or prevent charges; do not treat cancellation as a billing guarantee.
 
