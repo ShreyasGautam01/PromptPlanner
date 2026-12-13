@@ -151,7 +151,9 @@ function errorForHttpStatus(response: Response): ModelProviderError {
       'rate_limited',
       'OpenRouter rate-limited this request.' +
         retryHint +
-        (retryHint ? '' : ' Wait before retrying; repeated immediate requests may continue to fail.'),
+        (retryHint
+          ? ''
+          : ' Wait before retrying; repeated immediate requests may continue to fail.'),
       { providerId: OPENROUTER_PROVIDER_ID, retryable: true },
     );
   }
@@ -183,8 +185,7 @@ function errorForHttpStatus(response: Response): ModelProviderError {
   if (response.status === 502 || response.status === 503 || response.status >= 500) {
     return new ModelProviderError(
       'unavailable',
-      'OpenRouter or the selected upstream model provider is temporarily unavailable.' +
-        retryHint,
+      'OpenRouter or the selected upstream model provider is temporarily unavailable.' + retryHint,
       { providerId: OPENROUTER_PROVIDER_ID, retryable: true },
     );
   }
@@ -303,8 +304,9 @@ function omitOptionalNullProperties(value: unknown, schema: JsonSchema): unknown
     if (item === null && isRecord(propertySchema) && !required.has(key)) {
       continue;
     }
-    output[key] =
-      isRecord(propertySchema) ? omitOptionalNullProperties(item, propertySchema) : item;
+    output[key] = isRecord(propertySchema)
+      ? omitOptionalNullProperties(item, propertySchema)
+      : item;
   }
 
   return output;
