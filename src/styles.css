@@ -1395,7 +1395,6 @@ textarea:focus,
   text-underline-offset: 2px;
 }
 
-
 .ollama-endpoint-field,
 .ollama-model-field {
   min-width: 0;
