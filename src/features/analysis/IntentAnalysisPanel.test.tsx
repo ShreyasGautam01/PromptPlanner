@@ -365,6 +365,29 @@ describe('IntentAnalysisPanel', () => {
       }),
     ]);
   });
+  it('clears the hosted API key when switching back to the local provider', () => {
+    render(<IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={async () => true} />);
+    fireEvent.change(screen.getByLabelText('Model provider'), {
+      target: { value: 'openrouter' },
+    });
+    fireEvent.change(screen.getByLabelText('OpenRouter API key'), {
+      target: { value: 'sk-or-v1-' + 'c'.repeat(64) },
+    });
+    expect(screen.getByLabelText('OpenRouter API key')).toHaveValue(
+      'sk-or-v1-' + 'c'.repeat(64),
+    );
+
+    fireEvent.change(screen.getByLabelText('Model provider'), {
+      target: { value: 'ollama' },
+    });
+    expect(screen.queryByLabelText('OpenRouter API key')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Model provider'), {
+      target: { value: 'openrouter' },
+    });
+    expect(screen.getByLabelText('OpenRouter API key')).toHaveValue('');
+  });
+
   it('uses OpenRouter only after hosted-data acknowledgement and keeps the API key out of storage', async () => {
     const apiKey = 'sk-or-v1-' + 'b'.repeat(64);
     const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
