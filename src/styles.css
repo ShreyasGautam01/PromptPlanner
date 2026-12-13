@@ -1355,6 +1355,47 @@ textarea:focus,
   gap: 12px;
 }
 
+.provider-selector-field {
+  max-width: 360px;
+  margin-bottom: 14px;
+}
+
+.openrouter-disclosure {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 13px 14px;
+  border: 1px solid #dfe3da;
+  border-radius: 9px;
+  background: #f8f9f5;
+}
+
+.openrouter-disclosure p {
+  margin: 0;
+}
+
+.openrouter-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.openrouter-consent input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  accent-color: #526f58;
+}
+
+.openrouter-disclosure a {
+  color: #385d48;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+
 .ollama-endpoint-field,
 .ollama-model-field {
   min-width: 0;
