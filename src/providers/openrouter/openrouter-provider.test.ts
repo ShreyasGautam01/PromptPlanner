@@ -182,7 +182,7 @@ describe('OpenRouterModelProvider', () => {
 
     expect(schema['required']).toEqual(['name', 'details']);
     expect((schema['properties'] as Record<string, unknown>)['details']).toEqual({
-      type: 'object',
+      type: ['object', 'null'],
       properties: {
         enabled: { type: 'boolean' },
         note: { type: ['string', 'null'] },
