@@ -177,15 +177,17 @@ function compileRepositoryInstructions(project: ProjectBrief, sections: ProjectS
   return lines.join('\n').trimEnd() + '\n';
 }
 
-function linkedDecisions(project: ProjectBrief, requirementId: string) {
-  return project.decisions.filter((item) => item.relatedRequirementIds.includes(requirementId));
+function linkedDecisions(project: ProjectBrief, requirement: ProjectRequirement) {
+  return project.decisions.filter(
+    (item) =>
+      item.relatedRequirementIds.includes(requirement.id) || requirement.decisionId === item.id,
+  );
 }
 
-function linkedQuestions(project: ProjectBrief, requirementId: string) {
+function linkedQuestions(project: ProjectBrief, requirement: ProjectRequirement) {
   return project.questions.filter(
     (item) =>
-      item.relatedRequirementIds.includes(requirementId) &&
-      (item.status === 'open' || item.status === 'deferred'),
+      item.relatedRequirementIds.includes(requirement.id) || requirement.questionId === item.id,
   );
 }
 
@@ -235,7 +237,7 @@ function compileTaskPrompt(
     );
   }
 
-  const decisions = linkedDecisions(project, requirement.id);
+  const decisions = linkedDecisions(project, requirement);
   if (decisions.length > 0) {
     lines.push('', '## Directly linked decisions');
     for (const decision of decisions) {
@@ -247,6 +249,7 @@ function compileTaskPrompt(
           ' · ' +
           (decision.status === 'decided' ? 'Approved' : 'Unresolved'),
         textBlock(decision.question),
+        textBlock('Context: ' + decision.context),
         textBlock(
           decision.status === 'decided'
             ? 'Approved selection: ' +
@@ -254,16 +257,52 @@ function compileTaskPrompt(
             : 'No selection is approved. Resolve this decision with the user before making a dependent choice.',
         ),
       );
+      if (selected?.description) lines.push(textBlock('Selected option details: ' + selected.description));
       if (decision.rationale) lines.push(textBlock('Rationale: ' + decision.rationale));
+      if (decision.status !== 'decided') {
+        lines.push('Available options (not approved):');
+        for (const option of decision.options) {
+          lines.push('- ' + textBlock(option.label + ' — ' + option.description));
+        }
+      }
     }
   }
 
-  const questions = linkedQuestions(project, requirement.id);
+  const questions = linkedQuestions(project, requirement);
   if (questions.length > 0) {
-    lines.push('', '## Directly linked unresolved questions');
+    lines.push('', '## Directly linked clarifications');
     for (const question of questions) {
-      lines.push('', '- **' + headingText(question.id) + '** — ' + textBlock(question.prompt));
-      lines.push('  - Why it matters: ' + textBlock(question.whyItMatters));
+      lines.push(
+        '',
+        '### ' + headingText(question.id) + ' · ' + question.status,
+        textBlock(question.prompt),
+        textBlock('Why it matters: ' + question.whyItMatters),
+      );
+
+      if (question.status === 'answered' && question.response) {
+        const selectedOptions = (question.response.selectedOptionIds ?? [])
+          .map((optionId) => question.options.find((option) => option.id === optionId))
+          .filter((option) => option !== undefined);
+        if (selectedOptions.length > 0) {
+          lines.push(
+            textBlock(
+              'User-selected options: ' +
+                selectedOptions
+                  .map((option) => option.label + (option.description ? ' — ' + option.description : ''))
+                  .join('; '),
+            ),
+          );
+        }
+        if (question.response.text) {
+          lines.push(textBlock('User response: ' + question.response.text));
+        }
+      } else if (question.status === 'skipped') {
+        lines.push('The user intentionally skipped this clarification. Do not invent an answer.');
+      } else {
+        lines.push(
+          'No answer is approved. Resolve this question with the user only if it blocks implementation.',
+        );
+      }
     }
   }
 
