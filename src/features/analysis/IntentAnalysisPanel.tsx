@@ -135,8 +135,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       return false;
     }
   })();
-  const providerIsConnected =
-    providerKind === 'ollama' ? endpointIsConnected : openRouterConnected;
+  const providerIsConnected = providerKind === 'ollama' ? endpointIsConnected : openRouterConnected;
   const isBusy =
     isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency || isSaving;
 
@@ -285,7 +284,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     }
 
     if (providerKind === 'openrouter' && !hostedDisclosureAccepted) {
-      setErrorMessage('Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.');
+      setErrorMessage(
+        'Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.',
+      );
       return;
     }
 
@@ -328,7 +329,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     }
 
     if (providerKind === 'openrouter' && !hostedDisclosureAccepted) {
-      setErrorMessage('Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.');
+      setErrorMessage(
+        'Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.',
+      );
       return;
     }
 
@@ -432,7 +435,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     }
 
     if (providerKind === 'openrouter' && !hostedDisclosureAccepted) {
-      setErrorMessage('Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.');
+      setErrorMessage(
+        'Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.',
+      );
       return;
     }
 
@@ -578,7 +583,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
 
       <p className="workspace-copy">
         Choose a local or hosted provider, discover compatible models, and generate a structured
-        interpretation. Manual editing, local persistence, and exports remain available without either provider.
+        interpretation. Manual editing, local persistence, and exports remain available without
+        either provider.
       </p>
 
       <div className="form-field provider-selector-field">
@@ -630,7 +636,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
               value={openRouterApiKey}
             />
             <span className="workspace-hint">
-              Held in this page's memory only. It is not saved to localStorage, IndexedDB, project exports, or source files.
+              Held in this page's memory only. It is not saved to localStorage, IndexedDB, project
+              exports, or source files.
             </span>
           </div>
         )}
@@ -638,9 +645,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
           className="button button-quiet ollama-connect-button"
           disabled={
             isBusy ||
-            (providerKind === 'ollama'
-              ? !preferences.endpoint.trim()
-              : !openRouterApiKey.trim())
+            (providerKind === 'ollama' ? !preferences.endpoint.trim() : !openRouterApiKey.trim())
           }
           onClick={() => void handleCheckConnection()}
           type="button"
@@ -666,9 +671,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
             disabled={
               !providerIsConnected ||
               isBusy ||
-              (providerKind === 'ollama'
-                ? models.length === 0
-                : openRouterModels.length === 0)
+              (providerKind === 'ollama' ? models.length === 0 : openRouterModels.length === 0)
             }
             onChange={(event) => updateModel(event.target.value)}
             value={selectedModel}
@@ -749,9 +752,11 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
             OpenRouter is a hosted service. Running intent analysis sends the original request and
             workflow/category metadata. Gap and consistency analysis send their scoped project
             context. OpenRouter routes requests to upstream model providers; their logging,
-            retention, and training practices can differ. Review the
-            {' '}<a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">OpenRouter privacy policy</a>
-            {' '}and the selected provider's data policy before sending content.
+            retention, and training practices can differ. Review the{' '}
+            <a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">
+              OpenRouter privacy policy
+            </a>{' '}
+            and the selected provider's data policy before sending content.
           </p>
           <label className="openrouter-consent" htmlFor="openrouter-hosted-consent">
             <input
@@ -767,9 +772,10 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
             </span>
           </label>
           <p className="workspace-hint">
-            The API key remains in page memory only, but browser-side code cannot provide server-side
-            secret isolation. Use a key with a spending limit, and clear it when finished. A cancelled
-            non-streaming request may still complete upstream and incur charges.
+            The API key remains in page memory only, but browser-side code cannot provide
+            server-side secret isolation. Use a key with a spending limit, and clear it when
+            finished. A cancelled non-streaming request may still complete upstream and incur
+            charges.
           </p>
         </div>
       ) : (
@@ -785,11 +791,11 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       {providerKind === 'ollama' &&
         !isLoopbackOllamaEndpoint(preferences.endpoint) &&
         preferences.endpoint.trim() !== '' && (
-        <p className="ollama-remote-warning" role="note">
-          This is not a loopback address. Analysis content will be sent to the configured remote
-          endpoint; use it only when you trust and control that destination.
-        </p>
-      )}
+          <p className="ollama-remote-warning" role="note">
+            This is not a loopback address. Analysis content will be sent to the configured remote
+            endpoint; use it only when you trust and control that destination.
+          </p>
+        )}
 
       {errorMessage && (
         <p className="export-feedback export-feedback-error" role="alert">
