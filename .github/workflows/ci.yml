@@ -25,11 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Temporary Prettier diff diagnostic
-        run: |
-          npx prettier src/features/analysis/IntentAnalysisPanel.tsx > /tmp/IntentAnalysisPanel.formatted.tsx
-          diff -u src/features/analysis/IntentAnalysisPanel.tsx /tmp/IntentAnalysisPanel.formatted.tsx || true
-
       - name: Check formatting
         run: npm run format:check
 
