@@ -257,7 +257,8 @@ function compileTaskPrompt(
             : 'No selection is approved. Resolve this decision with the user before making a dependent choice.',
         ),
       );
-      if (selected?.description) lines.push(textBlock('Selected option details: ' + selected.description));
+      if (selected?.description)
+        lines.push(textBlock('Selected option details: ' + selected.description));
       if (decision.rationale) lines.push(textBlock('Rationale: ' + decision.rationale));
       if (decision.status !== 'decided') {
         lines.push('Available options (not approved):');
@@ -288,7 +289,9 @@ function compileTaskPrompt(
             textBlock(
               'User-selected options: ' +
                 selectedOptions
-                  .map((option) => option.label + (option.description ? ' — ' + option.description : ''))
+                  .map(
+            (option) => option.label + (option.description ? ' — ' + option.description : ''),
+          )
                   .join('; '),
             ),
           );
