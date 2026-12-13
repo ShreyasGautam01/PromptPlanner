@@ -291,8 +291,7 @@ function compileTaskPrompt(
                 selectedOptions
                   .map(
                   (option) =>
-                    option.label +
-                    (option.description ? ' — ' + option.description : ''),
+                    option.label + (option.description ? ' — ' + option.description : ''),
                 )
                   .join('; '),
             ),
