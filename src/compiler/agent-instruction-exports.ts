@@ -36,11 +36,11 @@ function escapeMarkdown(value: string): string {
 }
 
 function textBlock(value: string): string {
-  return value.replace(/\\r\\n?/g, '\\n').split('\\n').map(escapeMarkdown).join('  \\n');
+  return value.replace(/\r\n?/g, '\n').split('\n').map(escapeMarkdown).join('  \n');
 }
 
 function headingText(value: string): string {
-  return escapeMarkdown(value.replace(/\\r\\n?/g, ' ').replace(/\\s+/g, ' ').trim());
+  return escapeMarkdown(value.replace(/\r\n?/g, ' ').replace(/\s+/g, ' ').trim());
 }
 
 function safeFence(value: string): string {
@@ -52,14 +52,14 @@ function safeFence(value: string): string {
     longestRun = Math.max(longestRun, currentRun);
   }
   const fence = backtick.repeat(Math.max(3, longestRun + 1));
-  return fence + 'text\\n' + value + '\\n' + fence;
+  return fence + 'text\n' + value + '\n' + fence;
 }
 
 function slug(value: string): string {
   return (
     value
       .normalize('NFKD')
-      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
@@ -74,47 +74,63 @@ function acceptanceId(index: number): string {
 }
 
 function skillNameIsValid(name: string): boolean {
-  return (
-    name.length >= 1 &&
-    name.length <= 64 &&
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)
+  if (name.length < 1 || name.length > 64 || name.startsWith('-') || name.endsWith('-')) {
+    return false;
+  }
+  if (name.includes('--')) return false;
+
+  return Array.from(name).every(
+    (character) =>
+      (character >= 'a' && character <= 'z') ||
+      (character >= '0' && character <= '9') ||
+      character === '-',
   );
 }
 
 /**
  * Validate the exact, deliberately small YAML frontmatter subset emitted by
- * this compiler. Quoting the description as a JSON string is also valid YAML
- * and avoids colons, quotes, or newlines breaking the metadata block.
+ * this compiler. A JSON-quoted scalar is also valid YAML and protects colons,
+ * quotes, and newlines in the user-authored description.
  */
 export function validateAgentSkillFile(filePath: string, content: string): void {
-  const pathMatch = filePath.match(/^skills\\/([^/]+)\\/SKILL\\.md$/);
-  if (!pathMatch) {
+  const pathParts = filePath.split('/');
+  if (
+    pathParts.length !== 3 ||
+    pathParts[0] !== 'skills' ||
+    pathParts[2] !== 'SKILL.md'
+  ) {
     throw new Error('Agent Skill file path must be skills/<name>/SKILL.md.');
   }
 
-  const directoryName = pathMatch[1] ?? '';
-  const frontmatterMatch = content.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---\\r?\\n([\\s\\S]*)$/);
-  if (!frontmatterMatch) {
-    throw new Error('Agent Skill must start with a closed YAML frontmatter block.');
+  const directoryName = pathParts[1] ?? '';
+  const normalizedContent = content.replace(/\r\n/g, '\n');
+  const contentLines = normalizedContent.split('\n');
+  if (contentLines[0] !== '---') {
+    throw new Error('Agent Skill must start with a YAML frontmatter block.');
   }
 
-  const frontmatter = frontmatterMatch[1] ?? '';
-  const body = frontmatterMatch[2] ?? '';
-  const lines = frontmatter.split(/\\r?\\n/);
-  if (lines.length !== 2) {
+  const closingIndex = contentLines.indexOf('---', 1);
+  if (closingIndex < 0) {
+    throw new Error('Agent Skill frontmatter must have a closing delimiter.');
+  }
+
+  const frontmatterLines = contentLines.slice(1, closingIndex);
+  const body = contentLines.slice(closingIndex + 1).join('\n');
+  if (frontmatterLines.length !== 2) {
     throw new Error('Agent Skill frontmatter must contain only the required name and description fields.');
   }
 
-  const nameMatch = lines[0]?.match(/^name: ([^\\r\\n]+)$/);
-  const descriptionMatch = lines[1]?.match(/^description: ("(?:\\\\.|[^"\\\\])*")$/);
-  if (!nameMatch || !descriptionMatch) {
-    throw new Error('Agent Skill frontmatter must contain name and a quoted description.');
+  const nameLine = frontmatterLines[0] ?? '';
+  const descriptionLine = frontmatterLines[1] ?? '';
+  if (!nameLine.startsWith('name: ') || !descriptionLine.startsWith('description: ')) {
+    throw new Error('Agent Skill frontmatter must contain name and description fields in that order.');
   }
 
-  const name = nameMatch[1] ?? '';
+  const name = nameLine.slice('name: '.length);
+  const encodedDescription = descriptionLine.slice('description: '.length);
   let description: unknown;
   try {
-    description = JSON.parse(descriptionMatch[1] ?? '');
+    description = JSON.parse(encodedDescription);
   } catch {
     throw new Error('Agent Skill description is not a valid quoted YAML string.');
   }
@@ -151,7 +167,7 @@ function compileRepositoryInstructions(project: ProjectBrief, sections: ProjectS
     lines.push('', section.content?.trim() ?? '');
   }
 
-  return lines.join('\\n').trimEnd() + '\\n';
+  return lines.join('\n').trimEnd() + '\n';
 }
 
 function linkedDecisions(project: ProjectBrief, requirementId: string) {
@@ -249,7 +265,10 @@ function compileTaskPrompt(
   if (assumptions.length > 0) {
     lines.push('', '## Directly linked assumptions (not requirements)');
     for (const assumption of assumptions) {
-      lines.push('', '- **' + headingText(assumption.id) + ' · ' + assumption.status + '** — ' + textBlock(assumption.statement));
+      lines.push(
+        '',
+        '- **' + headingText(assumption.id) + ' · ' + assumption.status + '** — ' + textBlock(assumption.statement),
+      );
     }
   }
 
@@ -258,7 +277,7 @@ function compileTaskPrompt(
     lines.push('', '## Linked references');
     for (const reference of references) {
       if (reference.kind === 'url') {
-        lines.push('- ' + headingText(reference.label) + ': ' + reference.url);
+        lines.push('- ' + headingText(reference.label) + ': ' + textBlock(reference.url));
       } else if (reference.kind === 'file') {
         lines.push('- ' + headingText(reference.label) + ': ' + textBlock(reference.fileName));
       } else {
@@ -282,11 +301,13 @@ function compileTaskPrompt(
     '- Report changed files, verification performed, and remaining limitations.',
   );
 
-  return lines.join('\\n').trimEnd() + '\\n';
+  return lines.join('\n').trimEnd() + '\n';
 }
 
 /** Compile optional agent exports and per-requirement task prompts from one validated snapshot. */
-export function compileAgentInstructionExports(projectInput: unknown): AgentInstructionExportPackage {
+export function compileAgentInstructionExports(
+  projectInput: unknown,
+): AgentInstructionExportPackage {
   const project = parseProjectBrief(projectInput);
   const files: Record<string, string> = {};
   const issues: string[] = [];
@@ -297,7 +318,11 @@ export function compileAgentInstructionExports(projectInput: unknown): AgentInst
   const eligibleRepositorySections: ProjectSection[] = [];
   for (const section of repositorySections) {
     if (section.status !== 'complete' || !section.content?.trim()) {
-      issues.push('"' + section.title + '" was not added to AGENTS.md because it must be complete and contain instructions.');
+      issues.push(
+        '"' +
+          section.title +
+          '" was not added to AGENTS.md because it must be complete and contain instructions.',
+      );
     } else {
       eligibleRepositorySections.push(section);
     }
@@ -312,18 +337,30 @@ export function compileAgentInstructionExports(projectInput: unknown): AgentInst
   const usedSkillNames = new Set<string>();
   for (const section of skillSections) {
     if (section.status !== 'complete' || !section.content?.trim()) {
-      issues.push('"' + section.title + '" was not exported as an Agent Skill because it must be complete and contain workflow instructions.');
+      issues.push(
+        '"' +
+          section.title +
+          '" was not exported as an Agent Skill because it must be complete and contain workflow instructions.',
+      );
       continue;
     }
 
     const name = section.key;
     const filePath = 'skills/' + name + '/SKILL.md';
     if (!section.description?.trim()) {
-      issues.push('"' + section.title + '" was not exported as an Agent Skill because its description is missing.');
+      issues.push(
+        '"' + section.title + '" was not exported as an Agent Skill because its description is missing.',
+      );
       continue;
     }
     if (usedSkillNames.has(name)) {
-      issues.push('"' + section.title + '" was not exported because another section already uses the Agent Skill name "' + name + '".');
+      issues.push(
+        '"' +
+          section.title +
+          '" was not exported because another section already uses the Agent Skill name "' +
+          name +
+          '".',
+      );
       continue;
     }
 
@@ -337,7 +374,7 @@ export function compileAgentInstructionExports(projectInput: unknown): AgentInst
       '',
       section.content.trim(),
       '',
-    ].join('\\n');
+    ].join('\n');
 
     try {
       validateAgentSkillFile(filePath, skillFile);
@@ -345,7 +382,9 @@ export function compileAgentInstructionExports(projectInput: unknown): AgentInst
       usedSkillNames.add(name);
     } catch (error) {
       issues.push(
-        '"' + section.title + '" was not exported as an Agent Skill: ' +
+        '"' +
+          section.title +
+          '" was not exported as an Agent Skill: ' +
           (error instanceof Error ? error.message : 'frontmatter validation failed.'),
       );
     }
