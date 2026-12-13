@@ -365,4 +365,89 @@ describe('IntentAnalysisPanel', () => {
       }),
     ]);
   });
+  it('uses OpenRouter only after hosted-data acknowledgement and keeps the API key out of storage', async () => {
+    const apiKey = 'sk-or-v1-' + 'b'.repeat(64);
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/api/v1/models/user')) {
+        return new Response(
+          JSON.stringify({
+            data: [
+              {
+                id: 'test/structured-model',
+                name: 'Test Structured Model',
+                context_length: 64000,
+                supported_parameters: ['structured_outputs', 'response_format'],
+                architecture: { output_modalities: ['text'] },
+                pricing: { prompt: '0.000001', completion: '0.000002' },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.endsWith('/api/v1/chat/completions')) {
+        return new Response(
+          JSON.stringify({
+            model: 'test/structured-model',
+            choices: [
+              {
+                finish_reason: 'stop',
+                message: { role: 'assistant', content: JSON.stringify(intentAnalysis) },
+              },
+            ],
+            usage: { prompt_tokens: 40, completion_tokens: 25 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      void init;
+      throw new Error('Unexpected OpenRouter request.');
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const onSave = vi.fn(async () => true);
+
+    render(<IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText('Model provider'), {
+      target: { value: 'openrouter' },
+    });
+    fireEvent.change(screen.getByLabelText('OpenRouter API key'), {
+      target: { value: apiKey },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+
+    expect(await screen.findByText(/connected to openrouter/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Available structured-output model')).toHaveValue(
+      'test/structured-model',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/acknowledge the hosted-data disclosure/i);
+    expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith('/api/v1/chat/completions'))).toHaveLength(0);
+
+    fireEvent.click(
+      screen.getByLabelText(
+        /I understand that this operation sends project content from this browser to OpenRouter/i,
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
+
+    expect(await screen.findByText('Review before adding to the brief')).toBeInTheDocument();
+    expect(screen.getByText(intentAnalysis.summary)).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+
+    const chatCall = fetcher.mock.calls.find(([url]) =>
+      String(url).endsWith('/api/v1/chat/completions'),
+    );
+    expect(chatCall).toBeDefined();
+    const requestBody = JSON.parse(String(chatCall?.[1]?.body)) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    expect(requestBody.messages.at(-1)?.content).toContain('Build a small local-first study planner.');
+    expect(window.localStorage.getItem('promptplanner.ollama.preferences.v1') ?? '').not.toContain(apiKey);
+    expect(JSON.stringify(window.localStorage)).not.toContain(apiKey);
+  });
+
 });
