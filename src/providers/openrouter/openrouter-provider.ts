@@ -280,20 +280,34 @@ function makeNullableSchema(schema: Record<string, unknown>): Record<string, unk
   return { anyOf: [schema, { type: 'null' }] };
 }
 
-function omitNullObjectProperties(value: unknown): unknown {
+function omitOptionalNullProperties(value: unknown, schema: JsonSchema): unknown {
   if (Array.isArray(value)) {
-    return value.map(omitNullObjectProperties);
+    return value.map((item) =>
+      isRecord(schema.items) ? omitOptionalNullProperties(item, schema.items) : item,
+    );
   }
 
-  if (!isRecord(value)) {
+  if (!isRecord(value) || !isRecord(schema.properties)) {
     return value;
   }
 
-  return Object.fromEntries(
-    Object.entries(value)
-      .filter(([, item]) => item !== null)
-      .map(([key, item]) => [key, omitNullObjectProperties(item)]),
+  const required = new Set(
+    Array.isArray(schema.required)
+      ? schema.required.filter((item): item is string => typeof item === 'string')
+      : [],
   );
+  const output: Record<string, unknown> = {};
+
+  for (const [key, item] of Object.entries(value)) {
+    const propertySchema = schema.properties[key];
+    if (item === null && isRecord(propertySchema) && !required.has(key)) {
+      continue;
+    }
+    output[key] =
+      isRecord(propertySchema) ? omitOptionalNullProperties(item, propertySchema) : item;
+  }
+
+  return output;
 }
 
 /**
@@ -463,7 +477,7 @@ export class OpenRouterModelProvider implements ModelProvider {
 
       let output: unknown;
       try {
-        output = omitNullObjectProperties(JSON.parse(content));
+        output = omitOptionalNullProperties(JSON.parse(content), request.outputSchema);
       } catch (error) {
         throw new ModelProviderError(
           'invalid_response',
