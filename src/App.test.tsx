@@ -290,9 +290,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add section' }));
 
     await screen.findByRole('heading', { name: 'Review workflow' });
-    expect(
-      screen.getByLabelText('Files included in package'),
-    ).not.toHaveTextContent('skills/review-workflow/SKILL.md');
+    expect(screen.getByLabelText('Files included in package')).not.toHaveTextContent(
+      'skills/review-workflow/SKILL.md',
+    );
 
     fireEvent.change(screen.getByLabelText('Section description'), {
       target: {
@@ -312,9 +312,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save section' }));
 
     expect(await screen.findByText('Workspace changes saved locally.')).toBeInTheDocument();
-    expect(
-      screen.getByLabelText('Files included in package'),
-    ).toHaveTextContent('skills/review-workflow/SKILL.md');
+    expect(screen.getByLabelText('Files included in package')).toHaveTextContent(
+      'skills/review-workflow/SKILL.md',
+    );
   });
 
   it('adds a user requirement and edits its wording without losing the original text', async () => {
