@@ -125,6 +125,91 @@ describe('compileAgentInstructionExports', () => {
     ]);
   });
 
+  it('includes answered clarifications and decisions linked directly from an accepted requirement', () => {
+    const base = makeProject();
+    const requirementId = 'requirement-local-data';
+    const project = parseProjectBrief({
+      ...base,
+      requirements: base.requirements.map((requirement) =>
+        requirement.id === requirementId
+          ? {
+              ...requirement,
+              questionId: 'question-storage-location',
+              decisionId: 'decision-browser-storage',
+            }
+          : requirement,
+      ),
+      questions: [
+        {
+          id: 'question-storage-location',
+          prompt: 'Where must study data be stored?',
+          whyItMatters: 'The storage location determines the privacy boundary.',
+          responseType: 'single_choice',
+          status: 'answered',
+          priority: { impact: 5, uncertainty: 4, dependency: 3 },
+          options: [
+            {
+              id: 'option-device-only',
+              label: 'On this device only',
+              description: 'Do not send study data to a remote service.',
+              tradeoffs: [],
+            },
+            {
+              id: 'option-cloud',
+              label: 'Cloud synchronized',
+              description: 'Allow remote storage and synchronization.',
+              tradeoffs: [],
+            },
+          ],
+          response: {
+            selectedOptionIds: ['option-device-only'],
+            answeredAt: timestamp,
+          },
+          relatedRequirementIds: [],
+          createdAt: timestamp,
+        },
+      ],
+      decisions: [
+        {
+          id: 'decision-browser-storage',
+          question: 'Which browser persistence mechanism should be used?',
+          context: 'The first release must work locally without a backend.',
+          status: 'decided',
+          options: [
+            {
+              id: 'option-indexeddb',
+              label: 'IndexedDB',
+              description: 'Structured browser storage suitable for larger records.',
+              advantages: ['Supports structured records'],
+              disadvantages: ['Requires asynchronous access'],
+            },
+            {
+              id: 'option-localstorage',
+              label: 'localStorage',
+              description: 'Simple synchronous key-value browser storage.',
+              advantages: ['Simple API'],
+              disadvantages: ['String-only values and smaller practical capacity'],
+            },
+          ],
+          selectedOptionId: 'option-indexeddb',
+          decidedAt: timestamp,
+          relatedRequirementIds: [],
+        },
+      ],
+    });
+
+    const result = compileAgentInstructionExports(project);
+    const taskPath = Object.keys(result.files).find((path) => path.startsWith('tasks/'));
+    const taskPrompt = taskPath ? result.files[taskPath] : '';
+
+    expect(taskPrompt).toContain('## Directly linked clarifications');
+    expect(taskPrompt).toContain('On this device only');
+    expect(taskPrompt).toContain('Do not send study data to a remote service.');
+    expect(taskPrompt).toContain('## Directly linked decisions');
+    expect(taskPrompt).toContain('IndexedDB');
+    expect(taskPrompt).toContain('Structured browser storage suitable for larger records.');
+  });
+
   it('uses identical acceptance IDs and task prompt IDs for the accepted-requirement order', () => {
     const project = makeProject();
     const result = compileAgentInstructionExports(project);
