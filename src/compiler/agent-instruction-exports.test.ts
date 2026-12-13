@@ -112,7 +112,7 @@ describe('compileAgentInstructionExports', () => {
     const taskPrompt =
       result.files['tasks/AC-001-all-study-data-must-remain-on-this-device.md'] ?? '';
     expect(taskPrompt).toContain('# Implementation task prompt: AC-001');
-    expect(taskPrompt).toContain('All study data must remain on this device.');
+    expect(taskPrompt).toContain('All study data must remain on this device\\.');
     expect(taskPrompt).toContain('Draft and not yet verified');
     expect(taskPrompt).toContain('Build a local-first study planner.');
     expect(taskPrompt).not.toContain('Consider importing calendar files.');
