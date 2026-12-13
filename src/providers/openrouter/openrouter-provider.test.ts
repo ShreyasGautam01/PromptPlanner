@@ -53,7 +53,9 @@ describe('OpenRouterModelProvider', () => {
   });
 
   it('lists only user-accessible text models advertising structured outputs', async () => {
-    const fetcher = vi.fn(async () => jsonResponse(modelCatalog()));
+    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      jsonResponse(modelCatalog()),
+    );
     const provider = new OpenRouterModelProvider({ apiKey, fetcher });
 
     await expect(provider.listModels()).resolves.toEqual([
@@ -69,12 +71,12 @@ describe('OpenRouterModelProvider', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0] ?? [];
     expect(String(url)).toBe('https://openrouter.ai/api/v1/models/user');
-    expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer ' + apiKey);
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + apiKey);
     expect(init?.credentials).toBe('omit');
   });
 
   it('sends a strict JSON Schema chat completion and parses usage metadata', async () => {
-    const fetcher = vi.fn(async () =>
+    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       jsonResponse({
         model: 'provider/structured-model:provider-x',
         choices: [
@@ -108,7 +110,7 @@ describe('OpenRouterModelProvider', () => {
     expect(String(url)).toBe('https://openrouter.ai/api/v1/chat/completions');
     expect(init?.method).toBe('POST');
     expect(init?.credentials).toBe('omit');
-    expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer ' + apiKey);
+    expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + apiKey);
 
     const body = JSON.parse(String(init?.body)) as {
       model: string;
@@ -207,12 +209,10 @@ describe('OpenRouterModelProvider', () => {
         jsonResponse({ error: { code: 400, message: 'Raw internal detail containing secrets' } }, 400),
     });
 
-    await expect(provider.listModels()).rejects.toMatchObject({
-      code: 'invalid_request',
-    });
-    await expect(provider.listModels()).rejects.not.toThrow(
-      /Raw internal detail|secrets|sk-or-v1-/i,
-    );
+    const failure = await provider.listModels().catch((error: unknown) => error);
+    expect(failure).toMatchObject({ code: 'invalid_request' });
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).not.toMatch(/Raw internal detail|secrets|sk-or-v1-/i);
   });
 
   it('rejects malformed JSON model output as an invalid response', async () => {
