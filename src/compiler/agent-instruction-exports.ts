@@ -289,11 +289,11 @@ function compileTaskPrompt(
             textBlock(
               'User-selected options: ' +
                 selectedOptions
-                      .map(
-                      (option) =>
-                        option.label + (option.description ? ' — ' + option.description : ''),
-                    )
-                    .join('; '),
+                  .map(
+                    (option) =>
+                      option.label + (option.description ? ' — ' + option.description : ''),
+                  )
+                  .join('; '),
             ),
           );
         }
