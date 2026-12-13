@@ -456,7 +456,7 @@ describe('IntentAnalysisPanel', () => {
 
     fireEvent.click(
       screen.getByLabelText(
-        /I understand that this operation sends project content from this browser to OpenRouter/i,
+        /I understand that running analysis sends the relevant project context from this browser to OpenRouter/i,
       ),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
