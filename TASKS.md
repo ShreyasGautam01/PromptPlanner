@@ -170,13 +170,21 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 ## Phase 5 — OpenRouter
 
 ### PP-015 — Add hosted provider adapter
-- [ ] Review current OpenRouter authentication and API documentation before implementation.
-- [ ] Implement model discovery/selection with graceful unavailability.
-- [ ] Handle session-scoped credentials without persistent browser storage.
-- [ ] Add explicit hosted-data disclosure.
-- [ ] Handle rate limits, cancellation, and provider failures.
+- [x] Review current OpenRouter authentication and API documentation before implementation.
+- [x] Implement model discovery/selection with graceful unavailability.
+- [x] Handle session-scoped credentials without persistent browser storage.
+- [x] Add explicit hosted-data disclosure.
+- [x] Handle rate limits, cancellation, and provider failures.
 
-**Acceptance:** User can use hosted inference knowingly; project data remains available if the provider is unavailable.
+**Completed:** Added an optional browser-fetch OpenRouter adapter using the existing provider-neutral `ModelProvider` contract. It authenticates with a user-supplied Bearer key, discovers models available to that key through the user-scoped catalog, and offers text models advertising structured-output support. Generation uses non-streaming Chat Completions with strict JSON Schema and parameter-compatible routing. Because OpenRouter strict mode requires every object property to be required, optional properties are converted to nullable fields at the provider boundary and normalized back before the unchanged operation-specific Zod schema validates the response.
+
+The workspace can select Ollama or OpenRouter for intent analysis, gap analysis, and consistency checking. The API key is held in component/provider memory only; it is not persisted in browser storage, the project model, exports, logs, or source. Switching away from OpenRouter clears it. Model discovery does not send project content. Each hosted analysis requires explicit acknowledgement, and acknowledgement is reset when the provider, key, or model changes. Intent analysis sends the original request and workflow/category metadata; gap and consistency analysis send scoped project context rather than the complete ProjectBrief.
+
+Common authentication, permission, spending-limit/payment, rate-limit, timeout, malformed-response, and upstream failures are normalized without exposing provider response bodies. Numeric or HTTP-date `Retry-After` hints are shown. Generations are not automatically retried, avoiding accidental duplicate billable requests. Caller cancellation aborts the browser request, but cannot guarantee an already-started non-streaming upstream generation or charge stops. Manual editing, local persistence, Ollama, and deterministic export remain available without OpenRouter.
+
+**Acceptance:** User can use hosted inference knowingly; project data remains available if the provider is unavailable. No provider key is persisted, and no hosted request is sent until the user explicitly acknowledges the data disclosure.
+
+**Validation:** Final documentation-inclusive CI [run #49166830214](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49166830214) passed Prettier formatting, TypeScript typecheck, ESLint, 226 tests across 23 files, and the production build.
 
 ## Quality gates
 
