@@ -1,8 +1,8 @@
 # AI provider contract
 
-- **Milestones:** PP-008 through PP-010
-- **Status:** Provider-neutral contract, Ollama HTTP adapter, and versioned gap analysis
-- **Scope:** Complete non-streaming model responses, intent analysis, and prioritized clarification generation
+- **Milestones:** PP-008 through PP-015
+- **Status:** Provider-neutral contract, Ollama HTTP adapter, OpenRouter hosted adapter, and versioned analysis operations
+- **Scope:** Complete non-streaming model responses, local/hosted provider selection, intent analysis, prioritized clarification generation, and consistency review
 
 ## Boundary
 
@@ -141,6 +141,20 @@ The application removes normalized exact duplicates and conservative near-identi
 Saving is separate from generation. The AI-only domain command creates one revision containing the batch as `status: open`; it cannot create answered, skipped, or deferred questions. The existing user-only answer/skip/defer commands remain authoritative. Provider errors, truncated output, schema failures, unknown requirement links, cancellation, and timeout leave canonical project data unchanged.
 
 The operation currently has an application use case, deterministic tests, and a guarded persistence command. The interactive question/answer and wording-review UI is the subsequent PP-011 slice.
+
+## OpenRouter adapter (PP-015)
+
+The adapter lives in `src/providers/openrouter/openrouter-provider.ts` and uses browser `fetch`, without an OpenRouter SDK or other runtime dependency. It validates the documented `sk-or-v1-` API-key format, sends a Bearer credential, discovers the key-scoped catalog using `GET /api/v1/models/user`, and exposes only text models advertising `structured_outputs`.
+
+Generation uses `POST /api/v1/chat/completions` with `stream: false`, the operation's JSON Schema as `response_format.type: json_schema` with `strict: true`, and `provider.require_parameters: true`. This asks OpenRouter to route only to endpoints that support the required request parameters. The adapter parses the chat-completion envelope and JSON content; application use cases still perform authoritative Zod validation.
+
+The API key is held in the React component and adapter instance only. It is not persisted to localStorage, sessionStorage, IndexedDB, project data, exports, source files, or logs. This is session-scoped convenience handling, not server-side secret isolation: browser scripts, extensions, and a compromised deployment can access a key while it is in use. Users should create a dedicated key with a spending limit and should not use an unrestricted personal key in an untrusted deployment.
+
+The workspace requires an explicit hosted-data acknowledgement before intent, gap, or consistency analysis. It resets that acknowledgement when the provider, key, or model changes. Intent analysis sends only the original request and workflow/category metadata. Gap and consistency operations send only their scoped context; they do not automatically upload the complete ProjectBrief. The UI explains that data is routed to OpenRouter and an upstream model provider whose logging, retention, and training policies may differ.
+
+Common HTTP failures are translated to provider-neutral errors: 401 authentication, 402 payment/spending limit, 403 permission denied, 429 rate limited, timeout statuses, invalid requests, and upstream unavailability. A numeric `Retry-After` hint is surfaced when supplied. The adapter does not automatically retry generations, avoiding duplicate billable requests. Cancellation aborts the browser fetch; because generation is non-streaming, it cannot guarantee that upstream processing or billing stops.
+
+No key, prompt content, or model response is logged or included in error messages. An unavailable hosted provider does not block manual editing, IndexedDB persistence, Ollama use, or deterministic export.
 
 ## Intentionally deferred
 
