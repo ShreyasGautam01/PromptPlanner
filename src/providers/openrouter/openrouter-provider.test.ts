@@ -56,9 +56,11 @@ describe('OpenRouterModelProvider', () => {
   });
 
   it('lists only user-accessible text models advertising structured outputs', async () => {
-    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      jsonResponse(modelCatalog()),
-    );
+    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+      expect(_input).toBeDefined();
+      expect(_init).toBeDefined();
+      return jsonResponse(modelCatalog());
+    });
     const provider = new OpenRouterModelProvider({ apiKey, fetcher });
 
     await expect(provider.listModels()).resolves.toEqual([
@@ -79,8 +81,10 @@ describe('OpenRouterModelProvider', () => {
   });
 
   it('sends a strict JSON Schema chat completion and parses usage metadata', async () => {
-    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      jsonResponse({
+    const fetcher = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+      expect(_input).toBeDefined();
+      expect(_init).toBeDefined();
+      return jsonResponse({
         model: 'provider/structured-model:provider-x',
         choices: [
           {
@@ -92,8 +96,8 @@ describe('OpenRouterModelProvider', () => {
           },
         ],
         usage: { prompt_tokens: 42, completion_tokens: 9 },
-      }),
-    );
+      });
+    });
     const provider = new OpenRouterModelProvider({ apiKey, fetcher });
 
     const result = await provider.generate<{ question: string }, { answer: string }>({
