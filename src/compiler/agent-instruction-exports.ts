@@ -217,9 +217,6 @@ function compileTaskPrompt(
     '## Objective',
     textBlock(requirement.text),
     '',
-    '## Project context',
-    project.summary ? textBlock(project.summary) : 'No separate project summary has been recorded.',
-    '',
     '## Original user request',
     safeFence(project.originalRequest),
   ];
