@@ -254,6 +254,23 @@ describe('OpenRouterModelProvider', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('accepts an HTTP-date Retry-After value', async () => {
+    const retryAt = new Date(Date.now() + 30_000).toUTCString();
+    const provider = new OpenRouterModelProvider({
+      apiKey,
+      fetcher: async () =>
+        jsonResponse({ error: { code: 429, message: 'Rate limited' } }, 429, {
+          'Retry-After': retryAt,
+        }),
+    });
+
+    await expect(provider.listModels()).rejects.toMatchObject({
+      code: 'rate_limited',
+      retryable: true,
+      message: expect.stringContaining('Wait until the provider'),
+    });
+  });
+
   it('does not expose raw provider error bodies in normalized messages', async () => {
     const provider = new OpenRouterModelProvider({
       apiKey,
