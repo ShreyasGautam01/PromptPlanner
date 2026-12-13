@@ -204,10 +204,10 @@ describe('compileAgentInstructionExports', () => {
 
     expect(taskPrompt).toContain('## Directly linked clarifications');
     expect(taskPrompt).toContain('On this device only');
-    expect(taskPrompt).toContain('Do not send study data to a remote service.');
+    expect(taskPrompt).toContain('Do not send study data to a remote service\\.');
     expect(taskPrompt).toContain('## Directly linked decisions');
     expect(taskPrompt).toContain('IndexedDB');
-    expect(taskPrompt).toContain('Structured browser storage suitable for larger records.');
+    expect(taskPrompt).toContain('Structured browser storage suitable for larger records\\.');
   });
 
   it('uses identical acceptance IDs and task prompt IDs for the accepted-requirement order', () => {
