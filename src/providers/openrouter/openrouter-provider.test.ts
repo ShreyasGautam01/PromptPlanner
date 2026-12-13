@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  OpenRouterModelProvider,
-  toOpenRouterStrictJsonSchema,
-} from './openrouter-provider';
+import { OpenRouterModelProvider, toOpenRouterStrictJsonSchema } from './openrouter-provider';
 
 const apiKey = 'sk-or-v1-' + 'a'.repeat(64);
 const outputSchema = {
@@ -232,9 +229,11 @@ describe('OpenRouterModelProvider', () => {
           jsonResponse({ error: { code: status, message: 'Sensitive provider detail' } }, status),
       });
 
-      await expect(
-        provider.listModels(),
-      ).rejects.toMatchObject({ code, retryable, providerId: 'openrouter' });
+      await expect(provider.listModels()).rejects.toMatchObject({
+        code,
+        retryable,
+        providerId: 'openrouter',
+      });
     }
   });
 
@@ -275,7 +274,10 @@ describe('OpenRouterModelProvider', () => {
     const provider = new OpenRouterModelProvider({
       apiKey,
       fetcher: async () =>
-        jsonResponse({ error: { code: 400, message: 'Raw internal detail containing secrets' } }, 400),
+        jsonResponse(
+          { error: { code: 400, message: 'Raw internal detail containing secrets' } },
+          400,
+        ),
     });
 
     const failure = await provider.listModels().catch((error: unknown) => error);
