@@ -767,8 +767,8 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
               onChange={(event) => setHostedDisclosureAccepted(event.target.checked)}
             />
             <span>
-              I understand that running analysis sends the relevant project context from this browser to OpenRouter
-              and its selected upstream model provider.
+              I understand that running analysis sends the relevant project context from this browser
+              to OpenRouter and its selected upstream model provider.
             </span>
           </label>
           <p className="workspace-hint">
