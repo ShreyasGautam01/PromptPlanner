@@ -133,10 +133,15 @@ describe('OpenRouterModelProvider', () => {
     };
     expect(body.model).toBe('provider/structured-model');
     expect(body.stream).toBe(false);
-    expect(body.messages).toEqual([
-      { role: 'system', content: 'Return structured content.' },
-      { role: 'user', content: JSON.stringify({ question: 'Is the project ready?' }, null, 2) },
-    ]);
+    expect(body.messages[0]?.role).toBe('system');
+    expect(body.messages[0]?.content).toContain('Return structured content.');
+    expect(body.messages[0]?.content).toContain(
+      'Emit null for optional properties when no value is available.',
+    );
+    expect(body.messages[1]).toEqual({
+      role: 'user',
+      content: JSON.stringify({ question: 'Is the project ready?' }, null, 2),
+    });
     expect(body.response_format).toEqual({
       type: 'json_schema',
       json_schema: {
