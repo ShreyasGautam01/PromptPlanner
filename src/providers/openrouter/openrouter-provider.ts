@@ -391,15 +391,17 @@ export class OpenRouterModelProvider implements ModelProvider {
   private async fetchJson(path: string, init: RequestInit, signal: AbortSignal): Promise<unknown> {
     let response: Response;
     try {
-      response = await this.fetcher(new URL(path.startsWith('/') ? path.slice(1) : path, OPENROUTER_API_BASE), {
-        ...init,
-        signal,
-        credentials: 'omit',
-        headers: {
-          Authorization: 'Bearer ' + this.apiKey,
-          ...init.headers,
+      const headers = new Headers(init.headers);
+      headers.set('Authorization', 'Bearer ' + this.apiKey);
+      response = await this.fetcher(
+        new URL(path.startsWith('/') ? path.slice(1) : path, OPENROUTER_API_BASE),
+        {
+          ...init,
+          signal,
+          credentials: 'omit',
+          headers,
         },
-      });
+      );
     } catch (error) {
       if (signal.aborted) throw error;
       throw new ModelProviderError(
