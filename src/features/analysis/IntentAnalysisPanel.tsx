@@ -164,6 +164,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
 
   function updateProvider(value: ProviderKind) {
     setProviderKind(value);
+    if (value !== 'openrouter') {
+      setOpenRouterApiKey('');
+    }
     setModels([]);
     setConnectedEndpoint('');
     setOpenRouterModels([]);
