@@ -91,7 +91,7 @@ Exit criteria:
 
 ## Phase 5 — Hosted model provider
 
-<badge>Completed · PP-015</badge>
+**Status: Completed · PP-015**
 
 **Goal:** Users can optionally connect a hosted model provider.
 
