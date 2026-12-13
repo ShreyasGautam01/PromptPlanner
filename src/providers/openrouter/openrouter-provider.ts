@@ -216,16 +216,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  */
 export function toOpenRouterStrictJsonSchema(schema: JsonSchema): Record<string, unknown> {
   const result: Record<string, unknown> = { ...schema };
+  const propertySchemas = schema['properties'];
 
-  if (isRecord(schema.properties)) {
+  if (isRecord(propertySchemas)) {
+    const requiredValue = schema['required'];
     const originalRequired = new Set(
-      Array.isArray(schema.required)
-        ? schema.required.filter((item): item is string => typeof item === 'string')
+      Array.isArray(requiredValue)
+        ? requiredValue.filter((item): item is string => typeof item === 'string')
         : [],
     );
     const properties: Record<string, unknown> = {};
 
-    for (const [key, value] of Object.entries(schema.properties)) {
+    for (const [key, value] of Object.entries(propertySchemas)) {
       if (!isRecord(value)) {
         properties[key] = value;
         continue;
@@ -235,9 +237,9 @@ export function toOpenRouterStrictJsonSchema(schema: JsonSchema): Record<string,
       properties[key] = originalRequired.has(key) ? nested : makeNullableSchema(nested);
     }
 
-    result.properties = properties;
-    result.required = Object.keys(properties);
-    result.additionalProperties = false;
+    result['properties'] = properties;
+    result['required'] = Object.keys(properties);
+    result['additionalProperties'] = false;
   }
 
   for (const keyword of ['items', 'contains', 'not', 'if', 'then', 'else'] as const) {
@@ -258,22 +260,25 @@ export function toOpenRouterStrictJsonSchema(schema: JsonSchema): Record<string,
 }
 
 function makeNullableSchema(schema: Record<string, unknown>): Record<string, unknown> {
-  if (Array.isArray(schema.type)) {
+  const schemaType = schema['type'];
+  const schemaEnum = schema['enum'];
+
+  if (Array.isArray(schemaType)) {
     return {
       ...schema,
-      type: schema.type.includes('null') ? schema.type : [...schema.type, 'null'],
-      ...(Array.isArray(schema.enum) && !schema.enum.includes(null)
-        ? { enum: [...schema.enum, null] }
+      type: schemaType.includes('null') ? schemaType : [...schemaType, 'null'],
+      ...(Array.isArray(schemaEnum) && !schemaEnum.includes(null)
+        ? { enum: [...schemaEnum, null] }
         : {}),
     };
   }
 
-  if (typeof schema.type === 'string') {
+  if (typeof schemaType === 'string') {
     return {
       ...schema,
-      type: [schema.type, 'null'],
-      ...(Array.isArray(schema.enum) && !schema.enum.includes(null)
-        ? { enum: [...schema.enum, null] }
+      type: [schemaType, 'null'],
+      ...(Array.isArray(schemaEnum) && !schemaEnum.includes(null)
+        ? { enum: [...schemaEnum, null] }
         : {}),
     };
   }
@@ -282,25 +287,28 @@ function makeNullableSchema(schema: Record<string, unknown>): Record<string, unk
 }
 
 function omitOptionalNullProperties(value: unknown, schema: JsonSchema): unknown {
+  const propertySchemas = schema['properties'];
   if (Array.isArray(value)) {
+    const itemSchema = schema['items'];
     return value.map((item) =>
-      isRecord(schema.items) ? omitOptionalNullProperties(item, schema.items) : item,
+      isRecord(itemSchema) ? omitOptionalNullProperties(item, itemSchema) : item,
     );
   }
 
-  if (!isRecord(value) || !isRecord(schema.properties)) {
+  if (!isRecord(value) || !isRecord(propertySchemas)) {
     return value;
   }
 
+  const requiredValue = schema['required'];
   const required = new Set(
-    Array.isArray(schema.required)
-      ? schema.required.filter((item): item is string => typeof item === 'string')
+    Array.isArray(requiredValue)
+      ? requiredValue.filter((item): item is string => typeof item === 'string')
       : [],
   );
   const output: Record<string, unknown> = {};
 
   for (const [key, item] of Object.entries(value)) {
-    const propertySchema = schema.properties[key];
+    const propertySchema = propertySchemas[key];
     if (item === null && isRecord(propertySchema) && !required.has(key)) {
       continue;
     }
