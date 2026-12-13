@@ -290,7 +290,9 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add section' }));
 
     await screen.findByRole('heading', { name: 'Review workflow' });
-    expect(screen.queryByText('skills/review-workflow/SKILL.md')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('skills/review-workflow/SKILL.md'),
+    ).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Section description'), {
       target: {
@@ -308,7 +310,9 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save section' }));
 
-    expect(await screen.findByText('Workspace changes saved locally.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Workspace changes saved locally.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('skills/review-workflow/SKILL.md')).toBeInTheDocument();
   });
 
