@@ -25,14 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Temporary Prettier diff diagnostic
-        run: |
-          for file in src/features/analysis/IntentAnalysisPanel.test.tsx src/features/analysis/IntentAnalysisPanel.tsx src/providers/openrouter/openrouter-provider.test.ts src/providers/openrouter/openrouter-provider.ts src/styles.css; do
-            formatted="/tmp/$(basename "$file").formatted"
-            npx prettier "$file" > "$formatted"
-            diff -u "$file" "$formatted" || true
-          done
-
       - name: Check formatting
         run: npm run format:check
 
