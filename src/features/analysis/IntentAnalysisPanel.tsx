@@ -664,7 +664,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         )}
         <div className="form-field ollama-model-field">
           <label className="field-label" htmlFor="ollama-model">
-            Available structured-output model
+            {providerKind === 'ollama' ? 'Installed model' : 'Available structured-output model'}
           </label>
           <select
             id="ollama-model"
