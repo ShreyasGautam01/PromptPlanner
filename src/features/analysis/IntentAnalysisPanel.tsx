@@ -762,7 +762,9 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         </p>
       )}
 
-      {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (
+      {providerKind === 'ollama' &&
+        !isLoopbackOllamaEndpoint(preferences.endpoint) &&
+        preferences.endpoint.trim() !== '' && (
         <p className="ollama-remote-warning" role="note">
           This is not a loopback address. Analysis content will be sent to the configured remote
           endpoint; use it only when you trust and control that destination.
