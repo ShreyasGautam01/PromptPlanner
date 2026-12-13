@@ -313,7 +313,9 @@ describe('App', () => {
     expect(
       await screen.findByText('Workspace changes saved locally.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('skills/review-workflow/SKILL.md')).toBeInTheDocument();
+    expect(
+      screen.getByText('skills/review-workflow/SKILL.md'),
+    ).toBeInTheDocument();
   });
 
   it('adds a user requirement and edits its wording without losing the original text', async () => {

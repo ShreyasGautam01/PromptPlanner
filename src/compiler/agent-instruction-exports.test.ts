@@ -116,7 +116,9 @@ describe('compileAgentInstructionExports', () => {
     expect(taskPrompt).toContain('All study data must remain on this device\\.');
     expect(taskPrompt).toContain('Draft and not yet verified');
     expect(taskPrompt).toContain('Build a local-first study planner.');
-    expect(taskPrompt).not.toContain('Unapproved model summary must not become implementation scope.');
+    expect(
+      taskPrompt,
+    ).not.toContain('Unapproved model summary must not become implementation scope.');
     expect(taskPrompt).not.toContain('Consider importing calendar files.');
     expect(result.issues).toEqual([
       '"Unfinished workflow" was not exported as an Agent Skill because it must be complete and contain workflow instructions.',
