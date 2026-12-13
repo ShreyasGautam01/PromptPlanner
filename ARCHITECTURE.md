@@ -134,14 +134,15 @@ PP-009 implements `src/providers/ollama/ollama-provider.ts` using the documented
 - Only the original request and workflow/category metadata are sent for intent analysis. Do not send the full saved project by default.
 - Ollama has no authentication layer in the default local setup. Keep it bound to loopback; never expose an unauthenticated Ollama server to the public network.
 
-#### OpenRouter considerations
+#### OpenRouter implementation (PP-015)
 
-- Keep integration optional and user-initiated.
-- Model selection and current availability are runtime concerns; do not hardcode a supposedly permanent free model.
-- Do not persist raw API keys in localStorage or IndexedDB. Keep secrets in memory for the active session unless a future desktop secure-keychain implementation is added.
-- Clearly disclose that request content is transmitted to the selected hosted provider.
-- Browser-side keys are not equivalent to server-side secret isolation. Apply a strict content-security policy, avoid unsafe HTML rendering, minimize third-party scripts, and explain the trust boundary.
-- Do not build a shared API-key proxy or subsidized inference service in the initial release.
+The browser adapter in `src/providers/openrouter/openrouter-provider.ts` uses the OpenRouter HTTP API directly. It validates user-supplied API keys, queries the authenticated `/api/v1/models/user` catalog, and offers text models that advertise structured-output support. Generation uses non-streaming Chat Completions with strict JSON Schema response formatting and `provider.require_parameters: true`; runtime operation-specific Zod validation remains mandatory.
+
+The UI requires explicit hosted-data acknowledgement before sending project content. Intent analysis sends the immutable original request plus workflow/category metadata. Gap and consistency operations send scoped project context. Model and upstream-provider logging, retention, and training policies may differ; the user must review the applicable policies and decide whether the content is appropriate to transmit.
+
+The API key remains in page memory only and is never persisted in browser storage, project data, exports, or logs. This is not server-side secret isolation: scripts executing in the page and browser extensions can access a client-side credential. Users should use a dedicated key with a spending limit. No shared key proxy or server-side credential service is included.
+
+Provider failures are normalized, `Retry-After` hints are surfaced, and billable generations are not automatically retried. Cancellation aborts the browser request but cannot guarantee that a non-streaming upstream generation or charge stops. Manual editing, local persistence, Ollama, and exports remain usable without OpenRouter.
 
 ### Persistence layer
 
