@@ -18,10 +18,10 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-013 software specification package:
+The repository now contains the PP-001 scaffold through PP-014 agent instruction exports:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
-- Zod `ProjectBrief` schema version 3, including archive metadata, persisted consistency findings, and deterministic migrations from versions 1 and 2.
+- Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
 - Pure domain commands for requirement/question review and project creation, rename, archive, and restore operations.
 - A no-provider intake flow with Quick refinement and Deep planning modes.
 - An IndexedDB-backed project repository behind an application-facing interface.
@@ -40,6 +40,7 @@ The repository now contains the PP-001 scaffold through PP-013 software specific
 - A consistency review workspace that previews reports before saving open findings, links directly to affected requirements/decisions, and records user-authored resolution or deferral notes without silently rewriting either side.
 - A deterministic software specification package compiler generates `SPECIFICATION.md`, `DECISIONS.md`, `ACCEPTANCE.md`, `TASKS.md`, and canonical `brief.json` alongside `PROMPT.md`; all documents identify the same source project revision.
 - Software package downloads are assembled into a dependency-free ZIP archive and previewed before download. Draft acceptance checks and implementation tasks retain traceability to approved requirements and do not invent verification evidence, owners, estimates, or task status.
+- Optional agent exports distinguish repository-specific `AGENTS.md` instructions, reusable Agent Skills (`skills/<name>/SKILL.md`), and requirement-specific task prompts (`tasks/AC-###-*.md`). Sections must be explicitly assigned an export purpose; designated content must be complete, and Agent Skill `name`/`description` frontmatter is validated before inclusion.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 
@@ -91,7 +92,7 @@ Vite prints the local development URL after startup.
 - **Deep plan:** create a detailed software-project specification through adaptive clarification.
 - **Refine:** import an existing prompt, diagnose gaps, and propose reviewed improvements.
 
-The canonical project representation will be versioned structured data. Markdown will be compiled deterministically from validated project state. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional, purpose-specific exports rather than universal output formats.
+The canonical project representation is versioned structured data. Markdown and agent-facing files are compiled deterministically from validated project state. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional, purpose-specific exports rather than universal output formats.
 
 ## Privacy and provider direction
 

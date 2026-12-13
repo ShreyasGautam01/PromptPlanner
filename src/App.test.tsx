@@ -276,6 +276,47 @@ describe('App', () => {
     view.unmount();
   });
 
+  it('exports a completed section as an Agent Skill after an explicit user selection', async () => {
+    renderApp();
+    await createProject(
+      'Build a software project with reusable repository workflows.',
+      'deep_planning',
+      'software',
+    );
+
+    fireEvent.change(screen.getByLabelText('New section title'), {
+      target: { value: 'Review workflow' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add section' }));
+
+    await screen.findByRole('heading', { name: 'Review workflow' });
+    expect(screen.getByLabelText('Files included in package')).not.toHaveTextContent(
+      'skills/review-workflow/SKILL.md',
+    );
+
+    fireEvent.change(screen.getByLabelText('Section description'), {
+      target: {
+        value:
+          'Review a pull request and identify correctness risks. Use when asked to review code changes.',
+      },
+    });
+    fireEvent.change(screen.getByLabelText('Agent export purpose'), {
+      target: { value: 'agent_skill' },
+    });
+    fireEvent.change(screen.getByLabelText('Section content'), {
+      target: { value: 'Read the diff, trace changed behavior, and report actionable findings.' },
+    });
+    fireEvent.change(screen.getByLabelText('Section status'), {
+      target: { value: 'complete' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save section' }));
+
+    expect(await screen.findByText('Workspace changes saved locally.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Files included in package')).toHaveTextContent(
+      'skills/review-workflow/SKILL.md',
+    );
+  });
+
   it('adds a user requirement and edits its wording without losing the original text', async () => {
     renderApp();
     await createProject('Build an accessible note app.');

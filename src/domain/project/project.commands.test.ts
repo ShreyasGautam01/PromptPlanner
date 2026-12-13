@@ -5,6 +5,8 @@ import {
   answerQuestion,
   deferQuestion,
   deferRequirement,
+  addProjectSection,
+  updateProjectSection,
   DomainCommandError,
   editRequirementText,
   proposeRequirement,
@@ -92,6 +94,37 @@ function expectDomainError(callback: () => unknown, code: DomainCommandError['co
     expect((error as DomainCommandError).code).toBe(code);
   }
 }
+
+describe('section commands', () => {
+  it('defaults new sections to no agent export and lets the user explicitly assign a purpose', () => {
+    const project = makeProject();
+    const added = addProjectSection(
+      project,
+      { id: 'section-1', key: 'review-workflow', title: 'Review workflow' },
+      { actor: 'user', now: commandTime },
+    );
+
+    expect(added.sections[0]?.agentExportTarget).toBe('none');
+
+    const updated = updateProjectSection(
+      added,
+      'section-1',
+      {
+        title: 'Review workflow',
+        description: 'Review code changes. Use when asked to review a pull request.',
+        content: 'Read the diff and report actionable findings.',
+        status: 'complete',
+        agentExportTarget: 'agent_skill',
+      },
+      { actor: 'user', now: laterTime },
+    );
+
+    expect(updated.sections[0]?.agentExportTarget).toBe('agent_skill');
+    expect(updated.sections[0]?.description).toContain('Use when asked');
+    expect(updated.revision).toBe(3);
+    expect(project.sections).toEqual([]);
+  });
+});
 
 describe('requirement commands', () => {
   it('creates AI-generated requirements as proposed, never accepted', () => {

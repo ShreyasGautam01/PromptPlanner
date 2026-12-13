@@ -156,12 +156,16 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 **Validation:** [CI run #47621330391](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/47621330391) passed on the implementation revision: formatting, TypeScript, ESLint, 195 tests across 21 files, and production build.
 
 ### PP-014 — Add optional agent instruction exports
-- [ ] Generate `AGENTS.md` only for repository-specific instructions.
-- [ ] Generate Agent Skills directory only for reusable workflows.
-- [ ] Validate required Agent Skills frontmatter.
-- [ ] Add export tests.
+- [x] Generate `AGENTS.md` only for repository-specific instructions.
+- [x] Generate Agent Skills directory only for reusable workflows.
+- [x] Validate required Agent Skills frontmatter.
+- [x] Add export tests.
+
+**Completed:** Section export purpose is explicit and persisted in ProjectBrief schema v4; pre-v4 projects migrate with the safe default `none`. Completed sections designated as repository instructions compile to `AGENTS.md`; completed reusable-workflow sections compile to `skills/<name>/SKILL.md` with validated Agent Skills frontmatter. A separate task prompt is generated for each accepted requirement under `tasks/`, using the same acceptance-check identifiers as the software specification package. Proposed requirements never become task prompts. Incomplete/invalid designated sections are omitted and reported in the export panel instead of being silently promoted. The ZIP includes all eligible optional outputs and remains deterministic.
 
 **Acceptance:** `AGENTS.md`, `SKILL.md`, and task prompts have distinct content and purposes.
+
+**Validation:** Final documentation-inclusive CI [run #49162407811](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49162407811) passed formatting, TypeScript typecheck, ESLint, 212 tests across 22 files (including the workspace-to-Agent-Skill integration flow), and the production build.
 
 ## Phase 5 — OpenRouter
 

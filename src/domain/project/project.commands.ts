@@ -400,6 +400,8 @@ export interface UpdateProjectSectionInput {
   title: string;
   content: string;
   status: ProjectBrief['sections'][number]['status'];
+  description?: string;
+  agentExportTarget?: ProjectBrief['sections'][number]['agentExportTarget'];
 }
 
 export interface AddUserAssumptionInput {
@@ -450,6 +452,7 @@ export function addProjectSection(
     key: input.key,
     title: input.title,
     status: 'not_started',
+    agentExportTarget: 'none',
     order: project.sections.reduce((maximum, item) => Math.max(maximum, item.order), -1) + 1,
     content: '',
     ...(input.description ? { description: input.description } : {}),
@@ -471,10 +474,20 @@ export function updateProjectSection(
   const project = parseProjectBrief(projectInput);
   const section = findSection(project, sectionId);
 
+  const nextDescription =
+    input.description === undefined
+      ? section.description
+      : input.description.trim()
+        ? input.description
+        : undefined;
+  const nextAgentExportTarget = input.agentExportTarget ?? section.agentExportTarget;
+
   if (
     section.title === input.title &&
     (section.content ?? '') === input.content &&
-    section.status === input.status
+    section.status === input.status &&
+    section.description === nextDescription &&
+    section.agentExportTarget === nextAgentExportTarget
   ) {
     return project;
   }
@@ -484,6 +497,8 @@ export function updateProjectSection(
     title: input.title,
     content: input.content,
     status: input.status,
+    description: nextDescription,
+    agentExportTarget: nextAgentExportTarget,
   };
 
   return commitProjectChange(project, context, {
