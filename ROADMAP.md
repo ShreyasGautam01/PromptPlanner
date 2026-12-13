@@ -91,19 +91,24 @@ Exit criteria:
 
 ## Phase 5 — Hosted model provider
 
+<badge>Completed · PP-015</badge>
+
 **Goal:** Users can optionally connect a hosted model provider.
 
 Deliverables:
-- OpenRouter adapter.
-- Explicit provider/model selection and disclosure.
-- Session-scoped credential handling.
-- Retry/cancel/rate-limit behavior.
-- Provider diagnostics and manual fallback.
+- OpenRouter adapter using the provider-neutral contract.
+- Key-scoped model discovery and strict structured-output routing.
+- Explicit local/hosted provider and model selection with hosted-data disclosure.
+- Session-memory-only credential handling; no browser/project/export persistence.
+- Normalized authentication, permission, payment, rate-limit, timeout, and upstream errors.
+- Retry guidance from `Retry-After`, cancellation, and manual fallback. Billable generations are not automatically retried; cancellation cannot guarantee upstream non-streaming work stops.
 
-Exit criteria:
-- No provider key is persisted in local project storage.
-- Users know when project content leaves the device.
-- Hosted provider failure does not corrupt project state.
+Exit criteria met:
+- No provider key is persisted in local project storage or exports.
+- Users know which content leaves the device and which upstream provider receives it.
+- Hosted provider failure does not corrupt project state or block manual editing, Ollama, persistence, or export.
+
+**Validation:** [CI run #49166830214](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49166830214) passed formatting, TypeScript typecheck, ESLint, 226 tests across 23 files, and production build.
 
 ## Phase 6 — Quality and expansion
 
