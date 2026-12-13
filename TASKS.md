@@ -165,7 +165,7 @@ Use this file as the implementation queue. Keep tasks small enough to review and
 
 **Acceptance:** `AGENTS.md`, `SKILL.md`, and task prompts have distinct content and purposes.
 
-**Validation:** Implementation CI [run #49160833435](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49160833435) passed formatting, TypeScript typecheck, ESLint, 211 tests across 22 files, and the production build. Documentation-inclusive CI is running on the final PR revision.
+**Validation:** Final documentation-inclusive CI [run #49162407811](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49162407811) passed formatting, TypeScript typecheck, ESLint, 212 tests across 22 files (including the workspace-to-Agent-Skill integration flow), and the production build.
 
 ## Phase 5 — OpenRouter
 
