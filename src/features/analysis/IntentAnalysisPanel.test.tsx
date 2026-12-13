@@ -366,16 +366,16 @@ describe('IntentAnalysisPanel', () => {
     ]);
   });
   it('clears the hosted API key when switching back to the local provider', () => {
-    render(<IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={async () => true} />);
+    render(
+      <IntentAnalysisPanel project={makeProject()} isSaving={false} onSave={async () => true} />,
+    );
     fireEvent.change(screen.getByLabelText('Model provider'), {
       target: { value: 'openrouter' },
     });
     fireEvent.change(screen.getByLabelText('OpenRouter API key'), {
       target: { value: 'sk-or-v1-' + 'c'.repeat(64) },
     });
-    expect(screen.getByLabelText('OpenRouter API key')).toHaveValue(
-      'sk-or-v1-' + 'c'.repeat(64),
-    );
+    expect(screen.getByLabelText('OpenRouter API key')).toHaveValue('sk-or-v1-' + 'c'.repeat(64));
 
     fireEvent.change(screen.getByLabelText('Model provider'), {
       target: { value: 'ollama' },
@@ -447,8 +447,12 @@ describe('IntentAnalysisPanel', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Analyze original request' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/acknowledge the hosted-data disclosure/i);
-    expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith('/api/v1/chat/completions'))).toHaveLength(0);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /acknowledge the hosted-data disclosure/i,
+    );
+    expect(
+      fetcher.mock.calls.filter(([url]) => String(url).endsWith('/api/v1/chat/completions')),
+    ).toHaveLength(0);
 
     fireEvent.click(
       screen.getByLabelText(
@@ -468,9 +472,12 @@ describe('IntentAnalysisPanel', () => {
     const requestBody = JSON.parse(String(chatCall?.[1]?.body)) as {
       messages: Array<{ role: string; content: string }>;
     };
-    expect(requestBody.messages.at(-1)?.content).toContain('Build a small local-first study planner.');
-    expect(window.localStorage.getItem('promptplanner.ollama.preferences.v1') ?? '').not.toContain(apiKey);
+    expect(requestBody.messages.at(-1)?.content).toContain(
+      'Build a small local-first study planner.',
+    );
+    expect(window.localStorage.getItem('promptplanner.ollama.preferences.v1') ?? '').not.toContain(
+      apiKey,
+    );
     expect(JSON.stringify(window.localStorage)).not.toContain(apiKey);
   });
-
 });
