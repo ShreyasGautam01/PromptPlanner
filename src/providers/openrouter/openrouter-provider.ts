@@ -192,6 +192,101 @@ function toOperationSchemaName(operation: string): string {
   return normalized || 'promptplanner_response';
 }
 
+type JsonSchema = Readonly<Record<string, unknown>>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * OpenRouter strict JSON Schema requires every object property to appear in
+ * "required". An originally optional property must therefore accept null.
+ * The application-owned Zod schemas stay unchanged; nulls are removed from
+ * object properties after parsing and before the use case validates output.
+ */
+export function toOpenRouterStrictJsonSchema(schema: JsonSchema): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...schema };
+
+  if (isRecord(schema.properties)) {
+    const originalRequired = new Set(
+      Array.isArray(schema.required)
+        ? schema.required.filter((item): item is string => typeof item === 'string')
+        : [],
+    );
+    const properties: Record<string, unknown> = {};
+
+    for (const [key, value] of Object.entries(schema.properties)) {
+      if (!isRecord(value)) {
+        properties[key] = value;
+        continue;
+      }
+
+      const nested = toOpenRouterStrictJsonSchema(value);
+      properties[key] = originalRequired.has(key) ? nested : makeNullableSchema(nested);
+    }
+
+    result.properties = properties;
+    result.required = Object.keys(properties);
+    result.additionalProperties = false;
+  }
+
+  for (const keyword of ['items', 'contains', 'not', 'if', 'then', 'else'] as const) {
+    const nested = schema[keyword];
+    if (isRecord(nested)) result[keyword] = toOpenRouterStrictJsonSchema(nested);
+  }
+
+  for (const keyword of ['anyOf', 'oneOf', 'allOf', 'prefixItems'] as const) {
+    const nested = schema[keyword];
+    if (Array.isArray(nested)) {
+      result[keyword] = nested.map((item) =>
+        isRecord(item) ? toOpenRouterStrictJsonSchema(item) : item,
+      );
+    }
+  }
+
+  return result;
+}
+
+function makeNullableSchema(schema: Record<string, unknown>): Record<string, unknown> {
+  if (Array.isArray(schema.type)) {
+    return {
+      ...schema,
+      type: schema.type.includes('null') ? schema.type : [...schema.type, 'null'],
+      ...(Array.isArray(schema.enum) && !schema.enum.includes(null)
+        ? { enum: [...schema.enum, null] }
+        : {}),
+    };
+  }
+
+  if (typeof schema.type === 'string') {
+    return {
+      ...schema,
+      type: [schema.type, 'null'],
+      ...(Array.isArray(schema.enum) && !schema.enum.includes(null)
+        ? { enum: [...schema.enum, null] }
+        : {}),
+    };
+  }
+
+  return { anyOf: [schema, { type: 'null' }] };
+}
+
+function omitNullObjectProperties(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(omitNullObjectProperties);
+  }
+
+  if (!isRecord(value)) {
+    return value;
+  }
+
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, item]) => item !== null)
+      .map(([key, item]) => [key, omitNullObjectProperties(item)]),
+  );
+}
+
 /**
  * Browser-fetch adapter for OpenRouter's OpenAI-compatible API.
  *
@@ -301,9 +396,15 @@ export class OpenRouterModelProvider implements ModelProvider {
         );
       }
 
+      const strictSchema = toOpenRouterStrictJsonSchema(request.outputSchema);
       const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
       if (request.systemPrompt) {
-        messages.push({ role: 'system', content: request.systemPrompt });
+        messages.push({
+          role: 'system',
+          content:
+            request.systemPrompt +
+            '\\n\\nOpenRouter strict JSON Schema mode requires every property. Emit null for optional properties when no value is available.',
+        });
       }
       messages.push({ role: 'user', content: inputContent });
 
@@ -321,7 +422,7 @@ export class OpenRouterModelProvider implements ModelProvider {
               json_schema: {
                 name: toOperationSchemaName(request.operation),
                 strict: true,
-                schema: request.outputSchema,
+                schema: strictSchema,
               },
             },
             // Fail rather than silently route to an endpoint that ignores
@@ -353,7 +454,7 @@ export class OpenRouterModelProvider implements ModelProvider {
 
       let output: unknown;
       try {
-        output = JSON.parse(content);
+        output = omitNullObjectProperties(JSON.parse(content));
       } catch (error) {
         throw new ModelProviderError(
           'invalid_response',
