@@ -290,8 +290,10 @@ function compileTaskPrompt(
               'User-selected options: ' +
                 selectedOptions
                   .map(
-            (option) => option.label + (option.description ? ' — ' + option.description : ''),
-          )
+                  (option) =>
+                    option.label +
+                    (option.description ? ' — ' + option.description : ''),
+                )
                   .join('; '),
             ),
           );
