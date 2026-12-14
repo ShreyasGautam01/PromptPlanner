@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-015 hosted provider integration:
+The repository now contains the PP-001 scaffold through PP-016 evaluation benchmark foundation:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -46,6 +46,7 @@ The repository now contains the PP-001 scaffold through PP-015 hosted provider i
 - Optional agent exports distinguish repository-specific `AGENTS.md` instructions, reusable Agent Skills (`skills/<name>/SKILL.md`), and requirement-specific task prompts (`tasks/AC-###-*.md`). Sections must be explicitly assigned an export purpose; designated content must be complete, and Agent Skill `name`/`description` frontmatter is validated before inclusion.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
+- A provider-driven evaluation benchmark for intent analysis, gap analysis, and consistency checking, with automatic application-validation/latency/token measurements and a separate human review rubric.
 
 Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
 
@@ -96,6 +97,10 @@ Vite prints the local development URL after startup.
 - **Refine:** import an existing prompt, diagnose gaps, and propose reviewed improvements.
 
 The canonical project representation is versioned structured data. Markdown and agent-facing files are compiled deterministically from validated project state. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional, purpose-specific exports rather than universal output formats.
+
+## Evaluation benchmark
+
+The initial provider-driven benchmark and its human-review protocol are documented in [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md). The runner returns synthetic-case outputs in memory and does not persist evaluation reports.
 
 ## Privacy and provider direction
 

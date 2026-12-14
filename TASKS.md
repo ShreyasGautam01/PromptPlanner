@@ -186,6 +186,20 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Validation:** Final documentation-inclusive CI [run #49166830214](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49166830214) passed Prettier formatting, TypeScript typecheck, ESLint, 226 tests across 23 files, and the production build.
 
+## Phase 6 — Evaluation foundation
+
+### PP-016 — Add a provider-driven evaluation benchmark
+- [x] Curate synthetic benchmark cases for intent analysis, gap analysis, and consistency checking.
+- [x] Run each case through the existing application use case and provider-neutral `ModelProvider` port.
+- [x] Capture application-validation outcome, normalized error code, provider latency, model identity, finish reason, and provider-reported token usage.
+- [x] Return outputs in memory for human review without persisting requests or reports.
+- [x] Define an operation-specific human review rubric and document benchmark limits.
+- [x] Pass final formatting, typecheck, lint, test, and production-build gates in CI.
+
+**Completed:** PP-016 establishes a provider-neutral evaluation baseline across the three implemented AI operations. The runner executes three synthetic cases sequentially, captures validation and provider measurements, and returns outputs for rubric-based human review. CI [run #49345735613](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49345735613) passed Prettier, TypeScript typecheck, ESLint, 231 tests across 24 files, and the production build. This is a small baseline, not a statistically representative benchmark.
+
+**Implementation note:** The v1 set contains three synthetic cases. Application validation is automated; semantic quality remains human-reviewed. There is no benchmark UI or standalone CLI in this slice.
+
 ## Quality gates
 
 Before each milestone is considered complete:
