@@ -60,7 +60,11 @@ describe('createImportedProject', () => {
     const legacy = {
       ...source,
       schemaVersion: 3,
-      sections: source.sections.map(({ agentExportTarget: _target, ...section }) => section),
+      sections: source.sections.map((section) => {
+        const legacySection = { ...section };
+        delete (legacySection as Partial<typeof section>).agentExportTarget;
+        return legacySection;
+      }),
     };
 
     const imported = createImportedProject(legacy, {
@@ -73,17 +77,23 @@ describe('createImportedProject', () => {
 
   it('rejects malformed projects and unsupported future versions', () => {
     expect(() =>
-      createImportedProject({ schemaVersion: 99 }, {
-        newProjectId: 'new-project',
-        importedAt: timestamp,
-      }),
+      createImportedProject(
+        { schemaVersion: 99 },
+        {
+          newProjectId: 'new-project',
+          importedAt: timestamp,
+        },
+      ),
     ).toThrow(/newer than the supported version/i);
 
     expect(() =>
-      createImportedProject({ schemaVersion: 4, id: 'incomplete' }, {
-        newProjectId: 'new-project',
-        importedAt: timestamp,
-      }),
+      createImportedProject(
+        { schemaVersion: 4, id: 'incomplete' },
+        {
+          newProjectId: 'new-project',
+          importedAt: timestamp,
+        },
+      ),
     ).toThrow();
   });
 
