@@ -72,7 +72,7 @@ Run the same case set when comparing models. Change one variable at a time where
 
 ## Limits of v2.0.0
 
-- Three cases are a smoke-sized benchmark, not a statistically representative sample.
+- Ten carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
 - Semantic relevance, intent fidelity, completeness, and contradiction precision require human judgment.
 - One run does not measure output variance; repeat runs before making comparative claims.
 - Token counts are provider-reported and may be unavailable or not directly comparable across vendors.
