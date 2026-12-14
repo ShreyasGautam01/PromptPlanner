@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { ProjectRepository } from './application/ports/project.repository';
 import {
   archiveProject,
@@ -162,7 +162,7 @@ export function App({ repository }: AppProps) {
     }
   }
 
-  async function handleImportBackup(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleImportBackup(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
 
