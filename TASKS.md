@@ -200,6 +200,17 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Implementation note:** The v1 set contains three synthetic cases. Application validation is automated; semantic quality remains human-reviewed. There is no benchmark UI or standalone CLI in this slice.
 
+## Phase 6 — Evaluation foundation
+
+### PP-017 — Expand benchmark coverage across task categories
+- [x] Expand intent-analysis coverage into learning, writing, and research tasks.
+- [x] Expand gap-analysis coverage into data-analysis and business-planning tasks.
+- [x] Add a requirement-requirement contradiction case and a compatible-constraints negative control.
+- [x] Version the benchmark case set and record task category with every run result.
+- [ ] Pass final formatting, typecheck, lint, test, and production-build gates in CI.
+
+**Implementation note:** PP-017 expands v1 from three to ten synthetic cases across six categories. It retains the original three case IDs for continuity. The cases are review prompts, not machine-scored semantic ground truth.
+
 ## Quality gates
 
 Before each milestone is considered complete:
