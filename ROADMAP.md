@@ -114,13 +114,21 @@ Exit criteria met:
 
 **Goal:** Improve reliability using representative evaluation rather than intuition alone.
 
-Potential deliverables:
-- Promptfoo or equivalent evaluation harness.
-- Curated task benchmark and human review rubric.
+**Implemented first in PP-016 — provider-driven evaluation benchmark:**
+- Three synthetic cases cover intent fidelity with explicit exclusions, consequential gap questions without repetition, and a cross-entity requirement/decision contradiction.
+- A provider-neutral runner invokes the real application use cases sequentially and records application-validation outcomes, normalized failures, latency, model identity, finish reason, and known token usage.
+- Outputs are returned in memory for human review; the benchmark does not persist project content or automatically retry requests.
+- An operation-specific rubric separates semantic judgments from schema/reference validation.
+
+**Remaining expansion candidates:**
+- Expand the benchmark across additional categories, task types, and difficult edge cases.
+- Add a user-facing evaluation workflow or standalone CLI after the benchmark protocol stabilizes.
 - Import existing prompts and project files.
-- Research, writing, data-analysis, debugging and learning templates.
-- Browser extension or desktop wrapper, only if user research supports the added friction and maintenance.
-- Optional cloud sync after a clear privacy/security design.
+- Research, writing, data-analysis, debugging, and learning templates.
+- Browser extension or desktop wrapper only if user research supports the added friction and maintenance.
+- Optional cloud sync only after a clear privacy/security design.
+
+The initial benchmark is intentionally small. It is a repeatable baseline, not a statistically representative evaluation or evidence of downstream task improvement.
 
 ## Explicitly not on the critical path
 
