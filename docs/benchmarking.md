@@ -18,7 +18,11 @@ Cases use synthetic project data and stable entity IDs. The criteria attached to
 
 ## Run the benchmark
 
-The evaluation API accepts any existing `ModelProvider` implementation. It makes one sequential generation request per case and returns an in-memory report:
+Open a project workspace, configure a provider in the AI analysis controls, check its connection, and select a model. The Evaluation workbench reuses that in-memory provider session. Select **Run full benchmark** to execute the ten synthetic cases sequentially. The workbench shows case progress, supports cancellation, and retains completed cases from a cancelled run.
+
+OpenRouter requires a separate acknowledgement in the workbench because evaluation sends the benchmark's synthetic prompts and synthetic project contexts to OpenRouter and its selected upstream provider. The currently open project is not included. Hosted runs may incur charges; the runner does not estimate cost. A full run makes ten generation requests and does not retry failures automatically. Cancellation stops later cases, but cannot guarantee an already-started upstream request or charge is stopped.
+
+The evaluation API also accepts any existing `ModelProvider` implementation. It makes one sequential generation request per case and returns an in-memory report:
 
 ```ts
 import { runBenchmark } from './src/evaluation/benchmark';
@@ -59,7 +63,7 @@ The summary reports case count, validation pass rate, mean provider latency, and
 
 ## Human review rubric
 
-Use [the human review rubric](./benchmark-review-rubric.md) for every model/case pair. Review the original case context and the full output, then rate the operation-specific dimensions. Record the model ID, provider, evaluation date, and qualitative notes outside the application.
+Use [the human review rubric](./benchmark-review-rubric.md) for every model/case pair. The workbench displays each synthetic case, review criteria, and validated output, then captures the operation-specific dimension ratings, evidence notes for scores below 3 or above 4, reviewer confidence, and qualitative observations. Download the JSON review record to preserve it outside the application; ratings remain in memory until exported and are not saved to the project.
 
 Do not collapse all dimensions into one score without retaining the component ratings. In particular, distinguish:
 - omissions (important user intent or contradictions missed);
@@ -77,6 +81,6 @@ Run the same case set when comparing models. Change one variable at a time where
 - One run does not measure output variance; repeat runs before making comparative claims.
 - Token counts are provider-reported and may be unavailable or not directly comparable across vendors.
 - The runner measures latency around the provider call; it does not estimate monetary cost.
-- There is no UI or standalone CLI in this slice. The API is kept small so a later interface can call the same runner without duplicating evaluation logic.
+- The interface is a local browser workflow. Reports and ratings are not automatically persisted; download the JSON review record before clearing results or leaving the workspace.
 
 Do not claim that PromptPlanner improves downstream task success based only on these checks. A larger human-reviewed set and downstream-task experiments are required for that claim.
