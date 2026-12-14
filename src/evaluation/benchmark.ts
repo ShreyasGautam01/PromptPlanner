@@ -785,6 +785,7 @@ export async function runBenchmark(
   const usageCases = results.filter((result) => result.usage !== undefined);
 
   return {
+    benchmarkVersion: BENCHMARK_VERSION,
     startedAt,
     completedAt: new Date().toISOString(),
     providerId: provider.id,
