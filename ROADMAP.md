@@ -120,6 +120,8 @@ Exit criteria met:
 - Outputs are returned in memory for human review; the benchmark does not persist project content or automatically retry requests.
 - An operation-specific rubric separates semantic judgments from schema/reference validation.
 
+**Validation:** [CI run #49345735613](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49345735613) passed formatting, typecheck, ESLint, 231 tests across 24 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add a user-facing evaluation workflow or standalone CLI after the benchmark protocol stabilizes.
