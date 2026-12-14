@@ -96,7 +96,9 @@ describe('EvaluationWorkbench', () => {
     fireEvent.click(screen.getByRole('button', { name: /run full benchmark/i }));
     expect(await screen.findByText('100%')).toBeInTheDocument();
 
-    rerender(<EvaluationWorkbench session={createSession('ollama')} onRunningChange={onRunningChange} />);
+    rerender(
+      <EvaluationWorkbench session={createSession('ollama')} onRunningChange={onRunningChange} />,
+    );
 
     await waitFor(() => {
       expect(screen.queryByText('100%')).not.toBeInTheDocument();
