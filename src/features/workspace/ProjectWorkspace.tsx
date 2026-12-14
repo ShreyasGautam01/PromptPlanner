@@ -92,7 +92,9 @@ function makeSectionKey(title: string, sections: ProjectSection[]): string {
 }
 
 export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectWorkspaceProps) {
-  const [evaluationSession, setEvaluationSession] = useState<EvaluationProviderSession | null>(null);
+  const [evaluationSession, setEvaluationSession] = useState<EvaluationProviderSession | null>(
+    null,
+  );
   const [isEvaluationRunning, setIsEvaluationRunning] = useState(false);
   const handleProviderSessionChange = useCallback(
     (session: EvaluationProviderSession | null) => setEvaluationSession(session),
