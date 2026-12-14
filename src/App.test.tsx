@@ -542,4 +542,70 @@ describe('App', () => {
       }
     }
   });
+  it('imports a validated JSON backup as a separate project without replacing the source', async () => {
+    const repository = createTestRepository();
+    const source = createProjectBrief(
+      {
+        id: 'backup-source-id',
+        originalRequest: 'Build a local-first reading tracker.',
+        workflowMode: 'deep_planning',
+        taskCategory: 'software',
+        title: 'Reading tracker',
+      },
+      { actor: 'user', now: '2026-12-10T00:00:00.000Z' },
+    );
+    await repository.save(source);
+    renderApp(repository);
+    await waitForProjectList();
+
+    const backup = new File([JSON.stringify(source)], 'reading-tracker-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Import a project backup'), {
+      target: { files: [backup] },
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Reading tracker (imported)' })).toBeInTheDocument();
+    expect(screen.getByText(/imported as a separate project/i)).toBeInTheDocument();
+    const projects = await repository.list();
+    expect(projects).toHaveLength(2);
+    expect(projects.find((project) => project.id === 'backup-source-id')).toMatchObject({
+      title: 'Reading tracker',
+      revision: 1,
+    });
+    expect(projects.find((project) => project.id !== 'backup-source-id')).toMatchObject({
+      title: 'Reading tracker (imported)',
+      originalRequest: source.originalRequest,
+      revision: 1,
+    });
+  });
+
+  it('rejects an unsupported backup without changing saved projects', async () => {
+    const repository = createTestRepository();
+    const source = createProjectBrief(
+      {
+        id: 'existing-project',
+        originalRequest: 'Keep this existing project.',
+        workflowMode: 'quick_refinement',
+      },
+      { actor: 'user', now: '2026-12-10T00:00:00.000Z' },
+    );
+    await repository.save(source);
+    renderApp(repository);
+    await waitForProjectList();
+
+    const backup = new File([JSON.stringify({ schemaVersion: 99 })], 'future.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Import a project backup'), {
+      target: { files: [backup] },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /newer than the supported version/i,
+    );
+    expect(await repository.list()).toHaveLength(1);
+    expect((await repository.list())[0]?.id).toBe('existing-project');
+  });
+
 });
