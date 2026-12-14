@@ -599,7 +599,7 @@ describe('App', () => {
     const backup = new File([JSON.stringify({ schemaVersion: 99 })], 'future.json', {
       type: 'application/json',
     });
-    fireEvent.change(screen.getByLabelText('Import a project backup'), {
+    fireEvent.change(screen.getByLabelText('Import a project backup', { selector: 'input' }), {
       target: { files: [backup] },
     });
 
