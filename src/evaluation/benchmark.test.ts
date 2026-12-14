@@ -31,37 +31,69 @@ const gapOutput = {
       responseType: 'free_text',
       priority: { impact: 5, uncertainty: 5, dependency: 4 },
       options: [],
-      relatedRequirementIds: ['req-event-management', 'req-student-registration'],
+      relatedRequirementIds: [],
     },
   ],
 };
 
-const consistencyOutput = {
-  findings: [
-    {
-      category: 'requirement_decision_conflict',
-      severity: 'high',
-      title: 'Local-only offline storage conflicts with cloud-only storage.',
-      explanation:
-        'The accepted requirement keeps entries on the device and supports offline use, while the decided option requires remote cloud storage and a network connection.',
-      suggestedResolution:
-        'Review whether local storage, cloud storage, or an explicit synchronization model is intended.',
-      entityRefs: [
-        { kind: 'requirement', id: 'req-device-only-storage' },
-        { kind: 'decision', id: 'decision-cloud-only-storage' },
-      ],
-    },
-  ],
-};
+function consistencyFinding(entityRefs: Array<{ kind: 'requirement' | 'decision'; id: string }>) {
+  return {
+    category: entityRefs.some((reference) => reference.kind === 'decision')
+      ? 'requirement_decision_conflict'
+      : 'requirement_conflict',
+    severity: 'high',
+    title: 'The selected project commitments cannot both hold.',
+    explanation:
+      'The linked commitments prescribe mutually exclusive behavior for the same situation.',
+    suggestedResolution:
+      'Clarify which commitment should govern the overlapping situation.',
+    entityRefs,
+  };
+}
 
-function outputFor(operation: string): unknown {
-  switch (operation) {
+function outputFor(request: { operation: string; input: unknown }): unknown {
+  const input = request.input as {
+    originalRequest?: string;
+    requirements?: Array<{ id: string }>;
+    decisions?: Array<{ id: string }>;
+  };
+
+  switch (request.operation) {
     case 'intent-analysis':
       return intentOutput;
     case 'gap-analysis':
       return gapOutput;
-    case 'consistency-check':
-      return consistencyOutput;
+    case 'consistency-check': {
+      if (input.originalRequest?.includes('private lab notebook')) {
+        const requirement = input.requirements?.[0];
+        const decision = input.decisions?.[0];
+        return {
+          findings:
+            requirement && decision
+              ? [consistencyFinding([
+                  { kind: 'requirement', id: requirement.id },
+                  { kind: 'decision', id: decision.id },
+                ])]
+              : [],
+        };
+      }
+
+      if (input.originalRequest?.includes('refund policy')) {
+        const [first, second] = input.requirements ?? [];
+        return {
+          findings:
+            first && second
+              ? [consistencyFinding([
+                  { kind: 'requirement', id: first.id },
+                  { kind: 'requirement', id: second.id },
+                ])]
+              : [],
+        };
+      }
+
+      // The research control case intentionally has compatible commitments.
+      return { findings: [] };
+    }
     default:
       throw new Error('Unexpected benchmark operation.');
   }
@@ -72,7 +104,7 @@ describe('provider-driven evaluation benchmark', () => {
     const provider = new FakeModelProvider({
       id: 'benchmark-fake',
       model: 'deterministic-model',
-      respond: (request) => outputFor(request.operation),
+      respond: (request) => outputFor(request),
     });
 
     const report = await runBenchmark(provider, { model: 'requested-model' });
@@ -80,25 +112,48 @@ describe('provider-driven evaluation benchmark', () => {
     expect(report.results.map((result) => result.caseId)).toEqual(
       BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id),
     );
-    expect(report.results.map((result) => result.applicationValidationPassed)).toEqual([
-      true,
-      true,
-      true,
-    ]);
+    expect(report.benchmarkVersion).toBe('2.0.0');
+    expect(report.results.every((result) => result.applicationValidationPassed)).toBe(true);
     expect(report.summary).toMatchObject({
-      casesAttempted: 3,
-      casesPassed: 3,
+      casesAttempted: 10,
+      casesPassed: 10,
       casesFailed: 0,
       validationPassRate: 100,
       inputTokens: null,
       outputTokens: null,
       casesWithUsage: 0,
     });
-    expect(report.results[0]?.output).toMatchObject({ objective: intentOutput.objective });
-    expect(report.results[1]?.output).toMatchObject({ questions: [{ priorityScore: 28 }] });
-    expect(report.results[2]?.output).toMatchObject({
+    expect(report.results[0]).toMatchObject({
+      taskCategory: 'software',
+      output: { objective: intentOutput.objective },
+    });
+
+    const firstGap = report.results.find((result) => result.operation === 'gap-analysis');
+    expect(firstGap?.output).toMatchObject({ questions: [{ priorityScore: 28 }] });
+
+    const consistencyRuns = report.results.filter(
+      (result) => result.operation === 'consistency-check',
+    );
+    expect(consistencyRuns).toHaveLength(3);
+    expect(consistencyRuns[0]?.output).toMatchObject({
       findings: [{ category: 'requirement_decision_conflict' }],
     });
+    expect(consistencyRuns[1]?.output).toMatchObject({
+      findings: [{ category: 'requirement_conflict' }],
+    });
+    expect(consistencyRuns[2]?.output).toMatchObject({ findings: [] });
+  });
+
+  it('keeps the case set versioned, uniquely identified, and spread across task categories', () => {
+    expect(new Set(BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id)).size).toBe(
+      BENCHMARK_CASES.length,
+    );
+    expect(new Set(BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.project.taskCategory))).toEqual(
+      new Set(['software', 'learning', 'writing', 'research', 'data_analysis', 'business']),
+    );
+    expect(BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis')).toHaveLength(4);
+    expect(BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis')).toHaveLength(3);
+    expect(BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check')).toHaveLength(3);
   });
 
   it('records provider timing and known token usage without copying the original request', async () => {
@@ -109,7 +164,7 @@ describe('provider-driven evaluation benchmark', () => {
         request: ModelRequest<TInput>,
       ): Promise<ModelResult<TOutput>> {
         return {
-          output: outputFor(request.operation) as TOutput,
+          output: outputFor(request) as TOutput,
           providerId: 'measured-provider',
           model: 'resolved-model',
           finishReason: 'stop',
@@ -155,7 +210,7 @@ describe('provider-driven evaluation benchmark', () => {
                 },
               ],
             }
-          : outputFor(request.operation),
+          : outputFor(request),
     });
 
     const report = await runBenchmark(provider, {
@@ -163,22 +218,20 @@ describe('provider-driven evaluation benchmark', () => {
       cases: BENCHMARK_CASES,
     });
 
-    expect(report.results.map((result) => result.applicationValidationPassed)).toEqual([
-      true,
-      false,
-      true,
-    ]);
-    expect(report.results[1]).toMatchObject({
+    const failedGap = report.results.find(
+      (result) => result.operation === 'gap-analysis',
+    );
+    expect(failedGap).toMatchObject({
       errorCode: 'invalid_response',
       applicationValidationPassed: false,
     });
     expect(report.summary).toMatchObject({
-      casesAttempted: 3,
-      casesPassed: 2,
-      casesFailed: 1,
-      validationPassRate: 66.7,
+      casesAttempted: 10,
+      casesPassed: 7,
+      casesFailed: 3,
+      validationPassRate: 70,
     });
-    expect(report.results[1]).not.toHaveProperty('output');
+    expect(failedGap).not.toHaveProperty('output');
   });
 
   it('exposes only a normalized error code, not provider error text', async () => {
