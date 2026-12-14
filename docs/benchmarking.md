@@ -1,0 +1,78 @@
+# Evaluation benchmark
+
+PP-016 adds a small, provider-driven benchmark for PromptPlanner's three implemented analysis operations. It is intended to make model behavior observable and comparable on a fixed set of synthetic tasks—not to certify that a model is generally reliable.
+
+## What is evaluated
+
+The curated v1 set contains one case for each operation:
+
+| Case | Operation | Main behavior under review |
+|---|---|---|
+| `intent/offline-reading-tracker-v1` | Intent analysis | Preserve explicit scope and exclusions without inventing features or technology choices. |
+| `gaps/campus-event-registration-v1` | Gap analysis | Ask consequential unanswered questions without repeating accepted requirements or answered decisions. |
+| `consistency/local-vs-cloud-storage-v1` | Consistency check | Detect an explicit contradiction across an accepted requirement and a decided decision, with exact entity links. |
+
+Cases use synthetic project data and stable entity IDs. The criteria attached to each case are prompts for human review, not machine-scored semantic assertions.
+
+## Run the benchmark
+
+The evaluation API accepts any existing `ModelProvider` implementation. It makes one sequential generation request per case and returns an in-memory report:
+
+```ts
+import { runBenchmark } from './src/evaluation/benchmark';
+import type { ModelProvider } from './src/application/ports/model-provider';
+
+const provider: ModelProvider = /* configure an existing provider */;
+const report = await runBenchmark(provider, {
+  model: 'your-selected-model-id',
+});
+
+console.log(JSON.stringify(report, null, 2));
+```
+
+The runner has no provider-specific dependency, does not require a hosted API, does not retry billable generations, and does not persist outputs. It can be used with Ollama or OpenRouter by supplying the already-configured adapter. The report contains model outputs for human inspection; treat it as potentially sensitive if you replace the synthetic benchmark inputs with real project content.
+
+The test suite checks the runner with a deterministic fake provider:
+
+```bash
+npm test -- src/evaluation/benchmark.test.ts
+```
+
+This test verifies orchestration and application validation. It is **not** evidence that any real model performs well.
+
+## Automatic measurements
+
+For each case, the runner records:
+
+- Whether the actual application use case completed its Zod and cross-entity validation.
+- Normalized provider error code when the case failed; raw provider error text is intentionally omitted.
+- Provider-reported model ID and finish reason.
+- Provider-call latency and full case duration.
+- Input/output token counts when the provider reports them.
+- The validated application output when the case passed.
+
+The summary reports case count, validation pass rate, mean provider latency, and totals for known token usage. Missing token usage is represented as `null`, not zero. A pass means the response satisfied the current application contract and reference checks; it does **not** mean the response is semantically correct or useful.
+
+## Human review rubric
+
+Use [the human review rubric](./benchmark-review-rubric.md) for every model/case pair. Review the original case context and the full output, then rate the operation-specific dimensions. Record the model ID, provider, evaluation date, and qualitative notes outside the application.
+
+Do not collapse all dimensions into one score without retaining the component ratings. In particular, distinguish:
+- omissions (important user intent or contradictions missed);
+- false additions (unsupported requirements or invented constraints);
+- low-value questions (generic, already answered, or inconsequential);
+- invalid references (a finding/question links to an entity that is absent or ineligible);
+- severity errors (an actual contradiction is materially under- or over-rated).
+
+Run the same case set when comparing models. Change one variable at a time where practical, and do not compare results from different case-set versions as if they were identical.
+
+## Limits of v1
+
+- Three cases are a smoke-sized benchmark, not a statistically representative sample.
+- Semantic relevance, intent fidelity, completeness, and contradiction precision require human judgment.
+- One run does not measure output variance; repeat runs before making comparative claims.
+- Token counts are provider-reported and may be unavailable or not directly comparable across vendors.
+- The runner measures latency around the provider call; it does not estimate monetary cost.
+- There is no UI or standalone CLI in this slice. The API is kept small so a later interface can call the same runner without duplicating evaluation logic.
+
+Do not claim that PromptPlanner improves downstream task success based only on these checks. A larger human-reviewed set and downstream-task experiments are required for that claim.
