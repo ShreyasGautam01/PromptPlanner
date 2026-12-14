@@ -74,6 +74,10 @@ Do not collapse all dimensions into one score without retaining the component ra
 
 Run the same case set when comparing models. Change one variable at a time where practical, and do not compare results from different case-set versions as if they were identical.
 
+## Workbench validation
+
+The PP-018 workbench and cancellation flow are covered by automated tests using a deterministic fake provider. Final CI [run #49369214328](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49369214328) passed formatting, TypeScript typecheck, ESLint, 238 tests across 25 files, and production build. These tests validate the UI and orchestration behavior; they do not evaluate the semantic quality of a real model.
+
 ## Limits of v2.0.0
 
 - Ten carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
