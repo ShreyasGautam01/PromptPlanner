@@ -759,6 +759,7 @@ export async function runBenchmark(
       results.push({
         caseId: benchmarkCase.id,
         operation: benchmarkCase.operation,
+        taskCategory: benchmarkCase.project.taskCategory,
         providerId: provider.id,
         model: observedProvider.observation.model ?? options.model,
         applicationValidationPassed: false,
