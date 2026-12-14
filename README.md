@@ -46,7 +46,7 @@ The repository now contains the PP-001 scaffold through PP-016 evaluation benchm
 - Optional agent exports distinguish repository-specific `AGENTS.md` instructions, reusable Agent Skills (`skills/<name>/SKILL.md`), and requirement-specific task prompts (`tasks/AC-###-*.md`). Sections must be explicitly assigned an export purpose; designated content must be complete, and Agent Skill `name`/`description` frontmatter is validated before inclusion.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
-- A provider-driven evaluation benchmark for intent analysis, gap analysis, and consistency checking, with automatic application-validation/latency/token measurements and a separate human review rubric.
+- A provider-driven evaluation benchmark (v2.0.0) with ten synthetic cases across six task categories, positive and negative consistency controls, automatic application-validation/latency/token measurements, and a separate human review rubric.
 
 Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
 
