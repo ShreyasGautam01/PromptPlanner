@@ -25,9 +25,7 @@ function createProvider(): ModelProvider {
   return {
     id: 'evaluation-test-provider',
     capabilities: { structuredOutput: true, streaming: false },
-    async generate<TInput, TOutput>(
-      request: ModelRequest<TInput>,
-    ): Promise<ModelResult<TOutput>> {
+    async generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
       return {
         output: OUTPUTS[request.operation] as TOutput,
         providerId: 'evaluation-test-provider',
@@ -59,9 +57,7 @@ describe('EvaluationWorkbench', () => {
 
   it('runs all ten cases through the supplied provider and exposes the review workflow', async () => {
     const onRunningChange = vi.fn();
-    render(
-      <EvaluationWorkbench session={createSession()} onRunningChange={onRunningChange} />,
-    );
+    render(<EvaluationWorkbench session={createSession()} onRunningChange={onRunningChange} />);
 
     fireEvent.click(screen.getByRole('button', { name: /run full benchmark/i }));
 
@@ -70,20 +66,13 @@ describe('EvaluationWorkbench', () => {
     expect(screen.getAllByText('Schema valid')).toHaveLength(10);
     expect(screen.getAllByText(/human review criteria/i)).toHaveLength(10);
     expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(4);
-    expect(
-      screen.getByRole('button', { name: /download review record/i }),
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: /download review record/i })).toBeEnabled();
     expect(onRunningChange).toHaveBeenNthCalledWith(1, true);
     await waitFor(() => expect(onRunningChange).toHaveBeenLastCalledWith(false));
   });
 
   it('requires a separate acknowledgement before sending synthetic cases to OpenRouter', async () => {
-    render(
-      <EvaluationWorkbench
-        session={createSession('openrouter')}
-        onRunningChange={vi.fn()}
-      />,
-    );
+    render(<EvaluationWorkbench session={createSession('openrouter')} onRunningChange={vi.fn()} />);
     const runButton = screen.getByRole('button', { name: /run full benchmark/i });
 
     expect(runButton).toBeDisabled();
@@ -107,12 +96,7 @@ describe('EvaluationWorkbench', () => {
     fireEvent.click(screen.getByRole('button', { name: /run full benchmark/i }));
     expect(await screen.findByText('100%')).toBeInTheDocument();
 
-    rerender(
-      <EvaluationWorkbench
-        session={createSession('ollama')}
-        onRunningChange={onRunningChange}
-      />,
-    );
+    rerender(<EvaluationWorkbench session={createSession('ollama')} onRunningChange={onRunningChange} />);
 
     await waitFor(() => {
       expect(screen.queryByText('100%')).not.toBeInTheDocument();
