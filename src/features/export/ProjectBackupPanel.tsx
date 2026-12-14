@@ -46,7 +46,10 @@ export function ProjectBackupPanel({ project }: ProjectBackupPanelProps) {
   }
 
   return (
-    <section className="workspace-panel project-backup-panel" aria-labelledby="project-backup-title">
+    <section
+      className="workspace-panel project-backup-panel"
+      aria-labelledby="project-backup-title"
+    >
       <div className="workspace-panel-heading">
         <div>
           <span className="section-kicker">Portable project data</span>
@@ -64,8 +67,16 @@ export function ProjectBackupPanel({ project }: ProjectBackupPanelProps) {
           Download project backup (.json)
         </button>
       </div>
-      {downloadMessage && <p className="export-feedback" role="status">{downloadMessage}</p>}
-      {downloadError && <p className="export-feedback export-feedback-error" role="alert">{downloadError}</p>}
+      {downloadMessage && (
+        <p className="export-feedback" role="status">
+          {downloadMessage}
+        </p>
+      )}
+      {downloadError && (
+        <p className="export-feedback export-feedback-error" role="alert">
+          {downloadError}
+        </p>
+      )}
     </section>
   );
 }
