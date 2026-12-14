@@ -2040,3 +2040,280 @@ textarea:focus,
   font-size: 10px;
   line-height: 1.5;
 }
+
+
+/* Evaluation workbench */
+.evaluation-workbench {
+  margin-top: 22px;
+}
+
+.evaluation-session {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.evaluation-session-model,
+.evaluation-case-id {
+  color: #73776e;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-not-connected {
+  min-height: 120px;
+  margin: 15px 0;
+}
+
+.evaluation-disclosure {
+  margin: 16px 0;
+  padding: 15px;
+  border: 1px solid #e1d9c6;
+  border-radius: 9px;
+  background: #fbf8ef;
+}
+
+.evaluation-disclosure .workspace-hint {
+  margin-top: 0;
+}
+
+.evaluation-run-warning {
+  margin: 14px 0;
+}
+
+.evaluation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.evaluation-progress,
+.evaluation-cancelled {
+  padding: 12px 14px;
+  border: 1px solid #dfe4d9;
+  border-radius: 8px;
+  background: #f4f7f1;
+  color: #465b48;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.evaluation-results {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.evaluation-results > .workspace-panel-heading h3 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.evaluation-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.evaluation-metric {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e5e5de;
+  border-radius: 9px;
+  background: #fffefa;
+}
+
+.evaluation-metric span {
+  color: #777b72;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.evaluation-metric strong {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-case-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.evaluation-case-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e1e2da;
+  border-radius: 11px;
+  background: #fffefa;
+}
+
+.evaluation-case-card > .workspace-panel-heading {
+  margin-bottom: 10px;
+}
+
+.evaluation-case-card .workspace-panel-heading h3 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.evaluation-case-id {
+  margin: 8px 0 14px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+}
+
+.evaluation-details {
+  margin: 12px 0;
+  border: 1px solid #e7e7e0;
+  border-radius: 8px;
+  background: #fafaf6;
+}
+
+.evaluation-details summary {
+  padding: 11px 13px;
+  color: #4e5f4e;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.evaluation-details pre {
+  max-height: 420px;
+  overflow: auto;
+  margin: 0;
+  padding: 14px;
+  border-top: 1px solid #e7e7e0;
+  color: #41463f;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.evaluation-criteria {
+  margin: 16px 0;
+}
+
+.evaluation-criteria h4,
+.evaluation-review h4 {
+  margin: 0 0 10px;
+  color: #444941;
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.evaluation-criteria ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 19px;
+  color: #646960;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.evaluation-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  margin: 14px 0;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #f3f4ef;
+  color: #5f655c;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-review {
+  margin-top: 17px;
+  padding-top: 17px;
+  border-top: 1px solid #e7e7e0;
+}
+
+.evaluation-review > .workspace-panel-heading h4 {
+  margin: 0;
+}
+
+.evaluation-rating-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.7fr) minmax(170px, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eeeeea;
+}
+
+.evaluation-rating-row .field-label {
+  margin: 0;
+}
+
+.evaluation-rating-row select,
+.evaluation-review select {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #d8d9d1;
+  border-radius: 7px;
+  background: #fffefa;
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.evaluation-evidence-note {
+  grid-column: 2;
+  min-height: 62px;
+  padding: 9px 10px;
+  font-size: 11px;
+}
+
+.evaluation-review .form-field {
+  margin-top: 16px;
+}
+
+.evaluation-review-notes {
+  min-height: 82px;
+  margin-top: 3px;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+
+@media (max-width: 780px) {
+  .evaluation-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .evaluation-case-card {
+    padding: 13px;
+  }
+
+  .evaluation-rating-row {
+    grid-template-columns: 1fr;
+  }
+
+  .evaluation-evidence-note {
+    grid-column: 1;
+  }
+
+  .evaluation-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
