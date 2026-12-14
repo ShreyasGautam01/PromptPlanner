@@ -129,9 +129,18 @@ Exit criteria met:
 
 **Validation:** [CI run #49358591851](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49358591851) passed formatting, typecheck, ESLint, 232 tests across 24 files, and production build.
 
+**Implemented in PP-018 — user-facing evaluation workbench:**
+- Reuses the provider session already configured for workspace analysis, without a second credential store.
+- Runs all ten synthetic cases sequentially with progress, cancellation, and no automatic retries.
+- Presents application validation and provider measurements separately from human semantic ratings.
+- Captures operation-specific rubric scores, evidence notes for extreme ratings, reviewer confidence, and observations.
+- Exports the report and review record only on explicit download; it does not persist results or synthetic prompts in project storage.
+- Requires a separate acknowledgement before sending synthetic benchmark content to OpenRouter; hosted requests may incur charges.
+
+**Validation:** Final documentation-inclusive CI [run #49369214328](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49369214328) passed formatting, TypeScript typecheck, ESLint, 238 tests across 25 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
-- Add a user-facing evaluation workflow or standalone CLI after the benchmark protocol stabilizes.
 - Import existing prompts and project files.
 - Research, writing, data-analysis, debugging, and learning templates.
 - Browser extension or desktop wrapper only if user research supports the added friction and maintenance.

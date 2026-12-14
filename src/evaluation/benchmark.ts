@@ -583,12 +583,21 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
   },
 ];
 
+export interface BenchmarkProgress {
+  caseId: string;
+  /** One-based case position for display. */
+  index: number;
+  total: number;
+}
+
 export interface BenchmarkRunOptions {
   model: string;
   /** Defaults to all curated benchmark cases. Cases execute sequentially. */
   cases?: readonly BenchmarkCase[];
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** Called immediately before each case begins; useful for a live progress indicator. */
+  onCaseStart?: (progress: BenchmarkProgress) => void;
 }
 
 export interface BenchmarkCaseResult {
@@ -611,6 +620,8 @@ export interface BenchmarkCaseResult {
 
 export interface BenchmarkRunReport {
   benchmarkVersion: typeof BENCHMARK_VERSION;
+  /** True when the caller cancelled the run; results include only cases already attempted. */
+  cancelled: boolean;
   startedAt: string;
   completedAt: string;
   providerId: string;
@@ -711,7 +722,8 @@ function totalKnownUsage(
 /**
  * Runs the curated tasks against a caller-supplied provider. The runner makes
  * one call per case, continues after individual failures, and does not retry.
- * It returns outputs in memory for human review; it does not persist reports.
+ * Cancellation stops subsequent cases and retains completed results in memory.
+ * It returns outputs for human review; it does not persist reports.
  */
 export async function runBenchmark(
   provider: ModelProvider,
@@ -730,7 +742,13 @@ export async function runBenchmark(
   const startedAt = new Date().toISOString();
   const results: BenchmarkCaseResult[] = [];
 
-  for (const benchmarkCase of cases) {
+  for (let index = 0; index < cases.length; index += 1) {
+    if (options.signal?.aborted) {
+      break;
+    }
+
+    const benchmarkCase = cases[index]!;
+    options.onCaseStart?.({ caseId: benchmarkCase.id, index: index + 1, total: cases.length });
     const observedProvider = new ObservedProvider(provider);
     const caseStarted = now();
 
@@ -775,6 +793,10 @@ export async function runBenchmark(
           : {}),
         errorCode: toErrorCode(error),
       });
+
+      if (options.signal?.aborted) {
+        break;
+      }
     }
   }
 
@@ -786,6 +808,7 @@ export async function runBenchmark(
 
   return {
     benchmarkVersion: BENCHMARK_VERSION,
+    cancelled: options.signal?.aborted ?? false,
     startedAt,
     completedAt: new Date().toISOString(),
     providerId: provider.id,
@@ -795,7 +818,7 @@ export async function runBenchmark(
       casesAttempted: results.length,
       casesPassed,
       casesFailed: results.length - casesPassed,
-      validationPassRate: round((casesPassed / results.length) * 100),
+      validationPassRate: results.length === 0 ? 0 : round((casesPassed / results.length) * 100),
       meanProviderLatencyMs:
         latencies.length === 0
           ? null

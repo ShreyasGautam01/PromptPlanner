@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import {
   acceptAssumption,
   acceptRequirement,
@@ -19,6 +19,8 @@ import { SoftwarePackageExportPanel } from '../export/SoftwarePackageExportPanel
 import { IntentAnalysisPanel } from '../analysis/IntentAnalysisPanel';
 import { ClarificationPanel } from '../clarification/ClarificationPanel';
 import { ConsistencyReviewPanel } from '../consistency/ConsistencyReviewPanel';
+import { EvaluationWorkbench } from '../evaluation/EvaluationWorkbench';
+import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -90,6 +92,18 @@ function makeSectionKey(title: string, sections: ProjectSection[]): string {
 }
 
 export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectWorkspaceProps) {
+  const [evaluationSession, setEvaluationSession] = useState<EvaluationProviderSession | null>(
+    null,
+  );
+  const [isEvaluationRunning, setIsEvaluationRunning] = useState(false);
+  const handleProviderSessionChange = useCallback(
+    (session: EvaluationProviderSession | null) => setEvaluationSession(session),
+    [],
+  );
+  const handleEvaluationRunningChange = useCallback(
+    (running: boolean) => setIsEvaluationRunning(running),
+    [],
+  );
   const [commandError, setCommandError] = useState<string | null>(null);
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [sectionDrafts, setSectionDrafts] = useState<Record<string, SectionDraft>>({});
@@ -265,7 +279,17 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
 
       <MarkdownExportPanel project={project} />
       {project.taskCategory === 'software' && <SoftwarePackageExportPanel project={project} />}
-      <IntentAnalysisPanel project={project} isSaving={isSaving} onSave={onSave} />
+      <IntentAnalysisPanel
+        project={project}
+        isSaving={isSaving}
+        isEvaluationRunning={isEvaluationRunning}
+        onProviderSessionChange={handleProviderSessionChange}
+        onSave={onSave}
+      />
+      <EvaluationWorkbench
+        session={evaluationSession}
+        onRunningChange={handleEvaluationRunningChange}
+      />
       <ClarificationPanel project={project} isSaving={isSaving} onSave={onSave} />
       <ConsistencyReviewPanel project={project} isSaving={isSaving} onSave={onSave} />
 

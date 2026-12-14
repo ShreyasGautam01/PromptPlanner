@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   addAiAnalysisProposals,
   addAiConsistencyFindings,
@@ -22,6 +22,7 @@ import {
   OpenRouterModelProvider,
   type OpenRouterModelInfo,
 } from '../../providers/openrouter/openrouter-provider';
+import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 
 const PREFERENCES_KEY = 'promptplanner.ollama.preferences.v1';
 const DEFAULT_ENDPOINT = 'http://127.0.0.1:11434';
@@ -36,6 +37,8 @@ type ProviderKind = 'ollama' | 'openrouter';
 interface IntentAnalysisPanelProps {
   project: ProjectBrief;
   isSaving: boolean;
+  isEvaluationRunning?: boolean;
+  onProviderSessionChange?: (session: EvaluationProviderSession | null) => void;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
 }
 
@@ -83,7 +86,13 @@ function commandContext() {
   return { actor: 'ai' as const, now: new Date().toISOString() };
 }
 
-export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysisPanelProps) {
+export function IntentAnalysisPanel({
+  project,
+  isSaving,
+  isEvaluationRunning = false,
+  onProviderSessionChange,
+  onSave,
+}: IntentAnalysisPanelProps) {
   const [providerKind, setProviderKind] = useState<ProviderKind>('ollama');
   const [openRouterApiKey, setOpenRouterApiKey] = useState('');
   const [openRouterModels, setOpenRouterModels] = useState<OpenRouterModelInfo[]>([]);
@@ -137,13 +146,44 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   })();
   const providerIsConnected = providerKind === 'ollama' ? endpointIsConnected : openRouterConnected;
   const isBusy =
-    isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency || isSaving;
+    isConnecting ||
+    isAnalyzing ||
+    isAnalyzingGaps ||
+    isCheckingConsistency ||
+    isSaving ||
+    isEvaluationRunning;
 
   function createSelectedProvider(): ModelProvider {
     return providerKind === 'ollama'
       ? new OllamaModelProvider({ baseUrl: preferences.endpoint })
       : new OpenRouterModelProvider({ apiKey: openRouterApiKey });
   }
+
+  const connectedProvider = useMemo<ModelProvider | null>(() => {
+    if (!providerIsConnected || !selectedModel) {
+      return null;
+    }
+
+    return providerKind === 'ollama'
+      ? new OllamaModelProvider({ baseUrl: preferences.endpoint })
+      : new OpenRouterModelProvider({ apiKey: openRouterApiKey });
+  }, [providerIsConnected, selectedModel, providerKind, preferences.endpoint, openRouterApiKey]);
+
+  useEffect(() => {
+    if (!connectedProvider || !selectedModel) {
+      onProviderSessionChange?.(null);
+      return;
+    }
+
+    onProviderSessionChange?.({
+      provider: connectedProvider,
+      providerKind,
+      model: selectedModel,
+    });
+
+    return () => onProviderSessionChange?.(null);
+  }, [connectedProvider, onProviderSessionChange, providerKind, selectedModel]);
+
   const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
 
   function updateEndpoint(value: string) {
