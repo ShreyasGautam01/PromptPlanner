@@ -15,7 +15,9 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export const BENCHMARK_VERSION = '2.0.0' as const;\n\nexport type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
+export const BENCHMARK_VERSION = '2.0.0' as const;
+
+export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
 export interface BenchmarkCase {
   /** Stable identifier used to compare the same task across providers and model versions. */
@@ -592,6 +594,7 @@ export interface BenchmarkRunOptions {
 export interface BenchmarkCaseResult {
   caseId: string;
   operation: BenchmarkOperation;
+  taskCategory: ProjectBrief['taskCategory'];
   providerId: string;
   model: string;
   /** Includes operation-specific Zod validation and cross-entity checks. */
@@ -607,6 +610,7 @@ export interface BenchmarkCaseResult {
 }
 
 export interface BenchmarkRunReport {
+  benchmarkVersion: typeof BENCHMARK_VERSION;
   startedAt: string;
   completedAt: string;
   providerId: string;
@@ -735,6 +739,7 @@ export async function runBenchmark(
       results.push({
         caseId: benchmarkCase.id,
         operation: benchmarkCase.operation,
+        taskCategory: benchmarkCase.project.taskCategory,
         providerId: provider.id,
         model: observedProvider.observation.model ?? options.model,
         applicationValidationPassed: true,
