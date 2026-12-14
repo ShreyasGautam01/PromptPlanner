@@ -45,8 +45,7 @@ function consistencyFinding(entityRefs: Array<{ kind: 'requirement' | 'decision'
     title: 'The selected project commitments cannot both hold.',
     explanation:
       'The linked commitments prescribe mutually exclusive behavior for the same situation.',
-    suggestedResolution:
-      'Clarify which commitment should govern the overlapping situation.',
+    suggestedResolution: 'Clarify which commitment should govern the overlapping situation.',
     entityRefs,
   };
 }
@@ -70,10 +69,12 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
         return {
           findings:
             requirement && decision
-              ? [consistencyFinding([
-                  { kind: 'requirement', id: requirement.id },
-                  { kind: 'decision', id: decision.id },
-                ])]
+              ? [
+                  consistencyFinding([
+                    { kind: 'requirement', id: requirement.id },
+                    { kind: 'decision', id: decision.id },
+                  ]),
+                ]
               : [],
         };
       }
@@ -83,10 +84,12 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
         return {
           findings:
             first && second
-              ? [consistencyFinding([
-                  { kind: 'requirement', id: first.id },
-                  { kind: 'requirement', id: second.id },
-                ])]
+              ? [
+                  consistencyFinding([
+                    { kind: 'requirement', id: first.id },
+                    { kind: 'requirement', id: second.id },
+                  ]),
+                ]
               : [],
         };
       }
@@ -148,12 +151,20 @@ describe('provider-driven evaluation benchmark', () => {
     expect(new Set(BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id)).size).toBe(
       BENCHMARK_CASES.length,
     );
-    expect(new Set(BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.project.taskCategory))).toEqual(
+    expect(
+      new Set(BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.project.taskCategory)),
+    ).toEqual(
       new Set(['software', 'learning', 'writing', 'research', 'data_analysis', 'business']),
     );
-    expect(BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis')).toHaveLength(4);
-    expect(BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis')).toHaveLength(3);
-    expect(BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check')).toHaveLength(3);
+    expect(
+      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis'),
+    ).toHaveLength(4);
+    expect(
+      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis'),
+    ).toHaveLength(3);
+    expect(
+      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check'),
+    ).toHaveLength(3);
   });
 
   it('records provider timing and known token usage without copying the original request', async () => {
@@ -218,9 +229,7 @@ describe('provider-driven evaluation benchmark', () => {
       cases: BENCHMARK_CASES,
     });
 
-    const failedGap = report.results.find(
-      (result) => result.operation === 'gap-analysis',
-    );
+    const failedGap = report.results.find((result) => result.operation === 'gap-analysis');
     expect(failedGap).toMatchObject({
       errorCode: 'invalid_response',
       applicationValidationPassed: false,
