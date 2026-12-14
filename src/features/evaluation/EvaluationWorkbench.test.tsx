@@ -68,8 +68,8 @@ describe('EvaluationWorkbench', () => {
     expect(await screen.findByText('100%')).toBeInTheDocument();
     expect(screen.getByText('10 / 10')).toBeInTheDocument();
     expect(screen.getAllByText('Schema valid')).toHaveLength(10);
-    expect(screen.getByText(/human review criteria/i)).toBeInTheDocument();
-    expect(screen.getByLabelText('Intent fidelity')).toBeInTheDocument();
+    expect(screen.getAllByText(/human review criteria/i)).toHaveLength(10);
+    expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(4);
     expect(
       screen.getByRole('button', { name: /download review record/i }),
     ).toBeEnabled();
