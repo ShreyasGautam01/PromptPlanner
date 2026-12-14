@@ -228,18 +228,20 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 **Validation:** Final documentation-inclusive CI [run #49369214328](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49369214328) passed Prettier formatting, TypeScript typecheck, ESLint, 238 tests across 25 files, and the production build.
 
 ### PP-019 — Add portable project backup and restore
-- [ ] Export the complete current ProjectBrief as a versioned JSON backup.
-- [ ] Import JSON backups through the existing schema migration and validation boundary.
-- [ ] Enforce a bounded file size and reject malformed or unsupported future schema versions.
-- [ ] Import as a separate active project with a new project ID; preserve internal IDs and references.
-- [ ] Reset timestamps, revision, archive state, and export history for the imported copy.
-- [ ] Test import isolation, migration, validation failures, and persistence behavior.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Export the complete current ProjectBrief as a versioned JSON backup.
+- [x] Import JSON backups through the existing schema migration and validation boundary.
+- [x] Enforce a bounded file size and reject malformed or unsupported future schema versions.
+- [x] Import as a separate active project with a new project ID; preserve internal IDs and references.
+- [x] Reset timestamps, revision, archive state, and export history for the imported copy.
+- [x] Test import isolation, migration, validation failures, and persistence behavior.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
 
 **Implementation:** Added a workspace JSON backup download and a project-home import control. Import accepts files up to 2 MB, migrates supported schema versions, validates the full object graph, and creates a distinct active copy. The imported copy receives a new project ID, fresh timestamps, revision 1, no archive marker, and empty export history. Internal entity IDs and references are preserved. Existing projects are never overwritten.
 
 **Acceptance:** A user can export a complete project, import that file into the same or another browser, and continue work in a separate project without silently replacing any existing project.
 
+
+**Validation:** Final CI [run #49378550776](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49378550776) passed formatting, TypeScript typecheck, ESLint, 246 tests across 26 files, and production build.
 ## Quality gates
 
 Before each milestone is considered complete:
