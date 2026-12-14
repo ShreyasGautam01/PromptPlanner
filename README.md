@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-018 evaluation workbench:
+The repository now contains the PP-001 scaffold through PP-019 portable project backup and restore:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -48,6 +48,7 @@ The repository now contains the PP-001 scaffold through PP-018 evaluation workbe
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
 - A provider-driven evaluation benchmark (v2.0.0) with ten synthetic cases across six task categories, positive and negative consistency controls, automatic application-validation/latency/token measurements, and an operation-specific human review rubric.
 - A user-facing evaluation workbench that reuses the active Ollama/OpenRouter session, runs cases sequentially with progress and cancellation, separates schema validation from human ratings, and exports an explicit JSON review record without saving it to project storage.
+- Complete project backup and restore: download the validated `ProjectBrief` as JSON, then import it as a new project with schema migration, size limits, and no overwrite of existing projects.
 
 Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
 
