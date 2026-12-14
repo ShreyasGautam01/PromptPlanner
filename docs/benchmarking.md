@@ -22,12 +22,13 @@ The evaluation API accepts any existing `ModelProvider` implementation. It makes
 import { runBenchmark } from './src/evaluation/benchmark';
 import type { ModelProvider } from './src/application/ports/model-provider';
 
-const provider: ModelProvider = /* configure an existing provider */;
-const report = await runBenchmark(provider, {
-  model: 'your-selected-model-id',
-});
+async function evaluate(provider: ModelProvider) {
+  const report = await runBenchmark(provider, {
+    model: 'your-selected-model-id',
+  });
 
-console.log(JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+}
 ```
 
 The runner has no provider-specific dependency, does not require a hosted API, does not retry billable generations, and does not persist outputs. It can be used with Ollama or OpenRouter by supplying the already-configured adapter. The report contains model outputs for human inspection; treat it as potentially sensitive if you replace the synthetic benchmark inputs with real project content.
