@@ -25,10 +25,8 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Format diagnostic
-        run: |
-          npm run format
-          git --no-pager diff --unified=1 -- src/evaluation/benchmark.test.ts src/evaluation/benchmark.ts src/features/evaluation/EvaluationWorkbench.test.tsx src/features/evaluation/EvaluationWorkbench.tsx src/features/workspace/ProjectWorkspace.tsx src/styles.css
+      - name: Check formatting
+        run: npm run format:check
 
       - name: Typecheck
         run: npm run typecheck
