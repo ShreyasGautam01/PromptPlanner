@@ -330,9 +330,7 @@ class ObservedProvider implements ModelProvider {
     this.capabilities = delegate.capabilities;
   }
 
-  async generate<TInput, TOutput>(
-    request: ModelRequest<TInput>,
-  ): Promise<ModelResult<TOutput>> {
+  async generate<TInput, TOutput>(request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
     const started = now();
     this.observation.calls += 1;
 
