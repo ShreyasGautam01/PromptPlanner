@@ -127,7 +127,7 @@ Exit criteria met:
 - Added question-generation cases with answered scope constraints, a requirement-to-requirement contradiction, and a compatible-constraints negative control.
 - Versioned the suite as 2.0.0 and included task category on each case result while retaining the original baseline case IDs.
 
-**Validation:** Pending final CI for PP-017.
+**Validation:** [CI run #49358591851](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49358591851) passed formatting, typecheck, ESLint, 232 tests across 24 files, and production build.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
