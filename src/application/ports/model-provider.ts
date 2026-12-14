@@ -58,6 +58,8 @@ export type ModelProviderErrorCode =
   | 'timeout'
   | 'unavailable'
   | 'authentication'
+  | 'permission_denied'
+  | 'payment_required'
   | 'rate_limited'
   | 'invalid_request'
   | 'invalid_response'

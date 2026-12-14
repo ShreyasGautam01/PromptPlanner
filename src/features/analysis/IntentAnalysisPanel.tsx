@@ -5,7 +5,7 @@ import {
   addAiGapAnalysisQuestions,
 } from '../../domain/project/project.commands';
 import type { ProjectBrief } from '../../domain/project/project.schema';
-import { ModelProviderError } from '../../application/ports/model-provider';
+import { ModelProviderError, type ModelProvider } from '../../application/ports/model-provider';
 import { analyzeIntent, type IntentAnalysis } from '../../application/use-cases/analyze-intent';
 import { analyzeGaps, type GapAnalysisResult } from '../../application/use-cases/analyze-gaps';
 import {
@@ -18,6 +18,10 @@ import {
   OllamaModelProvider,
   type OllamaModelInfo,
 } from '../../providers/ollama/ollama-provider';
+import {
+  OpenRouterModelProvider,
+  type OpenRouterModelInfo,
+} from '../../providers/openrouter/openrouter-provider';
 
 const PREFERENCES_KEY = 'promptplanner.ollama.preferences.v1';
 const DEFAULT_ENDPOINT = 'http://127.0.0.1:11434';
@@ -26,6 +30,8 @@ interface OllamaPreferences {
   endpoint: string;
   model: string;
 }
+
+type ProviderKind = 'ollama' | 'openrouter';
 
 interface IntentAnalysisPanelProps {
   project: ProjectBrief;
@@ -70,7 +76,7 @@ function getErrorMessage(error: unknown): string {
 
   return error instanceof Error
     ? error.message
-    : 'The Ollama operation could not be completed. Please try again.';
+    : 'The AI provider operation could not be completed. Please try again.';
 }
 
 function commandContext() {
@@ -78,6 +84,11 @@ function commandContext() {
 }
 
 export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysisPanelProps) {
+  const [providerKind, setProviderKind] = useState<ProviderKind>('ollama');
+  const [openRouterApiKey, setOpenRouterApiKey] = useState('');
+  const [openRouterModels, setOpenRouterModels] = useState<OpenRouterModelInfo[]>([]);
+  const [openRouterConnected, setOpenRouterConnected] = useState(false);
+  const [hostedDisclosureAccepted, setHostedDisclosureAccepted] = useState(false);
   const [preferences, setPreferences] = useState<OllamaPreferences>(readPreferences);
   const [models, setModels] = useState<OllamaModelInfo[]>([]);
   const [connectedEndpoint, setConnectedEndpoint] = useState('');
@@ -124,8 +135,15 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
       return false;
     }
   })();
+  const providerIsConnected = providerKind === 'ollama' ? endpointIsConnected : openRouterConnected;
   const isBusy =
     isConnecting || isAnalyzing || isAnalyzingGaps || isCheckingConsistency || isSaving;
+
+  function createSelectedProvider(): ModelProvider {
+    return providerKind === 'ollama'
+      ? new OllamaModelProvider({ baseUrl: preferences.endpoint })
+      : new OpenRouterModelProvider({ apiKey: openRouterApiKey });
+  }
   const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
 
   function updateEndpoint(value: string) {
@@ -143,9 +161,50 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setNotice(null);
   }
 
+  function updateProvider(value: ProviderKind) {
+    setProviderKind(value);
+    if (value !== 'openrouter') {
+      setOpenRouterApiKey('');
+    }
+    setModels([]);
+    setConnectedEndpoint('');
+    setOpenRouterModels([]);
+    setOpenRouterConnected(false);
+    setSelectedModel(value === 'ollama' ? preferences.model : '');
+    setHostedDisclosureAccepted(false);
+    setAnalysis(null);
+    setAnalysisSaved(false);
+    setGapAnalysis(null);
+    setGapAnalysisSaved(false);
+    setConsistencyAnalysis(null);
+    setConsistencyAnalysisSaved(false);
+    setErrorMessage(null);
+    setNotice(null);
+  }
+
+  function updateOpenRouterApiKey(value: string) {
+    setOpenRouterApiKey(value);
+    setOpenRouterModels([]);
+    setOpenRouterConnected(false);
+    setSelectedModel('');
+    setHostedDisclosureAccepted(false);
+    setAnalysis(null);
+    setAnalysisSaved(false);
+    setGapAnalysis(null);
+    setGapAnalysisSaved(false);
+    setConsistencyAnalysis(null);
+    setConsistencyAnalysisSaved(false);
+    setErrorMessage(null);
+    setNotice(null);
+  }
+
   function updateModel(value: string) {
     setSelectedModel(value);
-    setPreferences((current) => ({ ...current, model: value }));
+    if (providerKind === 'ollama') {
+      setPreferences((current) => ({ ...current, model: value }));
+    } else {
+      setHostedDisclosureAccepted(false);
+    }
     setAnalysis(null);
     setAnalysisSaved(false);
     setGapAnalysis(null);
@@ -163,29 +222,49 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setIsConnecting(true);
     setErrorMessage(null);
     setNotice(null);
-    setModels([]);
-    setConnectedEndpoint('');
 
     try {
-      const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
-      const availableModels = await provider.listModels({
-        timeoutMs: 10_000,
-        signal: controller.signal,
-      });
+      if (providerKind === 'ollama') {
+        setModels([]);
+        setConnectedEndpoint('');
+        const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
+        const availableModels = await provider.listModels({
+          timeoutMs: 10_000,
+          signal: controller.signal,
+        });
 
-      setModels(availableModels);
-      setConnectedEndpoint(provider.baseUrl);
+        setModels(availableModels);
+        setConnectedEndpoint(provider.baseUrl);
 
-      const preferredModel = availableModels.find((item) => item.name === selectedModel);
-      const nextModel = preferredModel?.name ?? availableModels[0]?.name ?? '';
-      setSelectedModel(nextModel);
-      setPreferences((current) => ({ ...current, model: nextModel }));
+        const preferredModel = availableModels.find((item) => item.name === selectedModel);
+        const nextModel = preferredModel?.name ?? availableModels[0]?.name ?? '';
+        setSelectedModel(nextModel);
+        setPreferences((current) => ({ ...current, model: nextModel }));
+        setNotice(
+          availableModels.length > 0
+            ? `Connected to Ollama. Found ${availableModels.length} installed model(s).`
+            : 'Connected to Ollama, but no local models are installed yet.',
+        );
+      } else {
+        setOpenRouterModels([]);
+        setOpenRouterConnected(false);
+        const provider = new OpenRouterModelProvider({ apiKey: openRouterApiKey });
+        const availableModels = await provider.listModels({
+          timeoutMs: 15_000,
+          signal: controller.signal,
+        });
 
-      setNotice(
-        availableModels.length > 0
-          ? `Connected to Ollama. Found ${availableModels.length} installed model(s).`
-          : 'Connected to Ollama, but no local models are installed yet.',
-      );
+        setOpenRouterModels(availableModels);
+        setOpenRouterConnected(true);
+        const preferredModel = availableModels.find((item) => item.id === selectedModel);
+        const nextModel = preferredModel?.id ?? availableModels[0]?.id ?? '';
+        setSelectedModel(nextModel);
+        setNotice(
+          availableModels.length > 0
+            ? `Connected to OpenRouter. Found ${availableModels.length} structured-output model(s) available to this API key.`
+            : 'The API key is valid, but its model catalog contains no text models advertising structured-output support.',
+        );
+      }
     } catch (error) {
       if (!(error instanceof ModelProviderError && error.code === 'cancelled')) {
         setErrorMessage(getErrorMessage(error));
@@ -199,8 +278,15 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   }
 
   async function handleAnalyze() {
-    if (!endpointIsConnected || !selectedModel) {
-      setErrorMessage('Connect to Ollama and select an installed model first.');
+    if (!providerIsConnected || !selectedModel) {
+      setErrorMessage('Connect to the selected provider and choose an available model first.');
+      return;
+    }
+
+    if (providerKind === 'openrouter' && !hostedDisclosureAccepted) {
+      setErrorMessage(
+        'Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.',
+      );
       return;
     }
 
@@ -214,7 +300,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setAnalysisSaved(false);
 
     try {
-      const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
+      const provider = createSelectedProvider();
       const result = await analyzeIntent({
         provider,
         project,
@@ -237,8 +323,15 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   }
 
   async function handleAnalyzeGaps() {
-    if (!endpointIsConnected || !selectedModel) {
-      setErrorMessage('Connect to Ollama and select an installed model first.');
+    if (!providerIsConnected || !selectedModel) {
+      setErrorMessage('Connect to the selected provider and choose an available model first.');
+      return;
+    }
+
+    if (providerKind === 'openrouter' && !hostedDisclosureAccepted) {
+      setErrorMessage(
+        'Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.',
+      );
       return;
     }
 
@@ -252,7 +345,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setGapAnalysisSaved(false);
 
     try {
-      const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
+      const provider = createSelectedProvider();
       const result = await analyzeGaps({
         provider,
         project,
@@ -336,8 +429,15 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
   }
 
   async function handleCheckConsistency() {
-    if (!endpointIsConnected || !selectedModel) {
-      setErrorMessage('Connect to Ollama and select an installed model first.');
+    if (!providerIsConnected || !selectedModel) {
+      setErrorMessage('Connect to the selected provider and choose an available model first.');
+      return;
+    }
+
+    if (providerKind === 'openrouter' && !hostedDisclosureAccepted) {
+      setErrorMessage(
+        'Review and acknowledge the hosted-data disclosure before sending project content to OpenRouter.',
+      );
       return;
     }
 
@@ -351,7 +451,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     setConsistencyAnalysisSaved(false);
 
     try {
-      const provider = new OllamaModelProvider({ baseUrl: preferences.endpoint });
+      const provider = createSelectedProvider();
       const result = await checkConsistency({
         provider,
         project,
@@ -471,61 +571,148 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
     >
       <div className="workspace-panel-heading">
         <div>
-          <span className="section-kicker">Optional Ollama AI</span>
-          <h2 id="ollama-analysis-title">Analyze with Ollama</h2>
+          <span className="section-kicker">Optional model provider</span>
+          <h2 id="ollama-analysis-title">
+            {providerKind === 'ollama' ? 'Analyze with Ollama' : 'Analyze with OpenRouter'}
+          </h2>
         </div>
-        <span className="revision-label">Ollama provider</span>
+        <span className="revision-label">
+          {providerKind === 'ollama' ? 'Local provider' : 'Hosted provider'}
+        </span>
       </div>
 
       <p className="workspace-copy">
-        Connect to an Ollama server (usually on the same machine), choose an installed model, and
-        generate a structured interpretation of the original request.
+        Choose a local or hosted provider, discover compatible models, and generate a structured
+        interpretation. Manual editing, local persistence, and exports remain available without
+        either provider.
       </p>
 
+      <div className="form-field provider-selector-field">
+        <label className="field-label" htmlFor="model-provider">
+          Model provider
+        </label>
+        <select
+          id="model-provider"
+          disabled={isBusy}
+          onChange={(event) => updateProvider(event.target.value as ProviderKind)}
+          value={providerKind}
+        >
+          <option value="ollama">Ollama · local</option>
+          <option value="openrouter">OpenRouter · hosted</option>
+        </select>
+      </div>
+
       <div className="ollama-settings-grid">
-        <div className="form-field ollama-endpoint-field">
-          <label className="field-label" htmlFor="ollama-endpoint">
-            Ollama endpoint
-          </label>
-          <input
-            className="ollama-text-input"
-            id="ollama-endpoint"
-            maxLength={2_048}
-            disabled={isBusy}
-            onChange={(event) => updateEndpoint(event.target.value)}
-            placeholder={DEFAULT_ENDPOINT}
-            value={preferences.endpoint}
-          />
-        </div>
+        {providerKind === 'ollama' ? (
+          <div className="form-field ollama-endpoint-field">
+            <label className="field-label" htmlFor="ollama-endpoint">
+              Ollama endpoint
+            </label>
+            <input
+              className="ollama-text-input"
+              id="ollama-endpoint"
+              maxLength={2_048}
+              disabled={isBusy}
+              onChange={(event) => updateEndpoint(event.target.value)}
+              placeholder={DEFAULT_ENDPOINT}
+              value={preferences.endpoint}
+            />
+          </div>
+        ) : (
+          <div className="form-field ollama-endpoint-field">
+            <label className="field-label" htmlFor="openrouter-api-key">
+              OpenRouter API key
+            </label>
+            <input
+              className="ollama-text-input"
+              id="openrouter-api-key"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={73}
+              disabled={isBusy}
+              onChange={(event) => updateOpenRouterApiKey(event.target.value)}
+              placeholder="sk-or-v1-…"
+              value={openRouterApiKey}
+            />
+            <span className="workspace-hint">
+              Held in this page's memory only. It is not saved to localStorage, IndexedDB, project
+              exports, or source files.
+            </span>
+          </div>
+        )}
         <button
           className="button button-quiet ollama-connect-button"
-          disabled={isBusy || !preferences.endpoint.trim()}
+          disabled={
+            isBusy ||
+            (providerKind === 'ollama' ? !preferences.endpoint.trim() : !openRouterApiKey.trim())
+          }
           onClick={() => void handleCheckConnection()}
           type="button"
         >
           {isConnecting ? 'Connecting…' : 'Check connection'}
         </button>
+        {providerKind === 'openrouter' && (
+          <button
+            className="button button-small button-quiet"
+            disabled={isBusy || !openRouterApiKey}
+            onClick={() => updateOpenRouterApiKey('')}
+            type="button"
+          >
+            Clear API key
+          </button>
+        )}
         <div className="form-field ollama-model-field">
           <label className="field-label" htmlFor="ollama-model">
-            Installed model
+            {providerKind === 'ollama' ? 'Installed model' : 'Available structured-output model'}
           </label>
           <select
             id="ollama-model"
-            disabled={!endpointIsConnected || models.length === 0 || isBusy}
+            disabled={
+              !providerIsConnected ||
+              isBusy ||
+              (providerKind === 'ollama' ? models.length === 0 : openRouterModels.length === 0)
+            }
             onChange={(event) => updateModel(event.target.value)}
             value={selectedModel}
           >
             <option value="">Select a model</option>
-            {models.map((model) => (
-              <option key={model.name} value={model.name}>
-                {model.name}
-              </option>
-            ))}
+            {providerKind === 'ollama'
+              ? models.map((model) => (
+                  <option key={model.name} value={model.name}>
+                    {model.name}
+                  </option>
+                ))
+              : openRouterModels.map((model) => (
+                  <option key={model.id} value={model.id}>
+                    {model.name} · {model.id}
+                  </option>
+                ))}
           </select>
+          {providerKind === 'openrouter' && selectedModel && (
+            <span className="workspace-hint">
+              {(() => {
+                const model = openRouterModels.find((item) => item.id === selectedModel);
+                if (!model) return '';
+                const price = (value: number | undefined) =>
+                  value === undefined
+                    ? 'not listed'
+                    : '$' + (value * 1_000_000).toFixed(3) + '/1M tokens';
+                return (
+                  'Context ' +
+                  (model.contextLength?.toLocaleString() ?? 'not listed') +
+                  ' tokens · Input ' +
+                  price(model.promptPrice) +
+                  ' · Output ' +
+                  price(model.completionPrice)
+                );
+              })()}
+            </span>
+          )}
         </div>
         <button
           className="button button-primary ollama-analyze-button"
-          disabled={!endpointIsConnected || !selectedModel || isBusy}
+          disabled={!providerIsConnected || !selectedModel || isBusy}
           onClick={() => void handleAnalyze()}
           type="button"
         >
@@ -533,7 +720,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         </button>
         <button
           className="button button-quiet ollama-gap-analysis-button"
-          disabled={!endpointIsConnected || !selectedModel || isBusy}
+          disabled={!providerIsConnected || !selectedModel || isBusy}
           onClick={() => void handleAnalyzeGaps()}
           type="button"
         >
@@ -541,7 +728,7 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         </button>
         <button
           className="button button-quiet ollama-consistency-button"
-          disabled={!endpointIsConnected || !selectedModel || isBusy}
+          disabled={!providerIsConnected || !selectedModel || isBusy}
           onClick={() => void handleCheckConsistency()}
           type="button"
         >
@@ -559,20 +746,56 @@ export function IntentAnalysisPanel({ project, isSaving, onSave }: IntentAnalysi
         </button>
       )}
 
-      <p className="workspace-hint ollama-privacy-note">
-        Intent analysis sends the original request and workflow/category metadata. Gap and
-        consistency analysis send scoped brief context containing relevant sections, requirements,
-        decisions, assumptions, and question summaries; persistence/export metadata and external
-        references are excluded. Model findings are previews until explicitly saved. Do not point
-        this at a public or untrusted Ollama server.
-      </p>
-
-      {!isLoopbackOllamaEndpoint(preferences.endpoint) && preferences.endpoint.trim() !== '' && (
-        <p className="ollama-remote-warning" role="note">
-          This is not a loopback address. Analysis content will be sent to the configured remote
-          endpoint; use it only when you trust and control that destination.
+      {providerKind === 'openrouter' ? (
+        <div className="openrouter-disclosure">
+          <p className="workspace-hint">
+            OpenRouter is a hosted service. Running intent analysis sends the original request and
+            workflow/category metadata. Gap and consistency analysis send their scoped project
+            context. OpenRouter routes requests to upstream model providers; their logging,
+            retention, and training practices can differ. Review the{' '}
+            <a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">
+              OpenRouter privacy policy
+            </a>{' '}
+            and the selected provider's data policy before sending content.
+          </p>
+          <label className="openrouter-consent" htmlFor="openrouter-hosted-consent">
+            <input
+              id="openrouter-hosted-consent"
+              type="checkbox"
+              checked={hostedDisclosureAccepted}
+              disabled={!openRouterConnected || !selectedModel || isBusy}
+              onChange={(event) => setHostedDisclosureAccepted(event.target.checked)}
+            />
+            <span>
+              I understand that running analysis sends the relevant project context from this
+              browser to OpenRouter and its selected upstream model provider.
+            </span>
+          </label>
+          <p className="workspace-hint">
+            The API key remains in page memory only, but browser-side code cannot provide
+            server-side secret isolation. Use a key with a spending limit, and clear it when
+            finished. A cancelled non-streaming request may still complete upstream and incur
+            charges.
+          </p>
+        </div>
+      ) : (
+        <p className="workspace-hint ollama-privacy-note">
+          Intent analysis sends the original request and workflow/category metadata. Gap and
+          consistency analysis send scoped brief context containing relevant sections, requirements,
+          decisions, assumptions, and question summaries; persistence/export metadata and external
+          references are excluded. Model findings are previews until explicitly saved. Do not point
+          this at a public or untrusted Ollama server.
         </p>
       )}
+
+      {providerKind === 'ollama' &&
+        !isLoopbackOllamaEndpoint(preferences.endpoint) &&
+        preferences.endpoint.trim() !== '' && (
+          <p className="ollama-remote-warning" role="note">
+            This is not a loopback address. Analysis content will be sent to the configured remote
+            endpoint; use it only when you trust and control that destination.
+          </p>
+        )}
 
       {errorMessage && (
         <p className="export-feedback export-feedback-error" role="alert">
