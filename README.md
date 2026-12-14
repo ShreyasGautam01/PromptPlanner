@@ -100,7 +100,7 @@ The canonical project representation is versioned structured data. Markdown and 
 
 ## Evaluation benchmark
 
-The initial provider-driven benchmark and its human-review protocol are documented in [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md). The runner returns synthetic-case outputs in memory and does not persist evaluation reports.
+The provider-driven benchmark (v2.0.0) now covers ten synthetic cases across six task categories. Its protocol and human-review rubric are documented in [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md). The runner returns synthetic-case outputs in memory and does not persist evaluation reports.
 
 ## Privacy and provider direction
 
