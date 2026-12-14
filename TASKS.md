@@ -205,7 +205,9 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Expand gap-analysis coverage into data-analysis and business-planning tasks.
 - [x] Add a requirement-requirement contradiction case and a compatible-constraints negative control.
 - [x] Version the benchmark case set and record task category with every run result.
-- [ ] Pass final formatting, typecheck, lint, test, and production-build gates in CI.
+- [x] Pass final formatting, typecheck, lint, test, and production-build gates in CI.
+
+**Completed:** PP-017 expands the v1 smoke baseline to ten synthetic cases across six task categories, preserves the original case IDs, adds a requirement-to-requirement contradiction and a compatible-policy negative control, and versions the report as 2.0.0 with per-case task category. CI [run #49358591851](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49358591851) passed Prettier, TypeScript typecheck, ESLint, 232 tests across 24 files, and the production build. Semantic outputs remain human-reviewed.
 
 **Implementation note:** PP-017 expands v1 from three to ten synthetic cases across six categories. It retains the original three case IDs for continuity. The cases are review prompts, not machine-scored semantic ground truth.
 
