@@ -14,6 +14,8 @@ Use this rubric with each case in [the evaluation benchmark](./benchmarking.md).
 
 A rating is not a probability or a measured percentage. Include a short evidence note for every score below 3 or above 4.
 
+Apply the case-specific review criteria as evidence prompts. Evaluate whether the output respects the task category and its stated constraints; do not reward irrelevant domain jargon or extra detail merely because it sounds sophisticated.
+
 ## Intent analysis
 
 Rate these dimensions:

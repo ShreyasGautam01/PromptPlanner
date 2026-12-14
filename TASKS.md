@@ -200,6 +200,17 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Implementation note:** The v1 set contains three synthetic cases. Application validation is automated; semantic quality remains human-reviewed. There is no benchmark UI or standalone CLI in this slice.
 
+### PP-017 — Expand benchmark coverage across task categories
+- [x] Expand intent-analysis coverage into learning, writing, and research tasks.
+- [x] Expand gap-analysis coverage into data-analysis and business-planning tasks.
+- [x] Add a requirement-requirement contradiction case and a compatible-constraints negative control.
+- [x] Version the benchmark case set and record task category with every run result.
+- [x] Pass final formatting, typecheck, lint, test, and production-build gates in CI.
+
+**Completed:** PP-017 expands the v1 smoke baseline to ten synthetic cases across six task categories, preserves the original case IDs, adds a requirement-to-requirement contradiction and a compatible-policy negative control, and versions the report as 2.0.0 with per-case task category. CI [run #49358591851](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49358591851) passed Prettier, TypeScript typecheck, ESLint, 232 tests across 24 files, and the production build. Semantic outputs remain human-reviewed.
+
+**Implementation note:** PP-017 expands v1 from three to ten synthetic cases across six categories. It retains the original three case IDs for continuity. The cases are review prompts, not machine-scored semantic ground truth.
+
 ## Quality gates
 
 Before each milestone is considered complete:

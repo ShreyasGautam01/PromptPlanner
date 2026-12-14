@@ -122,6 +122,13 @@ Exit criteria met:
 
 **Validation:** [CI run #49345735613](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49345735613) passed formatting, typecheck, ESLint, 231 tests across 24 files, and production build.
 
+**Implemented in PP-017 — multi-category benchmark expansion:**
+- Expanded the suite from three to ten synthetic cases across software, learning, writing, research, data analysis, and business.
+- Added question-generation cases with answered scope constraints, a requirement-to-requirement contradiction, and a compatible-constraints negative control.
+- Versioned the suite as 2.0.0 and included task category on each case result while retaining the original baseline case IDs.
+
+**Validation:** [CI run #49358591851](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49358591851) passed formatting, typecheck, ESLint, 232 tests across 24 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add a user-facing evaluation workflow or standalone CLI after the benchmark protocol stabilizes.
