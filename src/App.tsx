@@ -9,6 +9,7 @@ import {
 import type { DomainCommandContext } from './domain/project/project.commands';
 import type { ProjectBrief, TaskCategory, WorkflowMode } from './domain/project/project.schema';
 import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
+import { createImportedProject, MAX_PROJECT_BACKUP_BYTES } from './application/use-cases/import-project';
 
 type ProjectFilter = 'active' | 'archived';
 
@@ -154,6 +155,41 @@ export function App({ repository }: AppProps) {
       setRequest('');
       setFilter('active');
       setSelectedProjectId(project.id);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleImportBackup(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    clearFeedback();
+
+    if (file.size > MAX_PROJECT_BACKUP_BYTES) {
+      setErrorMessage('This backup exceeds the 2 MB import limit.');
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      const imported = createImportedProject(parsed, {
+        newProjectId: crypto.randomUUID(),
+        importedAt: new Date().toISOString(),
+      });
+      await repository.save(imported);
+      setProjects((current) => [imported, ...current]);
+      setFilter('active');
+      setSelectedProjectId(imported.id);
+      setNotice('Backup imported as a separate project. Your existing projects were not replaced.');
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -439,6 +475,26 @@ export function App({ repository }: AppProps) {
           </section>
 
           {renderFeedback()}
+
+          <section className="project-import-panel" aria-labelledby="project-import-title">
+            <div>
+              <span className="section-kicker">Restore or move work</span>
+              <h2 id="project-import-title">Import a project backup</h2>
+              <p>Restore a PromptPlanner JSON backup as a new project. Existing projects are never overwritten.</p>
+            </div>
+            <label className="button button-quiet project-import-button" htmlFor="project-backup-file">
+              {isSaving ? 'Importing…' : 'Choose backup file'}
+            </label>
+            <input
+              id="project-backup-file"
+              className="project-import-input"
+              type="file"
+              accept=".json,application/json"
+              disabled={isSaving}
+              onChange={(event) => void handleImportBackup(event)}
+            />
+            <p className="project-import-hint">JSON backups up to 2 MB · Older supported schema versions are migrated on import.</p>
+          </section>
 
           <div className="workspace-grid">
             <section className="intake-panel" aria-labelledby="intake-title">
