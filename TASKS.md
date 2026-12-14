@@ -213,17 +213,19 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 
 ### PP-018 — Add a user-facing evaluation workbench
-- [ ] Reuse the active provider session without duplicating credential storage or connection logic.
-- [ ] Run the ten-case benchmark sequentially with progress, cancellation, and no retries.
-- [ ] Present automatic validation, latency, model metadata, token usage, and validated outputs.
-- [ ] Capture operation-specific human ratings, evidence notes, reviewer confidence, and case notes.
-- [ ] Export the report and review record only through an explicit user action; do not persist it in projects.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Reuse the active provider session without duplicating credential storage or connection logic.
+- [x] Run the ten-case benchmark sequentially with progress, cancellation, and no retries.
+- [x] Present automatic validation, latency, model metadata, token usage, and validated outputs.
+- [x] Capture operation-specific human ratings, evidence notes, reviewer confidence, and case notes.
+- [x] Export the report and review record only through an explicit user action; do not persist it in projects.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
 
 **Implementation:** Added a workspace evaluation panel backed by the existing provider-neutral runner. Ollama and OpenRouter reuse the connection already configured in the intent-analysis panel. The workbench runs synthetic v2.0.0 cases in sequence, shows per-case progress and application-validation outcomes, exposes the existing rubric as review controls, and allows an explicit JSON download. Credentials remain in memory; results and ratings are not written to IndexedDB or project exports. A distinct OpenRouter acknowledgement explains that only synthetic benchmark content is sent and that hosted use may incur charges. Cancellation stops later cases while retaining completed results.
 
 **Acceptance:** A reviewer can connect a model, run the fixed suite, inspect validated outputs and case context, record rubric-aligned human judgments, and export a review record without changing the open project or persisting credentials.
 
+
+**Validation:** Final documentation-inclusive CI [run #49369214328](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49369214328) passed Prettier formatting, TypeScript typecheck, ESLint, 238 tests across 25 files, and the production build.
 ## Quality gates
 
 Before each milestone is considered complete:
