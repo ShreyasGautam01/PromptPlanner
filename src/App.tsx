@@ -32,6 +32,22 @@ function formatDate(value: string): string {
   }).format(new Date(value));
 }
 
+function readFileAsText(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('The selected file could not be read as text.'));
+      }
+    };
+    reader.onerror = () =>
+      reject(reader.error ?? new Error('The selected file could not be read.'));
+    reader.readAsText(file);
+  });
+}
+
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
@@ -183,7 +199,16 @@ export function App({ repository }: AppProps) {
     setIsSaving(true);
 
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(await readFileAsText(file));
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          throw new Error('This file is not valid JSON.');
+        }
+        throw error;
+      }
+
       const imported = createImportedProject(parsed, {
         newProjectId: crypto.randomUUID(),
         importedAt: new Date().toISOString(),
