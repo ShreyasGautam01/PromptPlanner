@@ -487,6 +487,7 @@ export function App({ repository }: AppProps) {
             </label>
             <input
               id="project-backup-file"
+              aria-label="Import a project backup"
               className="project-import-input"
               type="file"
               accept=".json,application/json"
