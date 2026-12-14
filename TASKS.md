@@ -200,8 +200,6 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Implementation note:** The v1 set contains three synthetic cases. Application validation is automated; semantic quality remains human-reviewed. There is no benchmark UI or standalone CLI in this slice.
 
-## Phase 6 — Evaluation foundation
-
 ### PP-017 — Expand benchmark coverage across task categories
 - [x] Expand intent-analysis coverage into learning, writing, and research tasks.
 - [x] Expand gap-analysis coverage into data-analysis and business-planning tasks.
