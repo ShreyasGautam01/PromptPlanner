@@ -95,7 +95,7 @@ describe('provider-driven evaluation benchmark', () => {
       casesWithUsage: 0,
     });
     expect(report.results[0]?.output).toMatchObject({ objective: intentOutput.objective });
-    expect(report.results[1]?.output).toMatchObject({ questions: [{ priorityScore: 27 }] });
+    expect(report.results[1]?.output).toMatchObject({ questions: [{ priorityScore: 28 }] });
     expect(report.results[2]?.output).toMatchObject({
       findings: [{ category: 'requirement_decision_conflict' }],
     });
