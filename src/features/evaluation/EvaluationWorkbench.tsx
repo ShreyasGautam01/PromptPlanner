@@ -206,8 +206,8 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
       </div>
 
       <p className="workspace-copy">
-        Run the fixed synthetic benchmark against the model connected above. Each case uses the
-        same application use case as normal analysis. Automatic validation checks structure and
+        Run the fixed synthetic benchmark against the model connected above. Each case uses the same
+        application use case as normal analysis. Automatic validation checks structure and
         references; the rubric below it is for your own semantic review.
       </p>
 
@@ -434,12 +434,14 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
                     </details>
                   ) : result ? (
                     <p className="workspace-hint">
-                      No output is available for review because the case did not produce a
-                      validated application result. The report retains only the normalized error
-                      code, not the raw provider response.
+                      No output is available for review because the case did not produce a validated
+                      application result. The report retains only the normalized error code, not the
+                      raw provider response.
                     </p>
                   ) : (
-                    <p className="workspace-hint">This case was not attempted in the completed run.</p>
+                    <p className="workspace-hint">
+                      This case was not attempted in the completed run.
+                    </p>
                   )}
 
                   {result?.output && (
@@ -479,7 +481,10 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
                                   } else {
                                     ratings[dimension.id] = value;
                                   }
-                                  if (!needsEvidence || (value !== 1 && value !== 2 && value !== 5)) {
+                                  if (
+                                    !needsEvidence ||
+                                    (value !== 1 && value !== 2 && value !== 5)
+                                  ) {
                                     delete evidenceNotes[dimension.id];
                                   }
                                   return { ...current, ratings, evidenceNotes };
