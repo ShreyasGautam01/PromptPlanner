@@ -2316,3 +2316,79 @@ textarea:focus,
     grid-template-columns: 1fr 1fr;
   }
 }
+
+
+/* PP-019 portable project backup and restore */
+.project-backup-panel {
+  border-color: #d9e0d5;
+  background: #fbfcf8;
+}
+
+.project-import-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0 0 22px;
+  padding: 18px 20px;
+  border: 1px solid #dfe3da;
+  border-radius: 12px;
+  background: #fbfcf8;
+}
+
+.project-import-panel h2 {
+  margin: 3px 0 6px;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.project-import-panel p {
+  margin: 0;
+  color: #687064;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.project-import-button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.project-import-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.project-import-input:focus-visible + .project-import-hint {
+  outline: 2px solid #7c967e;
+  outline-offset: 3px;
+}
+
+.project-import-hint {
+  grid-column: 1 / -1;
+  color: #858a80 !important;
+  font-size: 10px !important;
+}
+
+@media (max-width: 640px) {
+  .project-import-panel {
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding: 15px;
+  }
+
+  .project-import-button {
+    justify-self: start;
+  }
+
+  .project-import-hint {
+    grid-column: 1;
+  }
+}
