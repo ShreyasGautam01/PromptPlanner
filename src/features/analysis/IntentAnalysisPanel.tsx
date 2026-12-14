@@ -37,8 +37,8 @@ type ProviderKind = 'ollama' | 'openrouter';
 interface IntentAnalysisPanelProps {
   project: ProjectBrief;
   isSaving: boolean;
-  isEvaluationRunning: boolean;
-  onProviderSessionChange: (session: EvaluationProviderSession | null) => void;
+  isEvaluationRunning?: boolean;
+  onProviderSessionChange?: (session: EvaluationProviderSession | null) => void;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
 }
 
@@ -89,7 +89,7 @@ function commandContext() {
 export function IntentAnalysisPanel({
   project,
   isSaving,
-  isEvaluationRunning,
+  isEvaluationRunning = false,
   onProviderSessionChange,
   onSave,
 }: IntentAnalysisPanelProps) {
@@ -171,17 +171,17 @@ export function IntentAnalysisPanel({
 
   useEffect(() => {
     if (!connectedProvider || !selectedModel) {
-      onProviderSessionChange(null);
+      onProviderSessionChange?.(null);
       return;
     }
 
-    onProviderSessionChange({
+    onProviderSessionChange?.({
       provider: connectedProvider,
       providerKind,
       model: selectedModel,
     });
 
-    return () => onProviderSessionChange(null);
+    return () => onProviderSessionChange?.(null);
   }, [connectedProvider, onProviderSessionChange, providerKind, selectedModel]);
 
   const proposalCount = (analysis?.requirements.length ?? 0) + (analysis?.assumptions.length ?? 0);
