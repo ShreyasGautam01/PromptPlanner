@@ -334,6 +334,12 @@ Avoid creating empty directories for hypothetical future features. Add each fold
 - Clarification options support keyboard interaction.
 - Empty/no-provider states remain usable.
 
+### Evaluation benchmark
+
+- Curated synthetic tasks exercise each implemented analysis operation through its real application use case.
+- The runner records application-validation outcomes and provider metadata separately from human semantic ratings.
+- Semantic fidelity, relevance, and contradiction precision are not inferred from schema validity; they require rubric-based human review.
+
 ### End-to-end tests
 
 - Create project → answer or skip questions → accept requirement → export Markdown.
