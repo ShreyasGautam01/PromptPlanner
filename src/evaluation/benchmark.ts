@@ -411,6 +411,7 @@ export async function runBenchmark(
     throw new TypeError('A model identifier is required.');
   }
 
+  const normalizedOptions = { ...options, model: options.model.trim() };
   const startedAt = new Date().toISOString();
   const results: BenchmarkCaseResult[] = [];
 
@@ -419,7 +420,7 @@ export async function runBenchmark(
     const caseStarted = now();
 
     try {
-      const output = await executeCase(benchmarkCase, observedProvider, options);
+      const output = await executeCase(benchmarkCase, observedProvider, normalizedOptions);
       results.push({
         caseId: benchmarkCase.id,
         operation: benchmarkCase.operation,
@@ -470,7 +471,7 @@ export async function runBenchmark(
     startedAt,
     completedAt: new Date().toISOString(),
     providerId: provider.id,
-    requestedModel: options.model,
+    requestedModel: normalizedOptions.model,
     results,
     summary: {
       casesAttempted: results.length,
