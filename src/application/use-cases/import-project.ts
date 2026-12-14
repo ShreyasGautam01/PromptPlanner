@@ -14,10 +14,7 @@ export interface ImportProjectOptions {
  * reset so importing cannot overwrite an existing project or claim old exports
  * belong to the new copy. All internal entity IDs and references are preserved.
  */
-export function createImportedProject(
-  input: unknown,
-  options: ImportProjectOptions,
-): ProjectBrief {
+export function createImportedProject(input: unknown, options: ImportProjectOptions): ProjectBrief {
   const source = migrateProjectBrief(input);
   const timestamp = options.importedAt;
 
