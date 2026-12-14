@@ -818,8 +818,7 @@ export async function runBenchmark(
       casesAttempted: results.length,
       casesPassed,
       casesFailed: results.length - casesPassed,
-      validationPassRate:
-        results.length === 0 ? 0 : round((casesPassed / results.length) * 100),
+      validationPassRate: results.length === 0 ? 0 : round((casesPassed / results.length) * 100),
       meanProviderLatencyMs:
         latencies.length === 0
           ? null
