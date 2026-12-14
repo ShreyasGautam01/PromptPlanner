@@ -281,4 +281,74 @@ describe('provider-driven evaluation benchmark', () => {
       'model identifier is required',
     );
   });
+  it('reports progress and stops before starting further cases after cancellation', async () => {
+    const controller = new AbortController();
+    const onCaseStart = vi.fn();
+    let calls = 0;
+    const provider: ModelProvider = {
+      id: 'cancellable-provider',
+      capabilities: { structuredOutput: true, streaming: false },
+      async generate<TInput, TOutput>(
+        request: ModelRequest<TInput>,
+      ): Promise<ModelResult<TOutput>> {
+        calls += 1;
+        const output = outputFor(request) as TOutput;
+        controller.abort();
+        return {
+          output,
+          providerId: 'cancellable-provider',
+          model: 'cancellable-model',
+          finishReason: 'stop',
+        };
+      },
+    };
+
+    const report = await runBenchmark(provider, {
+      model: 'requested-model',
+      cases: BENCHMARK_CASES.slice(0, 3),
+      signal: controller.signal,
+      onCaseStart,
+    });
+
+    expect(calls).toBe(1);
+    expect(onCaseStart).toHaveBeenCalledTimes(1);
+    expect(onCaseStart).toHaveBeenCalledWith({
+      caseId: BENCHMARK_CASES[0]!.id,
+      index: 1,
+      total: 3,
+    });
+    expect(report).toMatchObject({
+      cancelled: true,
+      summary: {
+        casesAttempted: 1,
+        casesPassed: 1,
+        casesFailed: 0,
+        validationPassRate: 100,
+      },
+    });
+    expect(report.results).toHaveLength(1);
+  });
+
+  it('returns a finite empty summary when the signal is already aborted', async () => {
+    const controller = new AbortController();
+    const onCaseStart = vi.fn();
+    const provider = new FakeModelProvider({
+      respond: () => {
+        throw new Error('The provider should not be called.');
+      },
+    });
+    controller.abort();
+
+    const report = await runBenchmark(provider, {
+      model: 'test-model',
+      signal: controller.signal,
+      onCaseStart,
+    });
+
+    expect(report.cancelled).toBe(true);
+    expect(report.results).toHaveLength(0);
+    expect(report.summary.validationPassRate).toBe(0);
+    expect(onCaseStart).not.toHaveBeenCalled();
+  });
+
 });
