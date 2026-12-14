@@ -561,11 +561,13 @@ describe('App', () => {
     const backup = new File([JSON.stringify(source)], 'reading-tracker-backup.json', {
       type: 'application/json',
     });
-    fireEvent.change(screen.getByLabelText('Import a project backup'), {
+    fireEvent.change(screen.getByLabelText('Import a project backup', { selector: 'input' }), {
       target: { files: [backup] },
     });
 
-    expect(await screen.findByRole('heading', { name: 'Reading tracker (imported)' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Reading tracker (imported)' }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/imported as a separate project/i)).toBeInTheDocument();
     const projects = await repository.list();
     expect(projects).toHaveLength(2);
@@ -601,11 +603,8 @@ describe('App', () => {
       target: { files: [backup] },
     });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      /newer than the supported version/i,
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/newer than the supported version/i);
     expect(await repository.list()).toHaveLength(1);
     expect((await repository.list())[0]?.id).toBe('existing-project');
   });
-
 });
