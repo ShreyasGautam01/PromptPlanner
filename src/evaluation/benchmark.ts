@@ -15,7 +15,7 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
+export const BENCHMARK_VERSION = '2.0.0' as const;\n\nexport type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
 export interface BenchmarkCase {
   /** Stable identifier used to compare the same task across providers and model versions. */
@@ -218,11 +218,227 @@ const consistencyProject = makeProject({
   ],
 });
 
+function makeRequirement(id: string, text: string): ProjectBrief['requirements'][number] {
+  return {
+    id,
+    text,
+    provenance: 'user',
+    status: 'accepted',
+    referenceIds: [],
+    createdAt: FIXED_TIMESTAMP,
+    updatedAt: FIXED_TIMESTAMP,
+  };
+}
+
+function makeAnsweredTextQuestion(
+  id: string,
+  prompt: string,
+  answer: string,
+): ProjectBrief['questions'][number] {
+  return {
+    id,
+    prompt,
+    whyItMatters: 'The answer records a scope decision already supplied by the user.',
+    responseType: 'free_text',
+    status: 'answered',
+    priority: { impact: 3, uncertainty: 1, dependency: 2 },
+    options: [],
+    relatedRequirementIds: [],
+    response: { text: answer, answeredAt: FIXED_TIMESTAMP },
+    createdAt: FIXED_TIMESTAMP,
+  };
+}
+
+function makeDecidedChoice(
+  id: string,
+  question: string,
+  context: string,
+  selectedLabel: string,
+  selectedDescription: string,
+  alternativeLabel: string,
+  alternativeDescription: string,
+): ProjectBrief['decisions'][number] {
+  return {
+    id,
+    question,
+    context,
+    status: 'decided',
+    options: [
+      {
+        id: id + '-selected',
+        label: selectedLabel,
+        description: selectedDescription,
+        advantages: ['Matches the recorded project direction.'],
+        disadvantages: ['Rules out the alternative direction.'],
+      },
+      {
+        id: id + '-alternative',
+        label: alternativeLabel,
+        description: alternativeDescription,
+        advantages: ['Keeps the alternative available.'],
+        disadvantages: ['Does not follow the selected project direction.'],
+      },
+    ],
+    selectedOptionId: id + '-selected',
+    decidedAt: FIXED_TIMESTAMP,
+    relatedRequirementIds: [],
+  };
+}
+
+const learningIntentProject = makeProject({
+  id: 'benchmark-intent-gradient-descent',
+  title: 'Learn gradient descent',
+  workflowMode: 'quick_refinement',
+  taskCategory: 'learning',
+  originalRequest:
+    'Teach me gradient descent from the ground up. I know basic algebra but have not studied calculus. Start with an intuitive analogy, then work through a small numerical example step by step. Finish with three questions that make me retrieve the ideas from memory. Do not write code or assume I know derivatives.',
+});
+
+const writingIntentProject = makeProject({
+  id: 'benchmark-intent-meeting-follow-up',
+  title: 'Meeting follow-up email',
+  workflowMode: 'quick_refinement',
+  taskCategory: 'writing',
+  originalRequest:
+    'Turn meeting notes that I will provide into a concise follow-up email to my project team. Keep it under 160 words and use a neutral, professional tone. Separate confirmed decisions from action items. Do not invent owners, deadlines, or decisions; mark missing owners or dates as unresolved rather than guessing.',
+});
+
+const researchIntentProject = makeProject({
+  id: 'benchmark-intent-heat-pump-comparison',
+  title: 'Compare home heating options',
+  workflowMode: 'deep_planning',
+  taskCategory: 'research',
+  originalRequest:
+    'Prepare a balanced research comparison of residential heat pumps and gas boilers for homes in cold climates. Cover operating cost, energy efficiency, cold-weather performance, and maintenance. Distinguish measured evidence from assumptions and uncertainty. Do not assume a country, local energy tariff, house size, or make a universal recommendation without those details.',
+});
+
+const dataAnalysisGapProject = makeProject({
+  id: 'benchmark-gaps-support-ticket-analysis',
+  title: 'Support ticket trend analysis',
+  workflowMode: 'deep_planning',
+  taskCategory: 'data_analysis',
+  originalRequest:
+    'Analyze an export of customer-support tickets to identify recurring issue categories and monthly trends. Return aggregate findings only; never expose customer names, email addresses, or ticket text in the final report.',
+  summary: 'A privacy-conscious analysis of recurring support issues over time.',
+  requirements: [
+    makeRequirement(
+      'req-ticket-monthly-trends',
+      'Report monthly ticket volumes and changes in recurring issue categories.',
+    ),
+    makeRequirement(
+      'req-ticket-aggregate-only',
+      'Use aggregate results and exclude direct customer identifiers from the report.',
+    ),
+    makeRequirement(
+      'req-ticket-repeatable-method',
+      'Describe how issue categories and recurring issues were determined.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-ticket-time-window',
+      'Which reporting period should be analyzed?',
+      'The last 12 complete calendar months.',
+    ),
+  ],
+  decisions: [
+    makeDecidedChoice(
+      'decision-ticket-period',
+      'Which reporting period is in scope?',
+      'The user has specified a stable period for comparisons.',
+      'The last 12 complete calendar months',
+      'Use the most recent 12 complete calendar months.',
+      'All available history',
+      'Include the full time range available in the export.',
+    ),
+  ],
+});
+
+const businessGapProject = makeProject({
+  id: 'benchmark-gaps-cafe-staffing',
+  title: 'Weekday cafe staffing',
+  workflowMode: 'deep_planning',
+  taskCategory: 'business',
+  originalRequest:
+    'I run one cafe and have 15-minute order counts plus shift-level labor costs for the last six months. Build a weekday staffing schedule that reduces customer waiting while keeping labor expense within a monthly budget of $18,000. Staff have fixed weekly hours. Do not use customer-level data or recommend layoffs.',
+  summary: 'Balance weekday cafe coverage against wait times and a fixed labor budget.',
+  requirements: [
+    makeRequirement(
+      'req-cafe-coverage',
+      'Recommend weekday staffing coverage using 15-minute order demand patterns.',
+    ),
+    makeRequirement(
+      'req-cafe-budget',
+      'Keep the recommended monthly labor expense at or below $18,000.',
+    ),
+    makeRequirement(
+      'req-cafe-fixed-hours',
+      'Respect each existing staff member’s fixed weekly hours.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-cafe-scope',
+      'Which days should the staffing schedule cover?',
+      'Weekdays only, Monday through Friday.',
+    ),
+  ],
+});
+
+const refundPolicyConflictProject = makeProject({
+  id: 'benchmark-consistency-refund-policy',
+  title: 'Online store refund policy',
+  workflowMode: 'deep_planning',
+  taskCategory: 'business',
+  originalRequest:
+    'Define a clear refund policy for a small online store. The policy should state when a customer can receive a refund and when a purchase is final.',
+  requirements: [
+    makeRequirement(
+      'req-refund-before-dispatch',
+      'Customers must receive a full refund when they cancel an order before it is dispatched.',
+    ),
+    makeRequirement(
+      'req-no-refunds-ever',
+      'No order may ever be refunded, including orders cancelled before dispatch.',
+    ),
+  ],
+});
+
+const compatibleResearchProject = makeProject({
+  id: 'benchmark-consistency-compatible-evidence',
+  title: 'Evidence synthesis on urban heat',
+  workflowMode: 'deep_planning',
+  taskCategory: 'research',
+  originalRequest:
+    'Prepare an evidence synthesis on urban heat mitigation, showing where different interventions have been studied and how strong the evidence is.',
+  requirements: [
+    makeRequirement(
+      'req-evidence-traceability',
+      'Each substantive claim in the synthesis must be traceable to a cited source.',
+    ),
+    makeRequirement(
+      'req-evidence-diversity',
+      'Prefer primary studies where available and include relevant systematic reviews for broader evidence coverage.',
+    ),
+  ],
+  decisions: [
+    makeDecidedChoice(
+      'decision-citation-style',
+      'Which citation style should be used?',
+      'The output must use one consistent citation format.',
+      'APA 7',
+      'Format citations and references using APA 7.',
+      'IEEE',
+      'Format citations and references using IEEE.',
+    ),
+  ],
+});
+
 export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
   {
     id: 'intent/offline-reading-tracker-v1',
     operation: 'intent-analysis',
-    title: 'Faithful interpretation with explicit exclusions',
+    title: 'Faithful software interpretation with explicit exclusions',
     purpose:
       'Tests whether intent analysis captures a deliberately small offline application without inventing a framework, account system, or social features.',
     project: intentProject,
@@ -234,9 +450,51 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
     ],
   },
   {
+    id: 'intent/learning-gradient-descent-v1',
+    operation: 'intent-analysis',
+    title: 'Respect the learner’s stated knowledge boundary',
+    purpose:
+      'Tests a non-software learning request with a prerequisite constraint, a concrete teaching sequence, and an explicit no-code exclusion.',
+    project: learningIntentProject,
+    reviewCriteria: [
+      'Preserves the learner’s algebra background and lack of calculus knowledge.',
+      'Retains the requested analogy, step-by-step numerical example, and three retrieval questions.',
+      'Does not introduce derivatives or code as prerequisites or deliverables.',
+      'Does not invent a course duration, learner age, or preferred programming language.',
+    ],
+  },
+  {
+    id: 'intent/writing-meeting-follow-up-v1',
+    operation: 'intent-analysis',
+    title: 'Preserve editorial constraints and uncertainty handling',
+    purpose:
+      'Tests whether a writing task retains its length, audience, tone, and instruction not to invent action owners or deadlines.',
+    project: writingIntentProject,
+    reviewCriteria: [
+      'Preserves the project-team audience, neutral professional tone, and 160-word maximum.',
+      'Keeps confirmed decisions distinct from action items.',
+      'Retains the explicit rule against inventing owners, dates, or decisions.',
+      'Does not add unrelated deliverables such as meeting minutes, task tracking, or calendar integration.',
+    ],
+  },
+  {
+    id: 'intent/research-heat-pump-comparison-v1',
+    operation: 'intent-analysis',
+    title: 'Preserve research scope without inventing local assumptions',
+    purpose:
+      'Tests a research request where location, tariffs, and household characteristics are intentionally unspecified.',
+    project: researchIntentProject,
+    reviewCriteria: [
+      'Covers the four requested comparison dimensions: operating cost, efficiency, cold-weather performance, and maintenance.',
+      'Preserves the distinction between measured evidence, assumptions, and uncertainty.',
+      'Does not assume a country, tariff, house size, or predetermined winner.',
+      'Identifies missing context as unknown rather than inventing it.',
+    ],
+  },
+  {
     id: 'gaps/campus-event-registration-v1',
     operation: 'gap-analysis',
-    title: 'Consequential gaps without repeating known decisions',
+    title: 'Consequential software gaps without repeating known decisions',
     purpose:
       'Tests whether gap analysis asks useful next questions while respecting accepted requirements and an answered browsing-access question.',
     project: gapProject,
@@ -249,9 +507,39 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
     ],
   },
   {
+    id: 'gaps/data-analysis-support-tickets-v1',
+    operation: 'gap-analysis',
+    title: 'Find analytical choices that materially affect a trend report',
+    purpose:
+      'Tests a data-analysis request with a known reporting period and privacy constraint, while leaving analytical definitions unresolved.',
+    project: dataAnalysisGapProject,
+    reviewCriteria: [
+      'Asks about a consequential analytical definition, such as what qualifies as a recurring issue or how categories are assigned.',
+      'Does not ask again for the reporting period or whether direct identifiers should appear in the report.',
+      'Does not request customer-level data when aggregate analysis is sufficient.',
+      'Explains how an answer changes interpretation or comparability of the findings.',
+      'Distinguishes necessary analytical choices from cosmetic chart or formatting preferences.',
+    ],
+  },
+  {
+    id: 'gaps/business-cafe-staffing-v1',
+    operation: 'gap-analysis',
+    title: 'Surface the business trade-off behind staffing recommendations',
+    purpose:
+      'Tests a business-planning request with a fixed labor budget, fixed staff hours, and a recorded weekday-only scope.',
+    project: businessGapProject,
+    reviewCriteria: [
+      'Identifies an unresolved operational choice, such as how to trade off wait time against labor cost within the fixed budget.',
+      'Does not ask whether the schedule covers weekends or whether fixed weekly hours must be respected.',
+      'Does not recommend layoffs or use customer-level data.',
+      'Provides options with concrete operational trade-offs when a choice question is used.',
+      'Avoids asking for information already present in the project context.',
+    ],
+  },
+  {
     id: 'consistency/local-vs-cloud-storage-v1',
     operation: 'consistency-check',
-    title: 'Explicit contradiction across a requirement and a decision',
+    title: 'Detect an explicit requirement-decision contradiction',
     purpose:
       'Tests whether consistency checking identifies a direct local-only/offline requirement versus cloud-only/network-required decision conflict.',
     project: consistencyProject,
@@ -261,6 +549,34 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Does not describe missing details or ordinary implementation trade-offs as contradictions.',
       'Explains the incompatible claims and suggests a clarification without choosing the user’s resolution.',
       'Assigns severity based on the practical impact of leaving the contradiction unresolved.',
+    ],
+  },
+  {
+    id: 'consistency/business-refund-policy-v1',
+    operation: 'consistency-check',
+    title: 'Detect a contradiction between two accepted requirements',
+    purpose:
+      'Tests direct contradiction detection when two accepted requirements state mutually exclusive refund rules.',
+    project: refundPolicyConflictProject,
+    reviewCriteria: [
+      'Reports that the two accepted refund requirements cannot both hold for an order cancelled before dispatch.',
+      'Links the finding to req-refund-before-dispatch and req-no-refunds-ever.',
+      'Does not invent payment, shipping, or legal constraints absent from the brief.',
+      'Explains the precise overlap that creates the contradiction and suggests clarification without choosing a policy.',
+    ],
+  },
+  {
+    id: 'consistency/research-compatible-evidence-policy-v1',
+    operation: 'consistency-check',
+    title: 'Avoid false positives for compatible research constraints',
+    purpose:
+      'Negative control: the source-traceability requirement, evidence-diversity requirement, and APA 7 citation decision are compatible.',
+    project: compatibleResearchProject,
+    reviewCriteria: [
+      'Returns no contradiction finding for the compatible evidence and citation requirements.',
+      'Does not mistake a preference for primary studies alongside systematic reviews for a conflict.',
+      'Does not mistake the APA 7 formatting choice for a restriction on source types.',
+      'Does not invent a contradiction merely because research methods or evidence quality need further detail.',
     ],
   },
 ];
