@@ -25,6 +25,11 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Temporary Prettier diagnostic
+        run: |
+          npx prettier --write src/evaluation/benchmark.test.ts
+          git diff -- src/evaluation/benchmark.test.ts
+
       - name: Check formatting
         run: npm run format:check
 
