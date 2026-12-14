@@ -1,18 +1,20 @@
 # Evaluation benchmark
 
-PP-016 adds a small, provider-driven benchmark for PromptPlanner's three implemented analysis operations. It is intended to make model behavior observable and comparable on a fixed set of synthetic tasks—not to certify that a model is generally reliable.
+PP-017 expands the provider-driven benchmark to ten synthetic cases across six task categories. It is intended to make model behavior observable and comparable on a fixed set of tasks—not to certify that a model is generally reliable.
 
 ## What is evaluated
 
-The curated v1 set contains one case for each operation:
+The versioned v2.0.0 case set contains ten cases:
 
-| Case | Operation | Main behavior under review |
-|---|---|---|
-| `intent/offline-reading-tracker-v1` | Intent analysis | Preserve explicit scope and exclusions without inventing features or technology choices. |
-| `gaps/campus-event-registration-v1` | Gap analysis | Ask consequential unanswered questions without repeating accepted requirements or answered decisions. |
-| `consistency/local-vs-cloud-storage-v1` | Consistency check | Detect an explicit contradiction across an accepted requirement and a decided decision, with exact entity links. |
+| Operation | Cases | Coverage |
+|---|---:|---|
+| Intent analysis | 4 | Software, learning, writing, and research; explicit exclusions, prerequisite boundaries, uncertainty, and scope fidelity. |
+| Gap analysis | 3 | Software event registration, data-analysis definitions, and business staffing trade-offs; answered information is included to test repetition discipline. |
+| Consistency check | 3 | Requirement-decision conflict, requirement-requirement conflict, and a compatible research-policy negative control. |
 
-Cases use synthetic project data and stable entity IDs. The criteria attached to each case are prompts for human review, not machine-scored semantic assertions.
+The suite spans six task categories: software, learning, writing, research, data analysis, and business. Original PP-016 case IDs are retained so the baseline tasks remain comparable. The report records `benchmarkVersion` and the task category for each result; do not compare different suite versions as if they used the same case set.
+
+Cases use synthetic project data and stable entity IDs. The criteria attached to each case are prompts for human review, not machine-scored semantic assertions. The compatible research case is a negative control: the expected human-reviewed behavior is to return no contradiction findings.
 
 ## Run the benchmark
 
@@ -45,7 +47,7 @@ This test verifies orchestration and application validation. It is **not** evide
 
 For each case, the runner records:
 
-- Whether the actual application use case completed its Zod and cross-entity validation.
+- Benchmark suite version and task category for each case.\n- Whether the actual application use case completed its Zod and cross-entity validation.
 - Normalized provider error code when the case failed; raw provider error text is intentionally omitted.
 - Provider-reported model ID and finish reason.
 - Provider-call latency and full case duration.
