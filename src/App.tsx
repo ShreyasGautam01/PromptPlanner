@@ -480,9 +480,15 @@ export function App({ repository }: AppProps) {
             <div>
               <span className="section-kicker">Restore or move work</span>
               <h2 id="project-import-title">Import a project backup</h2>
-              <p>Restore a PromptPlanner JSON backup as a new project. Existing projects are never overwritten.</p>
+              <p>
+                Restore a PromptPlanner JSON backup as a new project. Existing projects are never
+                overwritten.
+              </p>
             </div>
-            <label className="button button-quiet project-import-button" htmlFor="project-backup-file">
+            <label
+              className="button button-quiet project-import-button"
+              htmlFor="project-backup-file"
+            >
               {isSaving ? 'Importing…' : 'Choose backup file'}
             </label>
             <input
@@ -494,7 +500,9 @@ export function App({ repository }: AppProps) {
               disabled={isSaving}
               onChange={(event) => void handleImportBackup(event)}
             />
-            <p className="project-import-hint">JSON backups up to 2 MB · Older supported schema versions are migrated on import.</p>
+            <p className="project-import-hint">
+              JSON backups up to 2 MB · Older supported schema versions are migrated on import.
+            </p>
           </section>
 
           <div className="workspace-grid">
