@@ -47,7 +47,8 @@ This test verifies orchestration and application validation. It is **not** evide
 
 For each case, the runner records:
 
-- Benchmark suite version and task category for each case.\n- Whether the actual application use case completed its Zod and cross-entity validation.
+- Benchmark suite version and task category for each case.
+- Whether the actual application use case completed its Zod and cross-entity validation.
 - Normalized provider error code when the case failed; raw provider error text is intentionally omitted.
 - Provider-reported model ID and finish reason.
 - Provider-call latency and full case duration.
@@ -69,7 +70,7 @@ Do not collapse all dimensions into one score without retaining the component ra
 
 Run the same case set when comparing models. Change one variable at a time where practical, and do not compare results from different case-set versions as if they were identical.
 
-## Limits of v1
+## Limits of v2.0.0
 
 - Three cases are a smoke-sized benchmark, not a statistically representative sample.
 - Semantic relevance, intent fidelity, completeness, and contradiction precision require human judgment.
