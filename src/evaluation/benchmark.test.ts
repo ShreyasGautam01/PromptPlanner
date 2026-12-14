@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ModelProviderError,
   type ModelProvider,
@@ -350,5 +350,4 @@ describe('provider-driven evaluation benchmark', () => {
     expect(report.summary.validationPassRate).toBe(0);
     expect(onCaseStart).not.toHaveBeenCalled();
   });
-
 });
