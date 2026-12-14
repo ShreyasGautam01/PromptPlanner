@@ -15,10 +15,7 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export type BenchmarkOperation =
-  | 'intent-analysis'
-  | 'gap-analysis'
-  | 'consistency-check';
+export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
 export interface BenchmarkCase {
   /** Stable identifier used to compare the same task across providers and model versions. */
