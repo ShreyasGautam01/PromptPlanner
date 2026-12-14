@@ -9,7 +9,10 @@ import {
 import type { DomainCommandContext } from './domain/project/project.commands';
 import type { ProjectBrief, TaskCategory, WorkflowMode } from './domain/project/project.schema';
 import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
-import { createImportedProject, MAX_PROJECT_BACKUP_BYTES } from './application/use-cases/import-project';
+import {
+  createImportedProject,
+  MAX_PROJECT_BACKUP_BYTES,
+} from './application/use-cases/import-project';
 
 type ProjectFilter = 'active' | 'archived';
 
