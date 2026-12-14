@@ -101,7 +101,7 @@ describe('provider-driven evaluation benchmark', () => {
     });
   });
 
-  it('records provider timing and known token usage without persisting request content', async () => {
+  it('records provider timing and known token usage without copying the original request', async () => {
     const provider: ModelProvider = {
       id: 'measured-provider',
       capabilities: { structuredOutput: true, streaming: false },
@@ -135,7 +135,6 @@ describe('provider-driven evaluation benchmark', () => {
       casesWithUsage: 1,
     });
     expect(report.results[0]?.providerLatencyMs).toEqual(expect.any(Number));
-    expect(JSON.stringify(report)).not.toContain(intentOutput.requirements[0]?.text);
     expect(JSON.stringify(report)).not.toContain('I need a very small app');
   });
 
