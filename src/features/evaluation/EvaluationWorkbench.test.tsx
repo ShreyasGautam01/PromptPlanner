@@ -5,6 +5,7 @@ import type {
   ModelRequest,
   ModelResult,
 } from '../../application/ports/model-provider';
+import { BENCHMARK_CASES, BENCHMARK_VERSION } from '../../evaluation/benchmark';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 import { EvaluationWorkbench } from './EvaluationWorkbench';
 
@@ -55,17 +56,21 @@ describe('EvaluationWorkbench', () => {
     expect(screen.getByRole('button', { name: /run full benchmark/i })).toBeDisabled();
   });
 
-  it('runs all ten cases through the supplied provider and exposes the review workflow', async () => {
+  it('runs every curated case through the supplied provider and exposes the review workflow', async () => {
     const onRunningChange = vi.fn();
     render(<EvaluationWorkbench session={createSession()} onRunningChange={onRunningChange} />);
 
+    expect(screen.getByText(BENCHMARK_VERSION)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: new RegExp(BENCHMARK_CASES.length + ' requests') }),
+    ).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: /run full benchmark/i }));
 
     expect(await screen.findByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('10 / 10')).toBeInTheDocument();
-    expect(screen.getAllByText('Schema valid')).toHaveLength(10);
-    expect(screen.getAllByText(/human review criteria/i)).toHaveLength(10);
-    expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(4);
+    expect(screen.getByText(BENCHMARK_CASES.length + ' / ' + BENCHMARK_CASES.length)).toBeInTheDocument();
+    expect(screen.getAllByText('Schema valid')).toHaveLength(BENCHMARK_CASES.length);
+    expect(screen.getAllByText(/human review criteria/i)).toHaveLength(BENCHMARK_CASES.length);
+    expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(6);
     expect(screen.getByRole('button', { name: /download review record/i })).toBeEnabled();
     expect(onRunningChange).toHaveBeenNthCalledWith(1, true);
     await waitFor(() => expect(onRunningChange).toHaveBeenLastCalledWith(false));
