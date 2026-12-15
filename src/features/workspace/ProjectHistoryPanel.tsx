@@ -414,14 +414,14 @@ export function ProjectHistoryPanel({
                     <div className="workspace-actions">
                       <button
                         aria-expanded={previewRevision === entry.revision}
-                      className="button button-small button-quiet"
-                      onClick={() =>
-                        setPreviewRevision((current) =>
-                          current === entry.revision ? null : entry.revision,
-                        )
-                      }
-                      type="button"
-                    >
+                        className="button button-small button-quiet"
+                        onClick={() =>
+                          setPreviewRevision((current) =>
+                            current === entry.revision ? null : entry.revision,
+                          )
+                        }
+                        type="button"
+                      >
                         {previewRevision === entry.revision ? 'Hide snapshot' : 'Inspect snapshot'}
                       </button>
                       <button
