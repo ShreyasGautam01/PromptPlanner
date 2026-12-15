@@ -105,6 +105,71 @@ function RevisionPreview({ entry }: { entry: ProjectRevisionHistoryEntry }) {
           ))}
         </div>
       )}
+
+      {project.questions.length > 0 && (
+        <div className="revision-snapshot-list">
+          <h5>Clarifications</h5>
+          {project.questions.map((question) => (
+            <article key={question.id}>
+              <strong>{question.status.replace(/_/g, ' ')}</strong>
+              <p>{question.prompt}</p>
+              {question.response?.text && <p>User response: {question.response.text}</p>}
+              {question.response?.selectedOptionIds?.length ? (
+                <p>
+                  Selected: {question.response.selectedOptionIds
+                    .map((id) => question.options.find((option) => option.id === id)?.label)
+                    .filter(Boolean)
+                    .join(', ')}
+                </p>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {project.assumptions.length > 0 && (
+        <div className="revision-snapshot-list">
+          <h5>Assumptions</h5>
+          {project.assumptions.map((assumption) => (
+            <article key={assumption.id}>
+              <strong>{assumption.status.replace(/_/g, ' ')} · {assumption.provenance}</strong>
+              <p>{assumption.statement}</p>
+              {assumption.rationale && <p>{assumption.rationale}</p>}
+            </article>
+          ))}
+        </div>
+      )}
+
+      {project.consistencyFindings.length > 0 && (
+        <div className="revision-snapshot-list">
+          <h5>Consistency findings</h5>
+          {project.consistencyFindings.map((finding) => (
+            <article key={finding.id}>
+              <strong>{finding.status.replace(/_/g, ' ')} · {finding.severity}</strong>
+              <p>{finding.title}</p>
+              <p>{finding.explanation}</p>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {project.references.length > 0 && (
+        <div className="revision-snapshot-list">
+          <h5>References</h5>
+          {project.references.map((reference) => (
+            <article key={reference.id}>
+              <strong>{reference.label}</strong>
+              <p>
+                {reference.kind === 'url'
+                  ? reference.url
+                  : reference.kind === 'file'
+                    ? reference.fileName
+                    : reference.note}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
