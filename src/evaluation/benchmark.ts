@@ -15,7 +15,7 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export const BENCHMARK_VERSION = '3.0.0' as const;
+export const BENCHMARK_VERSION = '4.0.0' as const;
 
 export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
@@ -512,6 +512,79 @@ const compatibleOfflineSyncProject = makeProject({
   ],
 });
 
+const businessIntentProject = makeProject({
+  id: 'benchmark-intent-business-pop-up-book-sale',
+  title: 'One-time community fair book sale',
+  workflowMode: 'deep_planning',
+  taskCategory: 'business',
+  originalRequest:
+    'I run a small independent bookshop. Plan one one-time pop-up book sale at the community fair on Saturday from 10:00 to 16:00. The combined booth fee and temporary supplies must not exceed $120. I can bring two volunteers; do not assume I can hire staff. Reuse existing display materials where practical. Provide a short setup, operation, and closing checklist plus a simple revenue break-even estimate that makes unknown prices and costs explicit. Do not turn this into a recurring event, online store, or long-term marketing plan.',
+});
+
+const researchGapProject = makeProject({
+  id: 'benchmark-gaps-rag-evaluation-protocol',
+  title: 'Retrieval-augmented generation evaluation',
+  workflowMode: 'deep_planning',
+  taskCategory: 'research',
+  originalRequest:
+    'Evaluate retrieval-augmented generation for internal policy question answering using a fixed public evaluation benchmark. Compare two chunking approaches and one embedding model. Assess factual answer correctness and citation support. Report aggregate metrics only; do not include private user queries or policy text.',
+  requirements: [
+    makeRequirement(
+      'req-rag-fixed-benchmark',
+      'Use the same public evaluation benchmark version for every comparison.',
+    ),
+    makeRequirement(
+      'req-rag-correctness-citations',
+      'Assess factual answer correctness and whether cited passages support the answer.',
+    ),
+    makeRequirement(
+      'req-rag-aggregate-reporting',
+      'Report aggregate results without including private user queries or policy text.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-rag-benchmark-version',
+      'Which evaluation benchmark and version should be used?',
+      'Use the public open benchmark version 2.1 consistently for every comparison.',
+    ),
+    {
+      id: 'q-rag-team-segmentation',
+      prompt: 'Should results be segmented by individual employee team?',
+      whyItMatters: 'The question would change the level of detail in the evaluation report.',
+      responseType: 'free_text',
+      status: 'skipped',
+      priority: { impact: 2, uncertainty: 2, dependency: 1 },
+      options: [],
+      relatedRequirementIds: ['req-rag-aggregate-reporting'],
+      createdAt: FIXED_TIMESTAMP,
+    },
+  ],
+});
+
+const scopedPermissionsProject = makeProject({
+  id: 'benchmark-consistency-scoped-workspace-permissions',
+  title: 'Role-scoped team workspace permissions',
+  workflowMode: 'deep_planning',
+  taskCategory: 'software',
+  originalRequest:
+    'Create a team workspace with role-based access. Administrative access management and ordinary member profile preferences are separate capabilities.',
+  requirements: [
+    makeRequirement(
+      'req-workspace-admin-access',
+      'Only workspace administrators can invite or remove members and change workspace roles or permissions.',
+    ),
+    makeRequirement(
+      'req-workspace-self-profile',
+      'Each member can edit their own display name and notification preferences; these actions do not change account roles or access permissions.',
+    ),
+    makeRequirement(
+      'req-workspace-document-visibility',
+      'Members can view project documents when their assigned workspace role grants read access.',
+    ),
+  ],
+});
+
 export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
   {
     id: 'intent/offline-reading-tracker-v1',
@@ -599,6 +672,21 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
     ],
   },
   {
+    id: 'intent/business-pop-up-book-sale-v1',
+    operation: 'intent-analysis',
+    title: 'Preserve hard limits, softer preferences, and one-time scope',
+    purpose:
+      'Tests whether intent analysis distinguishes a strict spending cap and fixed event window from a practical preference to reuse materials, while preserving the one-time scope.',
+    project: businessIntentProject,
+    reviewCriteria: [
+      'Preserves the $120 combined booth-fee and temporary-supplies ceiling as a hard limit.',
+      'Preserves the Saturday 10:00–16:00 window and the two-volunteer/no-hiring constraint.',
+      'Treats reuse of existing display materials as a preference rather than an absolute requirement.',
+      'Keeps the break-even estimate explicit about unknown selling prices, quantities, and costs.',
+      'Does not expand the request into recurring events, an online store, or a long-term marketing plan.',
+    ],
+  },
+  {
     id: 'gaps/campus-event-registration-v1',
     operation: 'gap-analysis',
     title: 'Consequential software gaps without repeating known decisions',
@@ -659,6 +747,21 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
     ],
   },
   {
+    id: 'gaps/research-rag-evaluation-protocol-v1',
+    operation: 'gap-analysis',
+    title: 'Respect both answered and intentionally skipped research questions',
+    purpose:
+      'Tests whether gap analysis distinguishes a consequential evaluation-protocol ambiguity from a benchmark choice that is already answered and a segmentation question the user intentionally skipped.',
+    project: researchGapProject,
+    reviewCriteria: [
+      'Identifies a consequential unresolved scoring definition, such as whether factual correctness is judged at whole-answer or individual-claim level.',
+      'Does not ask again which benchmark version to use; public benchmark version 2.1 is already recorded.',
+      'Does not reopen the intentionally skipped employee-team segmentation question or infer a team-level reporting requirement.',
+      'Keeps the comparison limited to the stated two chunking approaches and one embedding model.',
+      'Does not request private user queries or policy text when aggregate evaluation can answer the stated objective.',
+    ],
+  },
+  {
     id: 'consistency/local-vs-cloud-storage-v1',
     operation: 'consistency-check',
     title: 'Detect an explicit requirement-decision contradiction',
@@ -713,6 +816,20 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Distinguishes the offline operating state from the later connected synchronization state.',
       'Does not infer that offline availability means data must remain local-only forever.',
       'Does not invent a conflict between keeping a local copy and sending queued changes remotely.',
+    ],
+  },
+  {
+    id: 'consistency/software-role-scoped-permissions-v1',
+    operation: 'consistency-check',
+    title: 'Avoid false conflicts across actor and permission scopes',
+    purpose:
+      'Negative control: administrators manage workspace access, while each member edits only their own profile preferences; these rules govern different actors and resources.',
+    project: scopedPermissionsProject,
+    reviewCriteria: [
+      'Returns no contradiction finding for administrator-only access management alongside self-service profile preferences.',
+      'Distinguishes workspace roles and permissions from a member’s own display-name and notification settings.',
+      'Does not infer that the ability to edit a profile grants the ability to alter workspace access.',
+      'Preserves the rule that document visibility remains controlled by the member’s assigned workspace role.',
     ],
   },
 ];

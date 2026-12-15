@@ -324,6 +324,22 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Implementation:** Added a shared document-import boundary for source length, project metadata, section-key generation, section splitting, and safe draft-project construction. Markdown keeps its existing heading extraction through the shared builder; plain text is handled by a separate use case and is never parsed for headings. The project-home import control accepts `.md`, `.markdown`, and `.txt` files and routes each format to its format-specific importer. See [Plain-text import](docs/plain-text-import.md).
 
+### PP-025 — Expand evaluation benchmark with difficult task and state edge cases
+- [x] Preserve all fourteen v3.0.0 case IDs and version the expanded suite explicitly.
+- [x] Add business intent coverage that distinguishes hard budget/time/staffing limits from a softer reuse preference.
+- [x] Add research gap-analysis coverage with an answered benchmark choice and an intentionally skipped segmentation question.
+- [x] Verify that answered and skipped questions are retained in the exact scoped input sent to gap analysis.
+- [x] Add a role-scoped permissions negative control to reduce false contradiction findings across different actors and resources.
+- [x] Keep case criteria as human-review prompts rather than machine-scored semantic assertions.
+- [x] Update benchmark protocol, README, roadmap, workbench expectations, and implementation backlog.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Final implementation CI [run #49593543539](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49593543539) passed Prettier, TypeScript typecheck, ESLint, 285 tests across 29 files, and production build.
+
+**Acceptance:** The v4.0.0 suite contains seventeen uniquely identified synthetic cases across all eight task categories: seven intent-analysis, five gap-analysis, and five consistency-check cases. The three new cases cover hard-limit versus preference handling, not repeating answered or intentionally skipped research questions, and distinguishing admin-level access management from member-owned profile edits. All previous v3.0.0 case IDs remain unchanged. Automated application validation remains separate from human semantic review.
+
+**Implementation:** Added a business-intent case with a strict $120 cost cap, fixed event window, two-volunteer limit, and a softer reuse preference; added a research gap case containing both an answered benchmark version and a skipped team-segmentation question; and added a consistency negative control for role/resource-scoped permissions. The runner test inspects the captured gap-analysis context to confirm that both answered and skipped question states are preserved. The benchmark remains synthetic and human-reviewed. See [Evaluation benchmark](docs/benchmarking.md).
+
 ## Quality gates
 
 Before each milestone is considered complete:

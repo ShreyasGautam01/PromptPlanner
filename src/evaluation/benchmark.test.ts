@@ -6,7 +6,7 @@ import {
   type ModelResult,
 } from '../application/ports/model-provider';
 import { FakeModelProvider } from '../providers/testing/fake-model-provider';
-import { BENCHMARK_CASES, runBenchmark } from './benchmark';
+import { BENCHMARK_CASES, BENCHMARK_VERSION, runBenchmark } from './benchmark';
 
 const intentOutput = {
   summary: 'A personal reading tracker that works in a browser.',
@@ -50,6 +50,25 @@ const generalIntentOutput = {
   assumptions: [],
 };
 
+const businessIntentOutput = {
+  summary: 'A single-day book sale at a community fair.',
+  objective:
+    'Plan a one-time pop-up sale within the recorded budget, time, and staffing constraints.',
+  targetUsers: ['The bookshop owner and two volunteers'],
+  desiredOutcomes: [
+    'A short setup, operation, and closing checklist.',
+    'A break-even estimate that makes unknown prices and costs explicit.',
+  ],
+  requirements: [
+    { text: 'Keep the combined booth fee and temporary supplies at or below $120.' },
+    { text: 'Operate on Saturday from 10:00 to 16:00 with two volunteers and no hiring.' },
+    { text: 'Reuse existing display materials where practical.' },
+    { text: 'State unknown selling prices and costs rather than inventing them.' },
+    { text: 'Keep the plan limited to one event.' },
+  ],
+  assumptions: [],
+};
+
 const gapOutput = {
   questions: [
     {
@@ -79,6 +98,21 @@ const debuggingGapOutput = {
   ],
 };
 
+const researchGapOutput = {
+  questions: [
+    {
+      prompt:
+        'Should factual correctness be scored for each individual claim or once for the answer as a whole?',
+      whyItMatters:
+        'The scoring unit changes how partial correctness is counted and whether results remain comparable across chunking approaches.',
+      responseType: 'free_text',
+      priority: { impact: 5, uncertainty: 4, dependency: 4 },
+      options: [],
+      relatedRequirementIds: ['req-rag-correctness-citations'],
+    },
+  ],
+};
+
 function consistencyFinding(entityRefs: Array<{ kind: 'requirement' | 'decision'; id: string }>) {
   return {
     category: entityRefs.some((reference) => reference.kind === 'decision')
@@ -104,9 +138,12 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
     case 'intent-analysis':
       if (input.originalRequest?.includes('CSV import script')) return debuggingIntentOutput;
       if (input.originalRequest?.includes('decluttering session')) return generalIntentOutput;
+      if (input.originalRequest?.includes('one-time pop-up book sale')) return businessIntentOutput;
       return intentOutput;
     case 'gap-analysis':
       if (input.originalRequest?.includes('port 5173')) return debuggingGapOutput;
+      if (input.originalRequest?.includes('fixed public evaluation benchmark'))
+        return researchGapOutput;
       return gapOutput;
     case 'consistency-check': {
       if (input.originalRequest?.includes('private lab notebook')) {
@@ -150,10 +187,21 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
 
 describe('provider-driven evaluation benchmark', () => {
   it('runs every curated operation through its real application use case', async () => {
+    const capturedResearchGapContexts: unknown[] = [];
     const provider = new FakeModelProvider({
       id: 'benchmark-fake',
       model: 'deterministic-model',
-      respond: (request) => outputFor(request),
+      respond: (request) => {
+        if (
+          request.operation === 'gap-analysis' &&
+          (request.input as { originalRequest?: string }).originalRequest?.includes(
+            'fixed public evaluation benchmark',
+          )
+        ) {
+          capturedResearchGapContexts.push(request.input);
+        }
+        return outputFor(request);
+      },
     });
 
     const report = await runBenchmark(provider, { model: 'requested-model' });
@@ -161,11 +209,12 @@ describe('provider-driven evaluation benchmark', () => {
     expect(report.results.map((result) => result.caseId)).toEqual(
       BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id),
     );
-    expect(report.benchmarkVersion).toBe('3.0.0');
+    expect(report.benchmarkVersion).toBe(BENCHMARK_VERSION);
+    expect(report.benchmarkVersion).toBe('4.0.0');
     expect(report.results.every((result) => result.applicationValidationPassed)).toBe(true);
     expect(report.summary).toMatchObject({
-      casesAttempted: 14,
-      casesPassed: 14,
+      casesAttempted: 17,
+      casesPassed: 17,
       casesFailed: 0,
       validationPassRate: 100,
       inputTokens: null,
@@ -182,6 +231,15 @@ describe('provider-driven evaluation benchmark', () => {
     );
     expect(firstGap?.output).toMatchObject({ questions: [{ priorityScore: 28 }] });
 
+    const businessIntent = report.results.find(
+      (result) => result.caseId === 'intent/business-pop-up-book-sale-v1',
+    );
+    expect(businessIntent?.output).toMatchObject({
+      requirements: expect.arrayContaining([
+        expect.objectContaining({ text: expect.stringContaining('$120') }),
+      ]),
+    });
+
     const debuggingGap = report.results.find(
       (result) => result.caseId === 'gaps/debugging-dev-server-port-v1',
     );
@@ -189,10 +247,31 @@ describe('provider-driven evaluation benchmark', () => {
       questions: [{ relatedRequirementIds: ['req-debug-port-5173'] }],
     });
 
+    const researchGap = report.results.find(
+      (result) => result.caseId === 'gaps/research-rag-evaluation-protocol-v1',
+    );
+    expect(researchGap?.output).toMatchObject({
+      questions: [{ relatedRequirementIds: ['req-rag-correctness-citations'] }],
+    });
+    expect(capturedResearchGapContexts).toHaveLength(1);
+    expect(capturedResearchGapContexts[0]).toMatchObject({
+      existingQuestions: [
+        {
+          prompt: 'Which evaluation benchmark and version should be used?',
+          status: 'answered',
+          answerSummary: expect.stringContaining('2.1'),
+        },
+        {
+          prompt: 'Should results be segmented by individual employee team?',
+          status: 'skipped',
+        },
+      ],
+    });
+
     const consistencyRuns = report.results.filter(
       (result) => result.operation === 'consistency-check',
     );
-    expect(consistencyRuns).toHaveLength(4);
+    expect(consistencyRuns).toHaveLength(5);
     expect(consistencyRuns[0]?.output).toMatchObject({
       findings: [{ category: 'requirement_decision_conflict' }],
     });
@@ -201,6 +280,7 @@ describe('provider-driven evaluation benchmark', () => {
     });
     expect(consistencyRuns[2]?.output).toMatchObject({ findings: [] });
     expect(consistencyRuns[3]?.output).toMatchObject({ findings: [] });
+    expect(consistencyRuns[4]?.output).toMatchObject({ findings: [] });
   });
 
   it('keeps the case set versioned, uniquely identified, and spread across task categories', () => {
@@ -223,13 +303,13 @@ describe('provider-driven evaluation benchmark', () => {
     );
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis'),
-    ).toHaveLength(6);
+    ).toHaveLength(7);
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis'),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check'),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   });
 
   it('records provider timing and known token usage without copying the original request', async () => {
@@ -308,10 +388,10 @@ describe('provider-driven evaluation benchmark', () => {
       applicationValidationPassed: false,
     });
     expect(report.summary).toMatchObject({
-      casesAttempted: 14,
-      casesPassed: 13,
+      casesAttempted: 17,
+      casesPassed: 16,
       casesFailed: 1,
-      validationPassRate: 92.9,
+      validationPassRate: 94.1,
     });
     expect(failedGap).not.toHaveProperty('output');
   });

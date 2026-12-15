@@ -72,7 +72,7 @@ describe('EvaluationWorkbench', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText('Schema valid')).toHaveLength(BENCHMARK_CASES.length);
     expect(screen.getAllByText(/human review criteria/i)).toHaveLength(BENCHMARK_CASES.length);
-    expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(6);
+    expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(7);
     expect(screen.getByRole('button', { name: /download review record/i })).toBeEnabled();
     expect(onRunningChange).toHaveBeenNthCalledWith(1, true);
     await waitFor(() => expect(onRunningChange).toHaveBeenLastCalledWith(false));
