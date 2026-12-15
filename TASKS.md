@@ -325,7 +325,7 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 **Implementation:** Added a shared document-import boundary for source length, project metadata, section-key generation, section splitting, and safe draft-project construction. Markdown keeps its existing heading extraction through the shared builder; plain text is handled by a separate use case and is never parsed for headings. The project-home import control accepts `.md`, `.markdown`, and `.txt` files and routes each format to its format-specific importer. See [Plain-text import](docs/plain-text-import.md).
 
 ### PP-025 — Expand evaluation benchmark with difficult task and state edge cases
-- [x] Preserve all seventeen previous case IDs where applicable and version the suite explicitly.
+- [x] Preserve all fourteen v3.0.0 case IDs and version the expanded suite explicitly.
 - [x] Add business intent coverage that distinguishes hard budget/time/staffing limits from a softer reuse preference.
 - [x] Add research gap-analysis coverage with an answered benchmark choice and an intentionally skipped segmentation question.
 - [x] Verify that answered and skipped questions are retained in the exact scoped input sent to gap analysis.
