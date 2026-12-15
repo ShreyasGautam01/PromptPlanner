@@ -27,7 +27,7 @@ An export event records the exact `projectRevision` used by the compiler. It doe
 
 ## User interface
 
-The workspace History panel presents project revisions and compiled outputs separately. A user can inspect a snapshot's original request, sections, requirements, and decisions. The preview is read-only; this milestone does not provide restore/rollback or diff editing.
+The workspace History panel presents project revisions and compiled outputs separately. A user can inspect a snapshot's original request, sections, requirements, and decisions, compare any two revisions, or create a separate project copy from a historical snapshot. A snapshot preview and comparison are read-only. The copy action creates a new project and never rolls the current project backward.
 
 If local history cannot be loaded, the panel shows an error and retry action rather than presenting a misleading empty history. If an export action succeeds but its metadata event fails to persist, the export panel reports the history-recording failure separately.
 
@@ -45,3 +45,12 @@ The History panel can compare any two saved snapshots from the same project. The
 The comparison is calculated locally from the two validated snapshot records. It reports project-level changes and added, removed, or updated records across brief sections, requirements, clarifications, decisions, consistency findings, assumptions, and references. Updated records list the fields that changed. Revision counters and automatic timestamps are excluded so a timestamp-only save does not appear as a substantive content change.
 
 Comparison is read-only. It does not write to IndexedDB, modify the current ProjectBrief, create a new revision, invoke a model provider, or offer restore/rollback. It requires at least two saved revisions; imported or pre-PP-028 projects may initially have only a single baseline snapshot.
+
+
+## Creating a separate copy from a revision (PP-030)
+
+Each saved revision can be used to create a new active project copy. The selected immutable snapshot is validated before the copy is created.
+
+The new copy receives a fresh project ID, a title suffix identifying the source revision, fresh project-level creation/update timestamps, revision 1, an active (unarchived) state, and empty embedded export history. It preserves the snapshot's original request, workflow/category, sections, requirements, clarifications, decisions, consistency findings, assumptions, references, internal entity IDs, and cross-record relationships. Separate export-history events are not copied.
+
+Saving the copy creates its own initial history snapshot under the new project ID. The source project, its current revision, its other snapshots, and its export events remain unchanged. The copy is local-only, does not call a model provider, and is not an in-place restore or rollback.
