@@ -25,11 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Normalize workbench locally and show formatter diff
-        run: |
-          npx prettier --write src/features/evaluation/EvaluationWorkbench.tsx
-          git diff -- src/features/evaluation/EvaluationWorkbench.tsx
-
       - name: Check formatting
         run: npm run format:check
 
