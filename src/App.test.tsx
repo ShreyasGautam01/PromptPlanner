@@ -456,6 +456,8 @@ describe('App', () => {
       get: async () => null,
       save: async () => undefined,
       delete: async () => undefined,
+      listHistory: async () => [],
+      recordExport: async () => undefined,
     };
 
     renderApp(repository);
@@ -658,6 +660,8 @@ describe('App', () => {
         throw new ProjectRepositoryError('operation_failed', 'The browser refused this change.');
       },
       delete: async () => undefined,
+      listHistory: async () => [],
+      recordExport: async () => undefined,
     };
 
     renderApp(repository);
@@ -710,6 +714,13 @@ describe('App', () => {
       expect(writeText).toHaveBeenCalledTimes(1);
       expect(writeText.mock.calls[0]?.[0]).toContain('# Export copy test');
       expect(writeText.mock.calls[0]?.[0]).toContain('Build a local-first note planner.');
+      const history = screen.getByRole('region', { name: 'Revision history' });
+      await waitFor(() => {
+        expect(within(history).getByText('PROMPT.md')).toBeInTheDocument();
+        expect(
+          within(history).getByText('Generated from project revision 1.'),
+        ).toBeInTheDocument();
+      });
     } finally {
       if (previousClipboard) {
         Object.defineProperty(navigator, 'clipboard', previousClipboard);
