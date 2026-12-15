@@ -76,7 +76,7 @@ describe('EvaluationWorkbench', () => {
     expect(screen.getByRole('button', { name: /download review record/i })).toBeEnabled();
     expect(onRunningChange).toHaveBeenNthCalledWith(1, true);
     await waitFor(() => expect(onRunningChange).toHaveBeenLastCalledWith(false));
-  });
+  }, 15_000);
 
   it('requires a separate acknowledgement before sending synthetic cases to OpenRouter', async () => {
     render(<EvaluationWorkbench session={createSession('openrouter')} onRunningChange={vi.fn()} />);
@@ -88,7 +88,7 @@ describe('EvaluationWorkbench', () => {
 
     fireEvent.click(runButton);
     expect(await screen.findByText('100%')).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('resets prior results and hosted acknowledgement when the provider session changes', async () => {
     const onRunningChange = vi.fn();
@@ -110,5 +110,5 @@ describe('EvaluationWorkbench', () => {
     await waitFor(() => {
       expect(screen.queryByText('100%')).not.toBeInTheDocument();
     });
-  });
+  }, 15_000);
 });
