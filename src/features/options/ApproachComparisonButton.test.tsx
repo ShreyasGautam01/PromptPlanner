@@ -124,7 +124,7 @@ describe('ApproachComparisonButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compare approaches' }));
 
     expect(await screen.findByText('Approach comparison')).toBeInTheDocument();
-    expect(screen.getByText('Offline use')).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: /Offline use/i })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'IndexedDB' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Hosted database' })).toBeInTheDocument();
     expect(screen.getByText('Qualified preference: IndexedDB')).toBeInTheDocument();
