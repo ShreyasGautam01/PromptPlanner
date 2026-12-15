@@ -192,6 +192,47 @@ describe('IndexedDbProjectRepository', () => {
     await expect(repository.listHistory('project-2')).resolves.toHaveLength(1);
   });
 
+  it('upgrades an existing database from version 1 and seeds a baseline history snapshot', async () => {
+    const factory = new IDBFactory();
+    const databaseName = 'database-version-migration';
+    const project = makeProject();
+
+    const legacyDatabase = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = factory.open(databaseName, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(PROJECT_OBJECT_STORE, { keyPath: 'id' });
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      const transaction = legacyDatabase.transaction(PROJECT_OBJECT_STORE, 'readwrite');
+      transaction.objectStore(PROJECT_OBJECT_STORE).put(project);
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error);
+      transaction.onerror = () => reject(transaction.error);
+    });
+    legacyDatabase.close();
+
+    const repository = makeRepository(factory, databaseName);
+    await expect(repository.get(project.id)).resolves.toEqual(project);
+
+    const history = await repository.listHistory(project.id);
+    expect(history).toMatchObject([
+      expect.objectContaining({
+        kind: 'revision',
+        revision: 1,
+        summary: 'Initial project snapshot',
+      }),
+    ]);
+
+    const upgradedDatabase = await openRawDatabase(factory, databaseName);
+    expect(upgradedDatabase.version).toBe(PROJECT_DATABASE_VERSION);
+    expect(upgradedDatabase.objectStoreNames.contains(PROJECT_HISTORY_OBJECT_STORE)).toBe(true);
+    upgradedDatabase.close();
+  });
+
   it('migrates version-1 records, validates them, and writes the migrated form back', async () => {
     const factory = new IDBFactory();
     const databaseName = 'schema-migration';
