@@ -78,6 +78,10 @@ Run the same case set when comparing models. Change one variable at a time where
 
 The PP-018 workbench and cancellation flow are covered by automated tests using a deterministic fake provider. PP-023 derives the displayed suite version, request count, and cancellation total from the same benchmark metadata as the runner, so these labels cannot drift when cases are added. PP-025 verifies that answered and intentionally skipped clarifications are carried into scoped gap-analysis context. PP-032 adds three more gap-analysis cases and tests that answered editorial, schedule, and staffing facts are not asked again; it also adds one overlapping-deadline conflict and one account-deletion/aggregate-retention negative control. These tests validate orchestration and application contracts, not real-model semantic quality.
 
+## PP-032 validation
+
+The v5.0.0 case set is exercised by the deterministic fake-provider integration test and the user-facing EvaluationWorkbench tests. Standard CI [run #49641359532](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49641359532) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The deterministic tests verify that the 22 cases execute, returned data passes application validation, gap-analysis context contains answered questions and saved decisions, the temporal-overlap case links both conflicting requirements, and the account-deletion/aggregate-retention negative control returns no finding. These checks do not substitute for human semantic review of real-model output.
+
 ## Limits of v5.0.0
 
 - Twenty-two carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
