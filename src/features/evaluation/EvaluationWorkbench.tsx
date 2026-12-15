@@ -268,7 +268,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
           onClick={() => void handleRunBenchmark()}
           type="button"
         >
-          {isRunning ? 'Running benchmark…' : 'Run full benchmark · {BENCHMARK_CASES.length} requests'}
+          {isRunning ? 'Running benchmark…' : 'Run full benchmark · ' + BENCHMARK_CASES.length + ' requests'}
         </button>
         {isRunning && (
           <button className="button button-quiet" onClick={handleCancel} type="button">
