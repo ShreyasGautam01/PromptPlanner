@@ -97,14 +97,10 @@ describe('App', () => {
 
   it('searches project titles and original requests case-insensitively', async () => {
     renderApp();
-    await createProject(
-      'Study planner\nCreate a weekly study planner with spaced repetition.',
-    );
+    await createProject('Study planner\nCreate a weekly study planner with spaced repetition.');
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
 
-    await createProject(
-      'Meal planner\nPlan vegetarian dinners and batch-cooking lunches.',
-    );
+    await createProject('Meal planner\nPlan vegetarian dinners and batch-cooking lunches.');
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
 
     const search = screen.getByRole('searchbox', { name: 'Search projects' });
