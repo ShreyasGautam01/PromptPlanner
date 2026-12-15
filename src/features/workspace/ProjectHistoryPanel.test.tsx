@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createProject, renameProject } from '../../domain/project/project.lifecycle';
 import {
   createProjectRevisionHistoryEntry,
@@ -22,7 +22,7 @@ function makeProject() {
 }
 
 describe('ProjectHistoryPanel', () => {
-  it('compares two saved revisions without exposing a restore action', () => {
+  it('compares two saved revisions without replacing the current project', () => {
     const project = makeProject();
     const renamed = renameProject(project, 'Updated history panel test', {
       actor: 'user',
@@ -37,8 +37,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={entries}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -50,7 +52,7 @@ describe('ProjectHistoryPanel', () => {
     expect(screen.getByText('1 project field changed')).toBeInTheDocument();
     expect(screen.getByText('Earlier: History panel test')).toBeInTheDocument();
     expect(screen.getByText('Later: Updated history panel test')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /restore/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create a separate project from revision 1' })).toBeInTheDocument();
   });
 
   it('explains when the selected later revision is not newer', () => {
@@ -68,8 +70,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={entries}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -88,8 +92,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={[revision]}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -123,8 +129,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={[revision, output]}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
