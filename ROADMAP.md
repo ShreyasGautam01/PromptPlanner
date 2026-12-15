@@ -266,9 +266,17 @@ Exit criteria met:
 
 **Validation:** Standard CI [run #49641359532](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49641359532) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The v5.0.0 runner completed all 22 synthetic cases; prior case IDs were preserved.
 
+**Implemented in PP-033 — preview document imports before creation:**
+- Changed Markdown and plain-text import from immediate persistence to a staged in-memory preview.
+- Preview the proposed title, extracted sections, short content excerpts, and bounded original source text.
+- Persist only after an explicit Create draft project action; cancel or replace a preview without writing to IndexedDB.
+- Preserve exact original text and do not infer accepted requirements, decisions, assumptions, or clarifications.
+
+**Validation:** PP-033 validation is pending.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
-- Add carefully scoped import formats beyond Markdown.
+- Add additional document formats only when user workflows justify their parsing and trust boundaries.
 - Additional domain-specific starter outlines where user workflows justify them.
 - Browser extension or desktop wrapper only if user research supports the added friction and maintenance.
 - Optional cloud sync only after a clear privacy/security design.
