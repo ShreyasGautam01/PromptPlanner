@@ -399,6 +399,8 @@ describe('App', () => {
         );
       },
       delete: async () => undefined,
+      listHistory: async () => [],
+      recordExport: async () => undefined,
     };
 
     renderApp(repository);
