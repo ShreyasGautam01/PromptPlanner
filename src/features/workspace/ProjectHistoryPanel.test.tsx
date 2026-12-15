@@ -52,7 +52,9 @@ describe('ProjectHistoryPanel', () => {
     expect(screen.getByText('1 project field changed')).toBeInTheDocument();
     expect(screen.getByText('Earlier: History panel test')).toBeInTheDocument();
     expect(screen.getByText('Later: Updated history panel test')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Create a separate project from revision 1' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Create a separate project from revision 1' }),
+    ).toBeInTheDocument();
   });
 
   it('passes the selected snapshot to the separate-copy action', async () => {
