@@ -195,7 +195,12 @@ describe('IndexedDbProjectRepository', () => {
   it('upgrades an existing database from version 1 and seeds a baseline history snapshot', async () => {
     const factory = new IDBFactory();
     const databaseName = 'database-version-migration';
-    const project = makeProject();
+    const initial = makeProject();
+    const project = renameProject(
+      initial,
+      'Legacy knowledge base',
+      { actor: 'user', now: '2026-12-05T12:01:00.000Z' },
+    );
 
     const legacyDatabase = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = factory.open(databaseName, 1);
@@ -222,7 +227,7 @@ describe('IndexedDbProjectRepository', () => {
     expect(history).toMatchObject([
       expect.objectContaining({
         kind: 'revision',
-        revision: 1,
+        revision: 2,
         summary: 'Baseline snapshot — earlier revisions unavailable',
       }),
     ]);
@@ -266,7 +271,7 @@ describe('IndexedDbProjectRepository', () => {
       expect.objectContaining({
         kind: 'revision',
         revision: project.revision,
-        summary: 'Initial project snapshot',
+        summary: 'Baseline snapshot — earlier revisions unavailable',
       }),
     ]);
   });
