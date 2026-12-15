@@ -116,6 +116,7 @@ Priority definitions: **P0** required for the first usable release; **P1** valua
 - **FR-012 (P0):** Assign stable IDs to requirements and decisions.
 - **FR-013 (P0):** Allow requirements to be edited, accepted, rejected, or marked deferred.
 - **FR-014 (P1):** Import existing Markdown (`.md`, `.markdown`) or plain-text (`.txt`) prompts as new editable draft projects. Preserve the exact source text and never infer approved requirements or decisions from imported prose.
+- **FR-015 (P1):** Before creating a project from an imported Markdown or plain-text document, show a local, non-persisted preview of the proposed title, extracted sections, and source text. Save only after explicit confirmation; canceling or replacing the preview must not change existing projects or create history records.
 
 ### Clarification and decision support
 
