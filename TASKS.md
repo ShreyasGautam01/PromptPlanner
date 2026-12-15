@@ -391,7 +391,7 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** Every successful project save has a corresponding locally persisted, validated snapshot. The History panel can inspect older snapshots without mutating or replacing the current project. Compiled-output events identify format, generated time, and source revision; recording an output does not modify ProjectBrief or advance its revision. Existing browser databases upgrade without data loss, and deleting a project deletes its associated history.
 
-**Implementation:** IndexedDB database version 2 adds a \`projectHistory\` store indexed by project ID. Project saves write the canonical project and the matching revision snapshot in one transaction. Existing records receive a baseline snapshot on first read. Export panels record PROMPT.md copy/download, software-package ZIP, and JSON backup actions as separate history entries. The workspace exposes a read-only revision preview and compiled-output list. History is local to the current browser profile and is not included in portable backups. See [Project history](docs/project-history.md).
+**Implementation:** IndexedDB database version 2 adds a `projectHistory` store indexed by project ID. Project saves write the canonical project and the matching revision snapshot in one transaction. Existing records receive a baseline snapshot on first read. Export panels record PROMPT.md copy/download, software-package ZIP, and JSON backup actions as separate history entries. The workspace exposes a read-only revision preview and compiled-output list. History is local to the current browser profile and is not included in portable backups. See [Project history](docs/project-history.md).
 
 ## Quality gates
 
