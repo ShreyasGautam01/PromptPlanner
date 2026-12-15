@@ -460,7 +460,9 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Preserve the complete original source and keep requirements, decisions, assumptions, and questions un-inferred.
 - [x] Test Markdown, MIME-typed Markdown, plain text, confirmation, cancellation, unsupported extensions, and oversized files.
 - [x] Update SPEC, README, Markdown/plain-text import docs, and roadmap.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Standard CI [run #49645215252](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49645215252) passed Prettier, TypeScript typecheck, ESLint, 340 tests across 36 files, and production build.
 
 **Acceptance:** Selecting an allowed document shows an accurate, local preview and does not create or modify any saved project. The user must explicitly create the draft to persist it. Canceling or replacing the preview leaves the repository unchanged. The imported source text remains exact; no approved project facts are inferred from prose.
 
