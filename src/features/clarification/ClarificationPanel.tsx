@@ -6,11 +6,16 @@ import {
   type DomainCommandContext,
 } from '../../domain/project/project.commands';
 import type { ClarificationQuestion, ProjectBrief } from '../../domain/project/project.schema';
+import type { EvaluationProviderSession } from '../../evaluation/provider-session';
+import { buildClarificationOptionContext } from '../../application/use-cases/explain-option';
+import { OptionExplanationButton } from '../options/OptionExplanationButton';
 
 interface ClarificationPanelProps {
   project: ProjectBrief;
   isSaving: boolean;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
+  session: EvaluationProviderSession | null;
+  hostedDisclosureAccepted: boolean;
 }
 
 interface AnswerDraft {
@@ -41,7 +46,13 @@ function getErrorMessage(error: unknown): string {
     : 'The clarification could not be saved. Please try again.';
 }
 
-export function ClarificationPanel({ project, isSaving, onSave }: ClarificationPanelProps) {
+export function ClarificationPanel({
+  project,
+  isSaving,
+  onSave,
+  session,
+  hostedDisclosureAccepted,
+}: ClarificationPanelProps) {
   const [drafts, setDrafts] = useState<Record<string, AnswerDraft>>({});
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [busyQuestionId, setBusyQuestionId] = useState<string | null>(null);
@@ -220,15 +231,15 @@ export function ClarificationPanel({ project, isSaving, onSave }: ClarificationP
                   const isSelected = draft.selectedOptionIds.includes(option.id);
 
                   return (
-                    <label
-                      className={
-                        isSelected
-                          ? 'clarification-option clarification-option-selected'
-                          : 'clarification-option'
-                      }
-                      htmlFor={inputId}
-                      key={option.id}
-                    >
+                    <div className="clarification-option-row" key={option.id}>
+                      <label
+                        className={
+                          isSelected
+                            ? 'clarification-option clarification-option-selected'
+                            : 'clarification-option'
+                        }
+                        htmlFor={inputId}
+                      >
                       <input
                         checked={isSelected}
                         disabled={isBusy}
@@ -257,6 +268,12 @@ export function ClarificationPanel({ project, isSaving, onSave }: ClarificationP
                         )}
                       </span>
                     </label>
+                    <OptionExplanationButton
+                      context={buildClarificationOptionContext(project, question, option)}
+                      session={session}
+                      hostedDisclosureAccepted={hostedDisclosureAccepted}
+                    />
+                  </div>
                   );
                 })}
               </fieldset>
