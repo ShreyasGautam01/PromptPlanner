@@ -53,15 +53,21 @@ export function OptionExplanationButton({
     [],
   );
 
+  const contextFingerprint = JSON.stringify(context);
+
   useEffect(() => {
-    if (!session || hostedConsentRequired) {
-      requestController.current?.abort();
-      requestController.current = null;
-      setIsExplaining(false);
-      setExplanation(null);
-      setError(null);
-    }
-  }, [session?.provider, session?.providerKind, session?.model, hostedConsentRequired]);
+    requestController.current?.abort();
+    requestController.current = null;
+    setIsExplaining(false);
+    setExplanation(null);
+    setError(null);
+  }, [
+    contextFingerprint,
+    session?.provider,
+    session?.providerKind,
+    session?.model,
+    hostedDisclosureAccepted,
+  ]);
 
   async function handleExplain(): Promise<void> {
     if (!session || hostedConsentRequired || isExplaining) {
