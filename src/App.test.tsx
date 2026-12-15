@@ -335,7 +335,9 @@ describe('App', () => {
     expect(preview).toHaveTextContent('Build a note planner with local persistence.');
   });
 
-  it('creates an independent project copy from a historical revision without changing the source', async () => {
+  it(
+    'creates an independent project copy from a historical revision without changing the source',
+    async () => {
     const repository = createTestRepository();
     const source = createProjectBrief(
       {
@@ -371,7 +373,9 @@ describe('App', () => {
         level: 1,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/source project and its history remain unchanged/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/source project and its history remain unchanged/i),
+    ).toBeInTheDocument();
 
     const savedSource = await repository.get(source.id);
     expect(savedSource).toMatchObject({
