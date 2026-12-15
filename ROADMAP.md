@@ -154,6 +154,8 @@ Exit criteria met:
 - Enforce 1 MiB file, 100,000-character project, 50,000-character section body, and 100-section limits.
 - Document supported syntax and import boundaries in [Markdown import](docs/markdown-import.md).
 
+**Validation:** [CI run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Import existing prompts and project files.
