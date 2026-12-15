@@ -551,8 +551,7 @@ const researchGapProject = makeProject({
     {
       id: 'q-rag-team-segmentation',
       prompt: 'Should results be segmented by individual employee team?',
-      whyItMatters:
-        'The question would change the level of detail in the evaluation report.',
+      whyItMatters: 'The question would change the level of detail in the evaluation report.',
       responseType: 'free_text',
       status: 'skipped',
       priority: { impact: 2, uncertainty: 2, dependency: 1 },
