@@ -22,6 +22,33 @@ const intentOutput = {
   assumptions: [],
 };
 
+const debuggingIntentOutput = {
+  summary: 'A diagnostic task for a Python CSV import failure.',
+  objective: 'Reproduce the import failure and establish its cause without modifying the source file.',
+  targetUsers: ['The developer maintaining the import script'],
+  desiredOutcomes: ['An evidence-backed diagnosis.', 'A safe correction and regression test.'],
+  requirements: [
+    { text: 'Verify the actual input encoding before changing decoding behavior.' },
+    { text: 'Preserve the original file and do not silently discard or replace invalid data.' },
+    { text: 'Add a regression test for the reproduced failure.' },
+  ],
+  assumptions: [],
+};
+
+const generalIntentOutput = {
+  summary: 'A practical one-day apartment decluttering plan.',
+  objective: 'Organize a low-cost decluttering session within the available Saturday time window.',
+  targetUsers: ['The user and one helper'],
+  desiredOutcomes: ['A room-by-room checklist.', 'Short breaks and a clear stopping point.'],
+  requirements: [
+    { text: 'Keep the plan within Saturday from 9 AM to 4 PM.' },
+    { text: 'Organize the checklist by room and include short breaks.' },
+    { text: 'Sort items before deciding whether to discard them.' },
+    { text: 'Do not require storage-furniture purchases or Sunday work.' },
+  ],
+  assumptions: [],
+};
+
 const gapOutput = {
   questions: [
     {
@@ -32,6 +59,20 @@ const gapOutput = {
       priority: { impact: 5, uncertainty: 5, dependency: 4 },
       options: [],
       relatedRequirementIds: [],
+    },
+  ],
+};
+
+const debuggingGapOutput = {
+  questions: [
+    {
+      prompt: 'After the apparent stop, does the original development-server process still own port 5173?',
+      whyItMatters:
+        'This distinguishes a server process that remained active from a different process that acquired the port.',
+      responseType: 'free_text',
+      priority: { impact: 5, uncertainty: 4, dependency: 4 },
+      options: [],
+      relatedRequirementIds: ['req-debug-port-5173'],
     },
   ],
 };
@@ -59,8 +100,11 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
 
   switch (request.operation) {
     case 'intent-analysis':
+      if (input.originalRequest?.includes('CSV import script')) return debuggingIntentOutput;
+      if (input.originalRequest?.includes('decluttering session')) return generalIntentOutput;
       return intentOutput;
     case 'gap-analysis':
+      if (input.originalRequest?.includes('port 5173')) return debuggingGapOutput;
       return gapOutput;
     case 'consistency-check': {
       if (input.originalRequest?.includes('private lab notebook')) {
@@ -115,11 +159,11 @@ describe('provider-driven evaluation benchmark', () => {
     expect(report.results.map((result) => result.caseId)).toEqual(
       BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id),
     );
-    expect(report.benchmarkVersion).toBe('2.0.0');
+    expect(report.benchmarkVersion).toBe('3.0.0');
     expect(report.results.every((result) => result.applicationValidationPassed)).toBe(true);
     expect(report.summary).toMatchObject({
-      casesAttempted: 10,
-      casesPassed: 10,
+      casesAttempted: 14,
+      casesPassed: 14,
       casesFailed: 0,
       validationPassRate: 100,
       inputTokens: null,
@@ -131,13 +175,20 @@ describe('provider-driven evaluation benchmark', () => {
       output: { objective: intentOutput.objective },
     });
 
-    const firstGap = report.results.find((result) => result.operation === 'gap-analysis');
+    const firstGap = report.results.find((result) => result.caseId === 'gaps/campus-event-registration-v1');
     expect(firstGap?.output).toMatchObject({ questions: [{ priorityScore: 28 }] });
+
+    const debuggingGap = report.results.find(
+      (result) => result.caseId === 'gaps/debugging-dev-server-port-v1',
+    );
+    expect(debuggingGap?.output).toMatchObject({
+      questions: [{ relatedRequirementIds: ['req-debug-port-5173'] }],
+    });
 
     const consistencyRuns = report.results.filter(
       (result) => result.operation === 'consistency-check',
     );
-    expect(consistencyRuns).toHaveLength(3);
+    expect(consistencyRuns).toHaveLength(4);
     expect(consistencyRuns[0]?.output).toMatchObject({
       findings: [{ category: 'requirement_decision_conflict' }],
     });
@@ -145,6 +196,7 @@ describe('provider-driven evaluation benchmark', () => {
       findings: [{ category: 'requirement_conflict' }],
     });
     expect(consistencyRuns[2]?.output).toMatchObject({ findings: [] });
+    expect(consistencyRuns[3]?.output).toMatchObject({ findings: [] });
   });
 
   it('keeps the case set versioned, uniquely identified, and spread across task categories', () => {
@@ -154,17 +206,26 @@ describe('provider-driven evaluation benchmark', () => {
     expect(
       new Set(BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.project.taskCategory)),
     ).toEqual(
-      new Set(['software', 'learning', 'writing', 'research', 'data_analysis', 'business']),
+      new Set([
+        'software',
+        'learning',
+        'writing',
+        'research',
+        'data_analysis',
+        'business',
+        'debugging',
+        'general',
+      ]),
     );
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis'),
-    ).toHaveLength(4);
+    ).toHaveLength(6);
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis'),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check'),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   });
 
   it('records provider timing and known token usage without copying the original request', async () => {
@@ -208,7 +269,8 @@ describe('provider-driven evaluation benchmark', () => {
     const provider = new FakeModelProvider({
       id: 'partially-invalid',
       respond: (request) =>
-        request.operation === 'gap-analysis'
+        request.operation === 'gap-analysis' &&
+        (request.input as { originalRequest?: string }).originalRequest?.includes('campus events app')
           ? {
               questions: [
                 {
@@ -235,10 +297,10 @@ describe('provider-driven evaluation benchmark', () => {
       applicationValidationPassed: false,
     });
     expect(report.summary).toMatchObject({
-      casesAttempted: 10,
-      casesPassed: 7,
-      casesFailed: 3,
-      validationPassRate: 70,
+      casesAttempted: 14,
+      casesPassed: 13,
+      casesFailed: 1,
+      validationPassRate: 92.9,
     });
     expect(failedGap).not.toHaveProperty('output');
   });
