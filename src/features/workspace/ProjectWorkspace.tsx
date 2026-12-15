@@ -334,11 +334,23 @@ export function ProjectWorkspace({
       <MarkdownExportPanel project={project} onExported={onRecordExport} />
       <ProjectBackupPanel project={project} onExported={onRecordExport} />
       {project.taskCategory === 'software' && (
-        <Suspense fallback={<p className="workspace-hint" role="status">Loading software export tools…</p>}>
+        <Suspense
+        fallback={
+          <p className="workspace-hint" role="status">
+            Loading software export tools…
+          </p>
+        }
+      >
           <SoftwarePackageExportPanel project={project} onExported={onRecordExport} />
         </Suspense>
       )}
-      <Suspense fallback={<p className="workspace-hint" role="status">Loading AI analysis…</p>}>
+      <Suspense
+        fallback={
+          <p className="workspace-hint" role="status">
+            Loading AI analysis…
+          </p>
+        }
+      >
         <IntentAnalysisPanel
           project={project}
           isSaving={isSaving}
@@ -348,13 +360,25 @@ export function ProjectWorkspace({
           onSave={onSave}
         />
       </Suspense>
-      <Suspense fallback={<p className="workspace-hint" role="status">Loading evaluation workbench…</p>}>
+      <Suspense
+        fallback={
+          <p className="workspace-hint" role="status">
+            Loading evaluation workbench…
+          </p>
+        }
+      >
         <EvaluationWorkbench
           session={evaluationSession}
           onRunningChange={handleEvaluationRunningChange}
         />
       </Suspense>
-      <Suspense fallback={<p className="workspace-hint" role="status">Loading clarifications…</p>}>
+      <Suspense
+        fallback={
+          <p className="workspace-hint" role="status">
+            Loading clarifications…
+          </p>
+        }
+      >
         <ClarificationPanel
           project={project}
           isSaving={isSaving}
@@ -363,7 +387,13 @@ export function ProjectWorkspace({
           hostedDisclosureAccepted={hostedDisclosureAccepted}
         />
       </Suspense>
-      <Suspense fallback={<p className="workspace-hint" role="status">Loading consistency review…</p>}>
+      <Suspense
+        fallback={
+          <p className="workspace-hint" role="status">
+            Loading consistency review…
+          </p>
+        }
+      >
         <ConsistencyReviewPanel project={project} isSaving={isSaving} onSave={onSave} />
       </Suspense>
 
