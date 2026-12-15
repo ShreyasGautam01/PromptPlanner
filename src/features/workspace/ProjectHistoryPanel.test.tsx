@@ -1,0 +1,105 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { createProject } from '../../domain/project/project.lifecycle';
+import {
+  createProjectRevisionHistoryEntry,
+  type ProjectExportHistoryEntry,
+} from '../../domain/project/project-history';
+import { ProjectHistoryPanel } from './ProjectHistoryPanel';
+
+const timestamp = '2026-12-15T12:00:00.000Z';
+
+function makeProject() {
+  return createProject(
+    {
+      id: 'history-panel-project',
+      title: 'History panel test',
+      originalRequest: 'Build a private project workspace and inspect its revisions.',
+      workflowMode: 'deep_planning',
+    },
+    { actor: 'user', now: timestamp },
+  );
+}
+
+describe('ProjectHistoryPanel', () => {
+  it('shows saved revisions and lets the user inspect a read-only snapshot', () => {
+    const project = makeProject();
+    const revision = createProjectRevisionHistoryEntry(null, project);
+
+    render(
+      <ProjectHistoryPanel
+        entries={[revision]}
+        isLoading={false}
+        error={null}
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Revision history' })).toBeInTheDocument();
+    expect(screen.getByText('Initial project snapshot')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect snapshot' }));
+
+    const preview = screen.getByRole('region', { name: 'Revision 1 snapshot' });
+    expect(preview).toHaveTextContent('History panel test');
+    expect(preview).toHaveTextContent(
+      'Build a private project workspace and inspect its revisions.',
+    );
+    expect(preview).toHaveTextContent('read-only snapshot');
+  });
+
+  it('lists generated outputs with the source revision and filename', () => {
+    const project = makeProject();
+    const revision = createProjectRevisionHistoryEntry(null, project);
+    const output: ProjectExportHistoryEntry = {
+      id: 'export-history-panel-1',
+      projectId: project.id,
+      kind: 'export',
+      format: 'prompt_markdown',
+      generatedAt: '2026-12-15T12:05:00.000Z',
+      projectRevision: 1,
+      fileName: 'history-panel-test.md',
+    };
+
+    render(
+      <ProjectHistoryPanel
+        entries={[revision, output]}
+        isLoading={false}
+        error={null}
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.getByText('PROMPT.md')).toBeInTheDocument();
+    expect(screen.getByText('Generated from project revision 1.')).toBeInTheDocument();
+    expect(screen.getByText('history-panel-test.md')).toBeInTheDocument();
+  });
+
+  it('shows a recoverable history loading error', () => {
+    render(
+      <ProjectHistoryPanel
+        entries={[]}
+        isLoading={false}
+        error="Local history could not be loaded."
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Local history could not be loaded.');
+    expect(screen.getByRole('button', { name: 'Retry history' })).toBeInTheDocument();
+  });
+
+  it('shows a loading state without presenting an empty history message', () => {
+    render(
+      <ProjectHistoryPanel
+        entries={[]}
+        isLoading
+        error={null}
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading project history');
+    expect(screen.queryByText('No saved project revisions are available.')).not.toBeInTheDocument();
+  });
+});
