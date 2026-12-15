@@ -156,9 +156,17 @@ Exit criteria met:
 
 **Validation:** [CI run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
 
+**Implemented in PP-021 — local project discovery:**
+- Search the current Active or Archived project list by title or immutable original request text.
+- Trim and case-normalize the query while retaining recent-update ordering.
+- Provide a clearable no-match state and clear stale search when creating or importing a project.
+- Keep search local and read-only with respect to persisted project records.
+
+**Validation:** [CI run #49580676004](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49580676004) passed Prettier, TypeScript typecheck, ESLint, 263 tests across 27 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
-- Import existing prompts and project files.
+- Add carefully scoped import formats beyond Markdown.
 - Research, writing, data-analysis, debugging, and learning templates.
 - Browser extension or desktop wrapper only if user research supports the added friction and maintenance.
 - Optional cloud sync only after a clear privacy/security design.
