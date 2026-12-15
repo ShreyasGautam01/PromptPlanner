@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { addAiGapAnalysisQuestions } from '../../domain/project/project.commands';
+import { parseProjectBrief } from '../../domain/project/project.schema';
+import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
+import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 import { createProject } from '../../domain/project/project.lifecycle';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 import { ClarificationPanel } from './ClarificationPanel';
@@ -104,6 +107,50 @@ describe('ClarificationPanel', () => {
     expect(project.questions[0]?.status).toBe('open');
   });
 
+  it('explains options after a question has been answered without reopening or saving the answer', async () => {
+    const project = makeProject([singleChoice]);
+    const answeredProject = parseProjectBrief({
+      ...project,
+      questions: project.questions.map((question) => ({
+        ...question,
+        status: 'answered',
+        response: { selectedOptionIds: ['local'], answeredAt: '2025-12-06T12:02:00.000Z' },
+      })),
+    });
+    const explanation = {
+      explanation: 'Local-only storage keeps records in the current browser profile.',
+      bestFitWhen: ['The first release must work offline.'],
+      tradeoffsAndRisks: ['There is no automatic cross-device synchronization.'],
+      unknownsToVerify: ['Define a backup and recovery path.'],
+      fitAssessment: 'conditional_fit' as const,
+      fitRationale: 'The offline requirement is explicit, but data portability still needs a plan.',
+    };
+    const session: EvaluationProviderSession = {
+      provider: new FakeModelProvider({ respond: () => explanation }),
+      providerKind: 'ollama',
+      model: 'fake-model',
+    };
+    const onSave = vi.fn(async () => true);
+
+    render(
+      <ClarificationPanel
+        project={answeredProject}
+        isSaving={false}
+        onSave={onSave}
+        session={session}
+        hostedDisclosureAccepted={false}
+      />,
+    );
+
+    const explainButtons = screen.getAllByRole('button', { name: 'Explain this option' });
+    expect(explainButtons).toHaveLength(2);
+    fireEvent.click(explainButtons[0]!);
+
+    expect(await screen.findByText(explanation.explanation)).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(answeredProject.questions[0]?.status).toBe('answered');
+    expect(answeredProject.questions[0]?.response?.selectedOptionIds).toEqual(['local']);
+  });
   it('supports a custom free-text answer without any selectable options', async () => {
     const question = {
       id: 'question-success',

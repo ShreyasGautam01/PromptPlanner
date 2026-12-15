@@ -22,6 +22,8 @@ import { ClarificationPanel } from '../clarification/ClarificationPanel';
 import { ConsistencyReviewPanel } from '../consistency/ConsistencyReviewPanel';
 import { EvaluationWorkbench } from '../evaluation/EvaluationWorkbench';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
+import { buildDecisionOptionContext } from '../../application/use-cases/explain-option';
+import { OptionExplanationButton } from '../options/OptionExplanationButton';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -96,9 +98,14 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
   const [evaluationSession, setEvaluationSession] = useState<EvaluationProviderSession | null>(
     null,
   );
+  const [hostedDisclosureAccepted, setHostedDisclosureAccepted] = useState(false);
   const [isEvaluationRunning, setIsEvaluationRunning] = useState(false);
   const handleProviderSessionChange = useCallback(
     (session: EvaluationProviderSession | null) => setEvaluationSession(session),
+    [],
+  );
+  const handleHostedDisclosureChange = useCallback(
+    (accepted: boolean) => setHostedDisclosureAccepted(accepted),
     [],
   );
   const handleEvaluationRunningChange = useCallback(
@@ -286,13 +293,20 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
         isSaving={isSaving}
         isEvaluationRunning={isEvaluationRunning}
         onProviderSessionChange={handleProviderSessionChange}
+        onHostedDisclosureChange={handleHostedDisclosureChange}
         onSave={onSave}
       />
       <EvaluationWorkbench
         session={evaluationSession}
         onRunningChange={handleEvaluationRunningChange}
       />
-      <ClarificationPanel project={project} isSaving={isSaving} onSave={onSave} />
+      <ClarificationPanel
+        project={project}
+        isSaving={isSaving}
+        onSave={onSave}
+        session={evaluationSession}
+        hostedDisclosureAccepted={hostedDisclosureAccepted}
+      />
       <ConsistencyReviewPanel project={project} isSaving={isSaving} onSave={onSave} />
 
       <div className="workspace-layout">
@@ -672,9 +686,23 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                         <p className="workspace-hint">Selected: {decision.customSelection}</p>
                       )}
                       {decision.options.map((option) => (
-                        <p className="workspace-hint" key={option.id}>
-                          <strong>{option.label}:</strong> {option.description}
-                        </p>
+                        <div className="workspace-hint" key={option.id}>
+                          <p>
+                            <strong>{option.label}:</strong> {option.description}
+                          </p>
+                          {option.advantages.length > 0 && (
+                            <p>Advantages: {option.advantages.join('; ')}</p>
+                          )}
+                          {option.disadvantages.length > 0 && (
+                            <p>Disadvantages: {option.disadvantages.join('; ')}</p>
+                          )}
+                          {option.costImplications && <p>Cost: {option.costImplications}</p>}
+                          <OptionExplanationButton
+                            context={buildDecisionOptionContext(project, decision, option)}
+                            session={evaluationSession}
+                            hostedDisclosureAccepted={hostedDisclosureAccepted}
+                          />
+                        </div>
                       ))}
                     </article>
                   );

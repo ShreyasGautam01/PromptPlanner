@@ -6,11 +6,16 @@ import {
   type DomainCommandContext,
 } from '../../domain/project/project.commands';
 import type { ClarificationQuestion, ProjectBrief } from '../../domain/project/project.schema';
+import type { EvaluationProviderSession } from '../../evaluation/provider-session';
+import { buildClarificationOptionContext } from '../../application/use-cases/explain-option';
+import { OptionExplanationButton } from '../options/OptionExplanationButton';
 
 interface ClarificationPanelProps {
   project: ProjectBrief;
   isSaving: boolean;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
+  session?: EvaluationProviderSession | null;
+  hostedDisclosureAccepted?: boolean;
 }
 
 interface AnswerDraft {
@@ -41,7 +46,13 @@ function getErrorMessage(error: unknown): string {
     : 'The clarification could not be saved. Please try again.';
 }
 
-export function ClarificationPanel({ project, isSaving, onSave }: ClarificationPanelProps) {
+export function ClarificationPanel({
+  project,
+  isSaving,
+  onSave,
+  session = null,
+  hostedDisclosureAccepted = false,
+}: ClarificationPanelProps) {
   const [drafts, setDrafts] = useState<Record<string, AnswerDraft>>({});
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [busyQuestionId, setBusyQuestionId] = useState<string | null>(null);
@@ -164,6 +175,31 @@ export function ClarificationPanel({ project, isSaving, onSave }: ClarificationP
       question.status === 'deferred' ||
       editingQuestionId === question.id;
     const isBusy = isSaving || busyQuestionId === question.id;
+    const renderReadOnlyOptions = () =>
+      question.options.length > 0 ? (
+        <div className="clarification-readonly-options">
+          {question.options.map((option) => (
+            <div className="workspace-hint" key={option.id}>
+              <p>
+                <strong>{option.label}</strong>
+                {option.description ? ': ' + option.description : ''}
+              </p>
+              {option.tradeoffs.length > 0 && (
+                <ul>
+                  {option.tradeoffs.map((tradeoff, index) => (
+                    <li key={index}>{tradeoff}</li>
+                  ))}
+                </ul>
+              )}
+              <OptionExplanationButton
+                context={buildClarificationOptionContext(project, question, option)}
+                session={session}
+                hostedDisclosureAccepted={hostedDisclosureAccepted}
+              />
+            </div>
+          ))}
+        </div>
+      ) : null;
     const selectedOptionLabels = (question.response?.selectedOptionIds ?? [])
       .map((optionId) => question.options.find((option) => option.id === optionId)?.label)
       .filter((label): label is string => Boolean(label));
@@ -220,43 +256,51 @@ export function ClarificationPanel({ project, isSaving, onSave }: ClarificationP
                   const isSelected = draft.selectedOptionIds.includes(option.id);
 
                   return (
-                    <label
-                      className={
-                        isSelected
-                          ? 'clarification-option clarification-option-selected'
-                          : 'clarification-option'
-                      }
-                      htmlFor={inputId}
-                      key={option.id}
-                    >
-                      <input
-                        checked={isSelected}
-                        disabled={isBusy}
-                        id={inputId}
-                        name={'question-' + question.id}
-                        onChange={(event) =>
-                          toggleOption(question, option.id, event.currentTarget.checked)
+                    <div className="clarification-option-row" key={option.id}>
+                      <label
+                        className={
+                          isSelected
+                            ? 'clarification-option clarification-option-selected'
+                            : 'clarification-option'
                         }
-                        type={question.responseType === 'multiple_choice' ? 'checkbox' : 'radio'}
-                      />
-                      <span className="clarification-option-copy">
-                        <span className="clarification-option-title">
-                          <strong>{option.label}</strong>
-                          {isRecommended && <span className="recommended-label">Recommended</span>}
-                        </span>
-                        {option.description && <span>{option.description}</span>}
-                        {option.tradeoffs.length > 0 && (
-                          <span className="clarification-tradeoffs">
-                            <strong>Trade-offs</strong>
-                            <ul>
-                              {option.tradeoffs.map((tradeoff, index) => (
-                                <li key={index}>{tradeoff}</li>
-                              ))}
-                            </ul>
+                        htmlFor={inputId}
+                      >
+                        <input
+                          checked={isSelected}
+                          disabled={isBusy}
+                          id={inputId}
+                          name={'question-' + question.id}
+                          onChange={(event) =>
+                            toggleOption(question, option.id, event.currentTarget.checked)
+                          }
+                          type={question.responseType === 'multiple_choice' ? 'checkbox' : 'radio'}
+                        />
+                        <span className="clarification-option-copy">
+                          <span className="clarification-option-title">
+                            <strong>{option.label}</strong>
+                            {isRecommended && (
+                              <span className="recommended-label">Recommended</span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                    </label>
+                          {option.description && <span>{option.description}</span>}
+                          {option.tradeoffs.length > 0 && (
+                            <span className="clarification-tradeoffs">
+                              <strong>Trade-offs</strong>
+                              <ul>
+                                {option.tradeoffs.map((tradeoff, index) => (
+                                  <li key={index}>{tradeoff}</li>
+                                ))}
+                              </ul>
+                            </span>
+                          )}
+                        </span>
+                      </label>
+                      <OptionExplanationButton
+                        context={buildClarificationOptionContext(project, question, option)}
+                        session={session}
+                        hostedDisclosureAccepted={hostedDisclosureAccepted}
+                      />
+                    </div>
                   );
                 })}
               </fieldset>
@@ -354,6 +398,7 @@ export function ClarificationPanel({ project, isSaving, onSave }: ClarificationP
           </div>
         ) : question.status === 'answered' ? (
           <div className="clarification-response">
+            {renderReadOnlyOptions()}
             {selectedOptionLabels.length > 0 && (
               <p>
                 <strong>Selected:</strong> {selectedOptionLabels.join(', ')}
@@ -381,10 +426,13 @@ export function ClarificationPanel({ project, isSaving, onSave }: ClarificationP
             </button>
           </div>
         ) : (
-          <p className="clarification-skipped-note">
-            This question was skipped. It remains in the project history and was not treated as an
-            answered decision.
-          </p>
+          <>
+            {renderReadOnlyOptions()}
+            <p className="clarification-skipped-note">
+              This question was skipped. It remains in the project history and was not treated as an
+              answered decision.
+            </p>
+          </>
         )}
       </article>
     );
