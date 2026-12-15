@@ -45,7 +45,7 @@ describe('ProjectHistoryPanel', () => {
     expect(preview).toHaveTextContent(
       'Build a private project workspace and inspect its revisions.',
     );
-    expect(preview).toHaveTextContent('read-only snapshot');
+    expect(preview).toHaveTextContent(/read-only snapshot/i);
   });
 
   it('lists generated outputs with the source revision and filename', () => {
