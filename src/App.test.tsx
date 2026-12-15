@@ -631,7 +631,9 @@ describe('App', () => {
       target: { files: [file] },
     });
 
-    expect(await screen.findByRole('heading', { name: 'Study planner', level: 1 })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Study planner', level: 1 }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/original document is preserved/i)).toBeInTheDocument();
 
     const imported = await repository.list();
@@ -651,7 +653,9 @@ describe('App', () => {
       'Study planner / Goals',
       'Study planner / Constraints',
     ]);
-    expect(imported[0]?.sections.every((section) => section.agentExportTarget === 'none')).toBe(true);
+    expect(imported[0]?.sections.every((section) => section.agentExportTarget === 'none')).toBe(
+      true,
+    );
   });
 
   it('rejects an oversized Markdown file without creating a project', async () => {
@@ -669,5 +673,4 @@ describe('App', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/exceeds the 1 MB import limit/i);
     expect(await repository.list()).toHaveLength(0);
   });
-
 });
