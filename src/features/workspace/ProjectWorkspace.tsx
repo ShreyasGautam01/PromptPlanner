@@ -950,6 +950,7 @@ export function ProjectWorkspace({
           </section>
 
           <ProjectHistoryPanel
+            key={project.id}
             entries={historyEntries}
             isLoading={isHistoryLoading}
             error={historyError}
