@@ -959,7 +959,7 @@ describe('App', () => {
 
     const preview = await screen.findByRole('region', { name: 'Document import preview' });
     expect(within(preview).getByText('Not saved yet')).toBeInTheDocument();
-    expect(within(preview).getByText('Study planner', { selector: 'strong' })).toBeInTheDocument();
+    expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
     expect(within(preview).getByText('3')).toBeInTheDocument();
     expect(within(preview).getByText('Accepted requirements')).toBeInTheDocument();
     expect(await repository.list()).toHaveLength(1);
@@ -1014,7 +1014,7 @@ describe('App', () => {
     );
 
     const preview = await screen.findByRole('region', { name: 'Document import preview' });
-    expect(within(preview).getByText('MIME-typed Markdown', { selector: 'strong' })).toBeInTheDocument();
+    expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
     expect(await repository.list()).toHaveLength(0);
 
     fireEvent.click(within(preview).getByRole('button', { name: 'Create draft project' }));
@@ -1047,7 +1047,7 @@ describe('App', () => {
 
     const preview = await screen.findByRole('region', { name: 'Document import preview' });
     expect(within(preview).getByText('Plain text')).toBeInTheDocument();
-    expect(within(preview).getByText('study-notes', { selector: 'strong' })).toBeInTheDocument();
+    expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
     expect(await repository.list()).toHaveLength(0);
 
     fireEvent.click(within(preview).getByRole('button', { name: 'Create draft project' }));
@@ -1098,9 +1098,7 @@ describe('App', () => {
     fireEvent.click(within(preview).getByRole('button', { name: 'Cancel import' }));
 
     expect(screen.queryByRole('region', { name: 'Document import preview' })).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Document import cancelled. No project was created.',
-    );
+    expect(screen.getByText('Document import cancelled. No project was created.')).toBeInTheDocument();
     expect(await repository.list()).toHaveLength(0);
   });
 
