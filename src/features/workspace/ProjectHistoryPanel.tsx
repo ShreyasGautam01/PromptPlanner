@@ -125,11 +125,11 @@ export function ProjectHistoryPanel({
   const selectedRevision = revisions.find((entry) => entry.revision === previewRevision) ?? null;
 
   return (
-    <section className="workspace-panel project-history-panel" id="workspace-history">
+    <section className="workspace-panel project-history-panel" id="workspace-history" aria-labelledby="project-history-title">
       <div className="workspace-panel-heading">
         <div>
           <span className="section-kicker">Local audit trail</span>
-          <h2>Revision history</h2>
+          <h2 id="project-history-title">Revision history</h2>
         </div>
         <span className="project-count">{revisions.length + exports.length}</span>
       </div>
