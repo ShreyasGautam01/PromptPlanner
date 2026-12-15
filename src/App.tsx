@@ -769,7 +769,7 @@ export function App({ repository }: AppProps) {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-015 · Local and hosted AI providers</span>
+        <span className="build-status">PP-020 · Markdown and JSON project import</span>
       </footer>
     </main>
   );
