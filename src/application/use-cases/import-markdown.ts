@@ -55,8 +55,9 @@ function deriveTitle(markdown: string, fileName: string): string {
     }
 
     const heading = line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/);
-    if (heading && heading[1].length === 1) {
-      return heading[2].trim().slice(0, 160);
+    const headingTitle = heading?.[2].trim();
+    if (heading && heading[1].length === 1 && headingTitle) {
+      return headingTitle.slice(0, 160);
     }
   }
 
@@ -77,7 +78,7 @@ function splitSectionContent(content: string, maximumLength: number): string[] {
     let end = Math.min(start + maximumLength, content.length);
 
     if (end < content.length) {
-      const newline = content.lastIndexOf('\n', end);
+      const newline = content.lastIndexOf('\n', end - 1);
       if (newline > start) {
         end = newline + 1;
       }
@@ -133,7 +134,8 @@ function extractMarkdownSectionDrafts(markdown: string): MarkdownSectionDraft[] 
     }
 
     const heading = line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/);
-    if (!heading) {
+    const headingTitle = heading?.[2].trim();
+    if (!heading || !headingTitle) {
       currentLines.push(line);
       continue;
     }
@@ -141,10 +143,11 @@ function extractMarkdownSectionDrafts(markdown: string): MarkdownSectionDraft[] 
     flushCurrent();
     hasSeenHeading = true;
     const level = heading[1].length;
-    headingStack.length = headingStack.findIndex((item) => item.level >= level) < 0
-      ? headingStack.length
-      : headingStack.findIndex((item) => item.level >= level);
-    headingStack.push({ level, title: heading[2].trim() });
+    const parentIndex = headingStack.findIndex((item) => item.level >= level);
+    if (parentIndex >= 0) {
+      headingStack.length = parentIndex;
+    }
+    headingStack.push({ level, title: headingTitle });
     currentTitle = headingStack.map((item) => item.title).join(' / ').slice(0, 160);
   }
 
