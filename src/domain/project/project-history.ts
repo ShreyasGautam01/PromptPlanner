@@ -18,6 +18,7 @@ export const ProjectRevisionChangedFieldSchema = z.enum([
   'assumptions',
   'references',
   'archive_state',
+  'other',
 ]);
 
 export const ProjectRevisionHistoryEntrySchema = z
@@ -90,6 +91,7 @@ const changedFieldLabels: Record<ProjectRevisionChangedField, string> = {
   assumptions: 'Assumptions',
   references: 'References',
   archive_state: 'Archive state',
+  other: 'Other project metadata',
 };
 
 const watchedFields: Array<{
@@ -128,12 +130,12 @@ export function createProjectRevisionHistoryEntry(
     : ['initial'];
 
   if (changedFields.length === 0) {
-    changedFields.push('workflow');
+    changedFields.push('other');
   }
 
   const changedLabels = changedFields.map((field) => changedFieldLabels[field]);
   const summary = previous
-    ? 'Updated ' + changedLabels.join(', ').toLowerCase()
+    ? 'Updated ' + changedLabels.join(', ')
     : 'Initial project snapshot';
 
   return ProjectRevisionHistoryEntrySchema.parse({
