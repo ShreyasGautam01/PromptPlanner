@@ -340,6 +340,22 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Implementation:** Added a business-intent case with a strict $120 cost cap, fixed event window, two-volunteer limit, and a softer reuse preference; added a research gap case containing both an answered benchmark version and a skipped team-segmentation question; and added a consistency negative control for role/resource-scoped permissions. The runner test inspects the captured gap-analysis context to confirm that both answered and skipped question states are preserved. The benchmark remains synthetic and human-reviewed. See [Evaluation benchmark](docs/benchmarking.md).
 
+### PP-026 — Add deeper explanations for clarification and decision options
+- [x] Add a provider-neutral application use case with strict context and response schemas.
+- [x] Build option context from the selected option, alternatives, question/decision context, and directly linked accepted requirements only.
+- [x] Exclude the original request, project summary, unrelated records, IDs, and proposed/unapproved requirements.
+- [x] Expose explanations for options in open, deferred, answered, and skipped clarification questions.
+- [x] Expose an explanation action for each recorded decision option.
+- [x] Reuse the workspace provider session; require the existing OpenRouter disclosure and permit configured Ollama.
+- [x] Keep results ephemeral; do not change project answers, decisions, revision, persistence, or export history.
+- [x] Support cancellation, structured response validation, and no automatic retry.
+- [x] Add use-case and UI tests; update README, SPEC, architecture, roadmap, and privacy documentation.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** A user can request a deeper explanation of any clarification or recorded decision option. The result explains the option, conditions where it fits, trade-offs/risks, unknowns to verify, and a qualified fit assessment. It never selects or approves the option or mutates project state. Only the selected option, alternatives, relevant question/decision context, and directly linked accepted requirements are sent to the provider. OpenRouter use is blocked until the existing hosted-data disclosure is accepted.
+
+**Implementation:** Added `explain-option` as a provider-neutral use case with strict Zod input/output validation and no retry or persistence. The workspace shares its active provider session and OpenRouter acknowledgement with clarification/decision option controls. Results are local UI state and can be cancelled. See [Option explanations](docs/option-explanations.md).
+
 ## Quality gates
 
 Before each milestone is considered complete:
