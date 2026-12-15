@@ -2,7 +2,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
-import { COMPARE_APPROACHES_OPERATION, type ApproachComparison, type ApproachComparisonContext } from '../../application/use-cases/compare-approaches';
+import {
+  COMPARE_APPROACHES_OPERATION,
+  type ApproachComparison,
+  type ApproachComparisonContext,
+} from '../../application/use-cases/compare-approaches';
 import { ApproachComparisonButton } from './ApproachComparisonButton';
 
 const context: ApproachComparisonContext = {
@@ -61,7 +65,8 @@ const output: ApproachComparison = {
   keyTradeoffs: [
     {
       title: 'Local control versus synchronization',
-      implication: 'Local storage reduces server operations but does not synchronize automatically.',
+      implication:
+        'Local storage reduces server operations but does not synchronize automatically.',
     },
   ],
   unknownsToVerify: ['Confirm expected backup and restore behavior.'],
@@ -73,9 +78,7 @@ const output: ApproachComparison = {
   },
 };
 
-function makeSession(
-  providerKind: 'ollama' | 'openrouter' = 'ollama',
-): EvaluationProviderSession {
+function makeSession(providerKind: 'ollama' | 'openrouter' = 'ollama'): EvaluationProviderSession {
   return {
     provider: new FakeModelProvider({ respond: () => output }),
     providerKind,
@@ -107,7 +110,9 @@ describe('ApproachComparisonButton', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Compare approaches' })).toBeDisabled();
-    expect(screen.getByText(/accept the OpenRouter data-sharing disclosure in Analysis/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/accept the OpenRouter data-sharing disclosure in Analysis/i),
+    ).toBeInTheDocument();
   });
 
   it('renders the side-by-side comparison without saving or selecting an option', async () => {

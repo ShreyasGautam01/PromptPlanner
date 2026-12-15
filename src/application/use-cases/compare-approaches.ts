@@ -73,7 +73,10 @@ const ApproachSummarySchema = z
 const RecommendationSchema = z
   .object({
     outcome: z.enum(['preferred_option', 'no_clear_winner', 'insufficient_context']),
-    optionKey: z.string().regex(/^option-\d{2}$/).nullable(),
+    optionKey: z
+      .string()
+      .regex(/^option-\d{2}$/)
+      .nullable(),
     rationale: requiredText(2_000),
     confidence: z.enum(['low', 'moderate', 'high']),
   })
@@ -156,7 +159,7 @@ export function buildApproachComparisonContext(
     })),
     relatedAcceptedRequirements: linkedAcceptedRequirements(project, decision),
     decisionStatus: decision.status,
-    ...(selected?.label ?? decision.customSelection
+    ...((selected?.label ?? decision.customSelection)
       ? { currentSelection: selected?.label ?? decision.customSelection }
       : {}),
     ...(decision.rationale ? { decisionRationale: decision.rationale } : {}),
@@ -362,9 +365,7 @@ export async function compareImplementationApproaches(
   } catch (error) {
     throw new ModelProviderError(
       'invalid_response',
-      error instanceof Error
-        ? error.message
-        : 'The comparison did not cover the supplied options.',
+      error instanceof Error ? error.message : 'The comparison did not cover the supplied options.',
       { providerId: result.providerId, cause: error },
     );
   }

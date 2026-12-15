@@ -2515,7 +2515,6 @@ textarea:focus,
   padding-left: 18px;
 }
 
-
 /* PP-027 ephemeral implementation-approach comparison */
 .approach-comparison-control {
   min-width: 0;
@@ -2559,7 +2558,6 @@ textarea:focus,
   margin: 0;
   padding-left: 18px;
 }
-
 
 .approach-comparison-table-wrap {
   max-width: 100%;

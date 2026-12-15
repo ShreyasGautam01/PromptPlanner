@@ -128,7 +128,9 @@ export function ApproachComparisonButton({
   }
 
   function optionLabel(optionKey: string): string {
-    return context.options.find((option) => option.optionKey === optionKey)?.label ?? 'Unknown option';
+    return (
+      context.options.find((option) => option.optionKey === optionKey)?.label ?? 'Unknown option'
+    );
   }
 
   return (
@@ -172,13 +174,20 @@ export function ApproachComparisonButton({
 
           <section className="approach-comparison-section">
             <h4>Side-by-side criteria</h4>
-            <div className="approach-comparison-table-wrap" role="region" aria-label="Comparison criteria table" tabIndex={0}>
+            <div
+              className="approach-comparison-table-wrap"
+              role="region"
+              aria-label="Comparison criteria table"
+              tabIndex={0}
+            >
               <table className="approach-comparison-table">
                 <thead>
                   <tr>
                     <th scope="col">Criterion</th>
                     {context.options.map((option) => (
-                      <th scope="col" key={option.optionKey}>{option.label}</th>
+                      <th scope="col" key={option.optionKey}>
+                        {option.label}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -187,7 +196,9 @@ export function ApproachComparisonButton({
                     <tr key={criterion.name}>
                       <th scope="row">
                         {criterion.name}
-                        <span className="approach-comparison-importance">{criterion.importance} importance</span>
+                        <span className="approach-comparison-importance">
+                          {criterion.importance} importance
+                        </span>
                       </th>
                       {context.options.map((option) => {
                         const assessment = criterion.assessments.find(
@@ -219,7 +230,9 @@ export function ApproachComparisonButton({
                   <>
                     <strong>Strengths</strong>
                     <ul>
-                      {summary.strengths.map((item, index) => <li key={index}>{item}</li>)}
+                      {summary.strengths.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
                     </ul>
                   </>
                 )}
@@ -227,7 +240,9 @@ export function ApproachComparisonButton({
                   <>
                     <strong>Drawbacks</strong>
                     <ul>
-                      {summary.drawbacks.map((item, index) => <li key={index}>{item}</li>)}
+                      {summary.drawbacks.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
                     </ul>
                   </>
                 )}
@@ -262,7 +277,9 @@ export function ApproachComparisonButton({
             <section className="approach-comparison-section">
               <h4>Unknowns to verify</h4>
               <ul>
-                {comparison.unknownsToVerify.map((item, index) => <li key={index}>{item}</li>)}
+                {comparison.unknownsToVerify.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
               </ul>
             </section>
           )}

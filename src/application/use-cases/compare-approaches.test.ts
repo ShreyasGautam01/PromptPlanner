@@ -112,8 +112,14 @@ const validOutput: ApproachComparison = {
       importance: 'critical',
       assessments: [
         { optionKey: 'option-01', assessment: 'Works locally in the browser profile.' },
-        { optionKey: 'option-02', assessment: 'Offline behavior requires an additional client-side cache.' },
-        { optionKey: 'option-03', assessment: 'Local files can be opened without a network connection.' },
+        {
+          optionKey: 'option-02',
+          assessment: 'Offline behavior requires an additional client-side cache.',
+        },
+        {
+          optionKey: 'option-03',
+          assessment: 'Local files can be opened without a network connection.',
+        },
       ],
     },
     {
@@ -121,8 +127,14 @@ const validOutput: ApproachComparison = {
       importance: 'high',
       assessments: [
         { optionKey: 'option-01', assessment: 'No hosted backend is required.' },
-        { optionKey: 'option-02', assessment: 'Requires service operation, monitoring, and security work.' },
-        { optionKey: 'option-03', assessment: 'The application avoids a hosted service, but users manage file movement.' },
+        {
+          optionKey: 'option-02',
+          assessment: 'Requires service operation, monitoring, and security work.',
+        },
+        {
+          optionKey: 'option-03',
+          assessment: 'The application avoids a hosted service, but users manage file movement.',
+        },
       ],
     },
   ],
@@ -152,14 +164,18 @@ const validOutput: ApproachComparison = {
   keyTradeoffs: [
     {
       title: 'Local control versus automatic synchronization',
-      implication: 'The local approaches reduce service operation but require manual data movement.',
+      implication:
+        'The local approaches reduce service operation but require manual data movement.',
     },
   ],
-  unknownsToVerify: ['Confirm the expected backup and restore workflow before choosing file exports.'],
+  unknownsToVerify: [
+    'Confirm the expected backup and restore workflow before choosing file exports.',
+  ],
   recommendation: {
     outcome: 'preferred_option',
     optionKey: 'option-01',
-    rationale: 'IndexedDB is the closest match to the accepted offline requirement and current scope.',
+    rationale:
+      'IndexedDB is the closest match to the accepted offline requirement and current scope.',
     confidence: 'moderate',
   },
 };
