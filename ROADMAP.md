@@ -230,6 +230,16 @@ Exit criteria met:
 
 **Validation:** Final documentation-inclusive CI [run #49630479347](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49630479347) passed Prettier, TypeScript typecheck, ESLint, 326 tests across 34 files, and the production build.
 
+**Implemented in PP-029 — read-only project revision comparison:**
+- Added a pure comparator for validated snapshots belonging to the same project.
+- Compared project fields and stable-ID records across sections, requirements, clarifications, decisions, consistency findings, assumptions, and references.
+- Distinguished additions, removals, and updates, with changed-field labels for updated records.
+- Ignored revision counters and automatic timestamps to avoid reporting metadata-only changes.
+- Added earlier/later revision selectors and an entirely local, read-only comparison view to History.
+- Kept comparison separate from project persistence and AI providers; no restore or rollback action is provided.
+
+**Validation:** Standard CI [run #49632846217](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49632846217) passed Prettier, TypeScript typecheck, ESLint, 332 tests across 35 files, and production build. The build reports a non-blocking 570.46 kB minified JavaScript chunk (159.39 kB gzip).
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.

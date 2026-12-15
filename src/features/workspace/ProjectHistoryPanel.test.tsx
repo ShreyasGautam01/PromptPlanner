@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { createProject } from '../../domain/project/project.lifecycle';
+import { createProject, renameProject } from '../../domain/project/project.lifecycle';
 import {
   createProjectRevisionHistoryEntry,
   type ProjectExportHistoryEntry,
@@ -22,6 +22,64 @@ function makeProject() {
 }
 
 describe('ProjectHistoryPanel', () => {
+  it('compares two saved revisions without exposing a restore action', () => {
+    const project = makeProject();
+    const renamed = renameProject(project, 'Updated history panel test', {
+      actor: 'user',
+      now: '2026-12-15T12:10:00.000Z',
+    });
+    const entries = [
+      createProjectRevisionHistoryEntry(null, project),
+      createProjectRevisionHistoryEntry(project, renamed),
+    ];
+
+    render(
+      <ProjectHistoryPanel
+        entries={entries}
+        isLoading={false}
+        error={null}
+        onRetry={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Compare revisions' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Earlier revision')).toHaveValue('1');
+    expect(screen.getByLabelText('Later revision')).toHaveValue('2');
+    expect(screen.getByText('Revision 1 → Revision 2')).toBeInTheDocument();
+    expect(screen.getByText('Project details')).toBeInTheDocument();
+    expect(screen.getByText('1 project field changed')).toBeInTheDocument();
+    expect(screen.getByText('Earlier: History panel test')).toBeInTheDocument();
+    expect(screen.getByText('Later: Updated history panel test')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /restore/i })).not.toBeInTheDocument();
+  });
+
+  it('explains when the selected later revision is not newer', () => {
+    const project = makeProject();
+    const renamed = renameProject(project, 'Updated history panel test', {
+      actor: 'user',
+      now: '2026-12-15T12:10:00.000Z',
+    });
+    const entries = [
+      createProjectRevisionHistoryEntry(null, project),
+      createProjectRevisionHistoryEntry(project, renamed),
+    ];
+
+    render(
+      <ProjectHistoryPanel
+        entries={entries}
+        isLoading={false}
+        error={null}
+        onRetry={() => undefined}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText('Earlier revision'), { target: { value: '2' } });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'The later snapshot must have a higher revision number',
+    );
+  });
+
   it('shows saved revisions and lets the user inspect a read-only snapshot', () => {
     const project = makeProject();
     const revision = createProjectRevisionHistoryEntry(null, project);

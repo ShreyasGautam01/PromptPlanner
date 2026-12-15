@@ -36,3 +36,12 @@ If local history cannot be loaded, the panel shows an error and retry action rat
 All history records remain in IndexedDB for the current browser profile and origin. They are not transmitted to a model provider, synchronized across devices, encrypted by PromptPlanner, or included in portable project backups. Deleting a project permanently deletes its associated revision and export history in the same transaction.
 
 Revision snapshots are complete project copies. This provides independently inspectable history but increases local storage consumption as projects change. Browser quota limits, storage eviction, or clearing site data can make both current projects and their history unavailable. There is no automatic pruning in this milestone; the app does not silently discard older history.
+
+
+## Comparing revisions (PP-029)
+
+The History panel can compare any two saved snapshots from the same project. The earlier selector must point to a lower revision number than the later selector.
+
+The comparison is calculated locally from the two validated snapshot records. It reports project-level changes and added, removed, or updated records across brief sections, requirements, clarifications, decisions, consistency findings, assumptions, and references. Updated records list the fields that changed. Revision counters and automatic timestamps are excluded so a timestamp-only save does not appear as a substantive content change.
+
+Comparison is read-only. It does not write to IndexedDB, modify the current ProjectBrief, create a new revision, invoke a model provider, or offer restore/rollback. It requires at least two saved revisions; imported or pre-PP-028 projects may initially have only a single baseline snapshot.

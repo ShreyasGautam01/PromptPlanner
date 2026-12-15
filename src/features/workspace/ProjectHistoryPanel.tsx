@@ -3,6 +3,7 @@ import type {
   ProjectHistoryRecord,
   ProjectRevisionHistoryEntry,
 } from '../../domain/project/project-history';
+import { compareProjectRevisionEntries } from '../../domain/project/project-history-comparison';
 
 interface ProjectHistoryPanelProps {
   entries: ProjectHistoryRecord[];
@@ -182,6 +183,158 @@ function RevisionPreview({ entry }: { entry: ProjectRevisionHistoryEntry }) {
   );
 }
 
+function shortenComparisonValue(value: string): string {
+  return value.length > 180 ? value.slice(0, 180) + '…' : value;
+}
+
+function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEntry[] }) {
+  const ordered = revisions.slice().sort((left, right) => left.revision - right.revision);
+  const [fromRevisionSelection, setFromRevisionSelection] = useState<number | null>(null);
+  const [toRevisionSelection, setToRevisionSelection] = useState<number | null>(null);
+  const defaultFrom = ordered.length > 1 ? (ordered[ordered.length - 2]?.revision ?? null) : null;
+  const defaultTo = ordered[ordered.length - 1]?.revision ?? null;
+  const fromEntry =
+    ordered.find((entry) => entry.revision === fromRevisionSelection) ??
+    ordered.find((entry) => entry.revision === defaultFrom) ??
+    null;
+  const toEntry =
+    ordered.find((entry) => entry.revision === toRevisionSelection) ??
+    ordered.find((entry) => entry.revision === defaultTo) ??
+    null;
+
+  let comparison: ReturnType<typeof compareProjectRevisionEntries> | null = null;
+  let comparisonError: string | null = null;
+  if (fromEntry && toEntry) {
+    try {
+      comparison = compareProjectRevisionEntries(fromEntry, toEntry);
+    } catch (error) {
+      comparisonError =
+        error instanceof Error ? error.message : 'These revisions cannot be compared.';
+    }
+  }
+
+  return (
+    <div className="revision-comparison">
+      <div className="revision-history-group">
+        <h3>Compare revisions</h3>
+        <p className="workspace-empty-copy">
+          Compare two saved snapshots. This is a read-only view; it does not restore or modify
+          project data.
+        </p>
+        {ordered.length < 2 ? (
+          <p className="workspace-hint">Save another project revision to compare changes.</p>
+        ) : (
+          <>
+            <div className="revision-comparison-controls">
+              <div className="form-field">
+                <label className="field-label" htmlFor="history-compare-from">
+                  Earlier revision
+                </label>
+                <select
+                  id="history-compare-from"
+                  onChange={(event) =>
+                    setFromRevisionSelection(event.target.value ? Number(event.target.value) : null)
+                  }
+                  value={fromEntry ? String(fromEntry.revision) : ''}
+                >
+                  {ordered.map((entry) => (
+                    <option key={entry.id} value={entry.revision}>
+                      Revision {entry.revision} · {formatDate(entry.recordedAt)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="field-label" htmlFor="history-compare-to">
+                  Later revision
+                </label>
+                <select
+                  id="history-compare-to"
+                  onChange={(event) =>
+                    setToRevisionSelection(event.target.value ? Number(event.target.value) : null)
+                  }
+                  value={toEntry ? String(toEntry.revision) : ''}
+                >
+                  {ordered.map((entry) => (
+                    <option key={entry.id} value={entry.revision}>
+                      Revision {entry.revision} · {formatDate(entry.recordedAt)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {comparisonError && (
+              <p className="workspace-hint" role="alert">
+                {comparisonError}
+              </p>
+            )}
+            {comparison && (
+              <div className="revision-comparison-results" aria-live="polite">
+                <div className="revision-comparison-heading">
+                  <strong>
+                    Revision {comparison.fromRevision} → Revision {comparison.toRevision}
+                  </strong>
+                  <div className="revision-history-fields">
+                    <span>
+                      {comparison.projectChanges.length} project field
+                      {comparison.projectChanges.length === 1 ? '' : 's'} changed
+                    </span>
+                    <span>{comparison.counts.updated} records updated</span>
+                    <span>{comparison.counts.added} records added</span>
+                    <span>{comparison.counts.removed} records removed</span>
+                  </div>
+                </div>
+                {!comparison.hasChanges ? (
+                  <p className="workspace-hint">
+                    No substantive project changes were found between these snapshots.
+                  </p>
+                ) : (
+                  <>
+                    {comparison.projectChanges.length > 0 && (
+                      <div className="revision-comparison-group">
+                        <h4>Project details</h4>
+                        {comparison.projectChanges.map((change) => (
+                          <article className="revision-comparison-change" key={change.field}>
+                            <strong>{change.label}</strong>
+                            <p>Earlier: {shortenComparisonValue(change.before)}</p>
+                            <p>Later: {shortenComparisonValue(change.after)}</p>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                    {comparison.entityChanges.length > 0 && (
+                      <div className="revision-comparison-group">
+                        <h4>Record changes</h4>
+                        {comparison.entityChanges.map((change) => (
+                          <article
+                            className={
+                              'revision-comparison-change revision-comparison-' + change.changeType
+                            }
+                            key={change.collection + ':' + change.entityId}
+                          >
+                            <div className="workspace-item-meta">
+                              <strong>{change.collectionLabel}</strong>
+                              <span className="provenance-chip">{change.changeType}</span>
+                            </div>
+                            <p>{shortenComparisonValue(change.label)}</p>
+                            <span className="revision-comparison-fields">
+                              {change.changedFields.join(' · ')}
+                            </span>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ProjectHistoryPanel({
   entries,
   isLoading,
@@ -217,6 +370,8 @@ export function ProjectHistoryPanel({
         Saved project snapshots and compiled outputs are recorded locally in this browser. A
         historical snapshot is read-only; it does not replace your current project.
       </p>
+
+      {!isLoading && <RevisionComparison revisions={revisions} />}
 
       {error && (
         <div className="workspace-hint" role="alert">

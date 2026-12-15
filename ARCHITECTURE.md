@@ -171,6 +171,8 @@ PP-028 extends the browser database to version 2 with a separate `projectHistory
 
 The history store is not part of canonical `ProjectBrief` state. Export events refer to the exact source revision and do not increment the project revision. The History panel previews snapshots read-only; it cannot restore or mutate an older snapshot. Existing projects receive a baseline snapshot during read, and permanent project deletion removes associated history in the same transaction. Browser-local history may increase IndexedDB storage usage.
 
+PP-029 adds a pure revision-comparison function over two validated history entries. It compares project metadata and stable-ID records, ignores automatic timestamp/revision changes, and returns a summary of field-level additions, removals, and updates. The History panel presents this result read-only; comparison has no repository, provider, or mutation dependency.
+
 
 ### Export layer
 
