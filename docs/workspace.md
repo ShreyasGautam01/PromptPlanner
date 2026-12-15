@@ -60,3 +60,8 @@ The optional Ollama consistency operation receives a scoped brief: the original 
 The checker looks for explicit contradictions between accepted requirements and decided decisions. It does not treat missing details, dependencies, proposed requirements, pending decisions, or deferred items as approved commitments. Each candidate must link to at least two exact existing entities, with category-specific reference rules. The application verifies those links and computes a stable fingerprint from the linked entity snapshots; unchanged findings are filtered on later runs.
 
 The Ollama panel previews the report and its suggested next steps before the user chooses to save it. Saving creates open review findings in one project revision; it does not edit the linked entities. The Consistency review panel sorts by severity, provides direct links to the original requirement/decision cards, and supports explicit resolution or deferral. A resolution requires a user-authored note; a deferral may include a note. Deferred findings can later be resolved with a note. Persisted PROMPT.md exports include unresolved and resolved findings with their review state.
+
+
+## Markdown import
+
+The project home accepts `.md` and `.markdown` files up to 1 MiB. Import is local and does not call an AI provider. The full decoded document is retained in the immutable original request; level-one through level-six ATX headings outside fenced code blocks become editable workspace sections. A document title comes from the first H1 or falls back to the filename. The import does not infer accepted requirements, decisions, assumptions, or answers. See [Markdown import](markdown-import.md) for parsing and size limits.

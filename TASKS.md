@@ -242,6 +242,23 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 
 **Validation:** Final CI [run #49378550776](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49378550776) passed formatting, TypeScript typecheck, ESLint, 246 tests across 26 files, and production build.
+
+### PP-020 — Import existing Markdown prompts and specifications
+- [x] Import `.md` and `.markdown` files from the project home.
+- [x] Preserve the complete decoded source in the immutable original request.
+- [x] Derive a project title from the first H1 or the filename.
+- [x] Convert ATX headings into editable, hierarchically named sections; ignore headings inside fenced code blocks.
+- [x] Enforce the 1 MiB file limit, 100,000-character project limit, section content limit, and 100-section cap.
+- [x] Keep requirements, decisions, assumptions, questions, and references empty; do not call an AI provider.
+- [x] Test parsing, hierarchy, source preservation, validation, and app-level import behavior.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Implementation:** Added a Markdown import use case and project-home file control. The original decoded text becomes the immutable source request; recognized headings become ordinary editable sections. Fenced code blocks are retained without interpreting their contents as headings. Import is local-only and creates a new draft project without inferring approved requirements or making an AI request. File, character, section-body, and section-count limits are enforced.
+
+**Acceptance:** A user can bring an existing Markdown prompt/specification into a separate PromptPlanner project, edit its structure, and still inspect the exact original text. No prose is silently elevated to an accepted requirement or decision.
+
+**Validation:** Final standard CI [run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
+
 ## Quality gates
 
 Before each milestone is considered complete:

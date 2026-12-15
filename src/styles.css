@@ -2391,3 +2391,13 @@ textarea:focus,
     grid-column: 1;
   }
 }
+
+/* PP-020 Markdown prompt and specification import */
+.markdown-import-panel {
+  border-color: #d9e0d5;
+  background: #f8faf6;
+}
+
+.markdown-import-panel .project-import-hint {
+  color: #687064 !important;
+}
