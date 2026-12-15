@@ -1097,8 +1097,12 @@ describe('App', () => {
 
     fireEvent.click(within(preview).getByRole('button', { name: 'Cancel import' }));
 
-    expect(screen.queryByRole('region', { name: 'Document import preview' })).not.toBeInTheDocument();
-    expect(screen.getByText('Document import cancelled. No project was created.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Document import preview' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Document import cancelled. No project was created.'),
+    ).toBeInTheDocument();
     expect(await repository.list()).toHaveLength(0);
   });
 
