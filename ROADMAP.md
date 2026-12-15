@@ -249,6 +249,14 @@ Exit criteria met:
 
 **Validation:** Standard CI [run #49635954821](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49635954821) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. Vite reports a non-blocking 572.01 kB minified JavaScript chunk (159.71 kB gzip).
 
+**Implemented in PP-031 — lazy-load optional workspace features:**
+- Deferred loading of the project workspace until a project is opened.
+- Split intent analysis (including Ollama/OpenRouter), the evaluation workbench, clarification and consistency panels, and software-package export into feature chunks.
+- Added independent accessible loading fallbacks so one optional panel does not block the others.
+- Kept manual project storage and current project state independent of provider/evaluation chunks.
+
+**Validation:** Standard CI [run #49637699837](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49637699837) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The initial entry chunk fell from 572.01 kB (159.71 kB gzip) to 367.38 kB (109.56 kB gzip), a 35.8% minified / 31.4% gzip reduction. Optional panels are separate chunks and the build no longer emits Vite's oversized-chunk warning.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.

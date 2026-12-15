@@ -169,10 +169,10 @@ describe('App', () => {
     await createProject('Build a local-first study planner.', 'deep_planning', 'software');
 
     expect(
-      screen.getByRole('heading', { name: 'Software specification package' }),
+      await screen.findByRole('heading', { name: 'Software specification package' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Download software package (.zip)' }),
+      await screen.findByRole('button', { name: 'Download software package (.zip)' }),
     ).toBeInTheDocument();
   });
 

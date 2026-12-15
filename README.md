@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-030 revision recovery:
+The repository now contains the PP-001 scaffold through PP-031 lazy workspace loading:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -106,6 +106,10 @@ Vite prints the local development URL after startup.
 - **Refine:** import an existing prompt, diagnose gaps, and propose reviewed improvements.
 
 The canonical project representation is versioned structured data. Markdown and agent-facing files are compiled deterministically from validated project state. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional, purpose-specific exports rather than universal output formats.
+
+## Workspace loading and performance
+
+The project workspace and optional analysis tools are loaded on demand. Opening the project list does not eagerly load Ollama/OpenRouter analysis, the evaluation benchmark, clarification and consistency panels, or the software-package compiler. The workspace shows local loading states while those feature chunks are fetched. This preserves the manual, no-provider path and does not change when data is saved. See [Performance and loading boundaries](docs/performance.md).
 
 ## Local revision history
 

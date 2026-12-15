@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import type { ProjectRepository } from './application/ports/project.repository';
 import {
   archiveProject,
@@ -25,7 +33,6 @@ import {
   PROJECT_STARTER_TEMPLATES,
   type StarterTemplateCategory,
 } from './features/intake/project-templates';
-import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
 import {
   createImportedProject,
   MAX_PROJECT_BACKUP_BYTES,
@@ -34,6 +41,12 @@ import { createProjectFromMarkdown } from './application/use-cases/import-markdo
 import { createProjectFromPlainText } from './application/use-cases/import-plain-text';
 import { createProjectCopyFromRevision } from './application/use-cases/restore-project-revision';
 import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
+
+const ProjectWorkspace = lazy(() =>
+  import('./features/workspace/ProjectWorkspace').then((module) => ({
+    default: module.ProjectWorkspace,
+  })),
+);
 
 type ProjectFilter = 'active' | 'archived';
 
@@ -665,18 +678,26 @@ export function App({ repository }: AppProps) {
       ) : selectedProject ? (
         <section className="project-detail" aria-labelledby="project-detail-title">
           {renderFeedback()}
-          <ProjectWorkspace
-            isSaving={isSaving}
-            onBack={() => setSelectedProjectId(null)}
-            onSave={handleWorkspaceSave}
-            project={selectedProject}
-            historyEntries={historyEntries}
-            isHistoryLoading={isHistoryLoading}
-            historyError={historyError}
-            onRetryHistory={retryHistory}
-            onRecordExport={handleRecordExport}
-            onRestoreRevisionAsCopy={handleRestoreRevisionAsCopy}
-          />
+          <Suspense
+            fallback={
+              <div className="workspace-panel" role="status" aria-live="polite">
+                Loading project workspace…
+              </div>
+            }
+          >
+            <ProjectWorkspace
+              isSaving={isSaving}
+              onBack={() => setSelectedProjectId(null)}
+              onSave={handleWorkspaceSave}
+              project={selectedProject}
+              historyEntries={historyEntries}
+              isHistoryLoading={isHistoryLoading}
+              historyError={historyError}
+              onRetryHistory={retryHistory}
+              onRecordExport={handleRecordExport}
+              onRestoreRevisionAsCopy={handleRestoreRevisionAsCopy}
+            />
+          </Suspense>
         </section>
       ) : (
         <div className="home-content">
