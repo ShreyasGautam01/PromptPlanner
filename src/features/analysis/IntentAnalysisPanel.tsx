@@ -39,6 +39,7 @@ interface IntentAnalysisPanelProps {
   isSaving: boolean;
   isEvaluationRunning?: boolean;
   onProviderSessionChange?: (session: EvaluationProviderSession | null) => void;
+  onHostedDisclosureChange?: (accepted: boolean) => void;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
 }
 
@@ -91,6 +92,7 @@ export function IntentAnalysisPanel({
   isSaving,
   isEvaluationRunning = false,
   onProviderSessionChange,
+  onHostedDisclosureChange,
   onSave,
 }: IntentAnalysisPanelProps) {
   const [providerKind, setProviderKind] = useState<ProviderKind>('ollama');
@@ -168,6 +170,10 @@ export function IntentAnalysisPanel({
       ? new OllamaModelProvider({ baseUrl: preferences.endpoint })
       : new OpenRouterModelProvider({ apiKey: openRouterApiKey });
   }, [providerIsConnected, selectedModel, providerKind, preferences.endpoint, openRouterApiKey]);
+
+  useEffect(() => {
+    onHostedDisclosureChange?.(providerKind === 'ollama' || hostedDisclosureAccepted);
+  }, [providerKind, hostedDisclosureAccepted, onHostedDisclosureChange]);
 
   useEffect(() => {
     if (!connectedProvider || !selectedModel) {
@@ -789,9 +795,11 @@ export function IntentAnalysisPanel({
       {providerKind === 'openrouter' ? (
         <div className="openrouter-disclosure">
           <p className="workspace-hint">
-            OpenRouter is a hosted service. Running intent analysis sends the original request and
-            workflow/category metadata. Gap and consistency analysis send their scoped project
-            context. OpenRouter routes requests to upstream model providers; their logging,
+            OpenRouter is a hosted service. Intent analysis sends the original request and
+            workflow/category metadata; gap and consistency analysis send scoped project context.
+            Option explanations send only the selected option, its alternatives, and directly linked
+            accepted requirements—not the original request or full project. OpenRouter routes
+            requests to upstream model providers; their logging,
             retention, and training practices can differ. Review the{' '}
             <a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">
               OpenRouter privacy policy
@@ -807,8 +815,8 @@ export function IntentAnalysisPanel({
               onChange={(event) => setHostedDisclosureAccepted(event.target.checked)}
             />
             <span>
-              I understand that running analysis sends the relevant project context from this
-              browser to OpenRouter and its selected upstream model provider.
+              I understand that analysis and option explanations send their described context from
+              this browser to OpenRouter and its selected upstream model provider.
             </span>
           </label>
           <p className="workspace-hint">
