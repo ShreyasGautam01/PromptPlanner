@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
-import type { ApproachComparison, ApproachComparisonContext } from '../../application/use-cases/compare-approaches';
+import { COMPARE_APPROACHES_OPERATION, type ApproachComparison, type ApproachComparisonContext } from '../../application/use-cases/compare-approaches';
 import { ApproachComparisonButton } from './ApproachComparisonButton';
 
 const context: ApproachComparisonContext = {
@@ -217,18 +217,22 @@ describe('ApproachComparisonButton', () => {
     const aborted = vi.fn();
     const session: EvaluationProviderSession = {
       provider: new FakeModelProvider({
-        respond: (_request, signal) =>
-          new Promise((_resolve, reject) => {
+        respond: (request, signal) => {
+          if (request.operation !== COMPARE_APPROACHES_OPERATION) {
+            throw new Error('Unexpected operation.');
+          }
+          return new Promise((resolve) => {
             started();
             signal.addEventListener(
               'abort',
               () => {
                 aborted();
-                reject(new Error('The request was aborted.'));
+                resolve(output);
               },
               { once: true },
             );
-          }),
+          });
+        },
       }),
       providerKind: 'ollama',
       model: 'fake-model',
