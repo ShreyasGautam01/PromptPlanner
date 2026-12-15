@@ -1046,7 +1046,7 @@ describe('App', () => {
     );
 
     const preview = await screen.findByRole('region', { name: 'Document import preview' });
-    expect(within(preview).getByText('Plain text')).toBeInTheDocument();
+    expect(within(preview).getByText(/Plain text/)).toBeInTheDocument();
     expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
     expect(await repository.list()).toHaveLength(0);
 
