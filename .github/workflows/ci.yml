@@ -25,11 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Normalize changed files and show formatter diff
-        run: |
-          npx prettier --write src/App.tsx src/App.test.tsx src/application/use-cases/import-plain-text.test.ts
-          git diff -- src/App.tsx src/App.test.tsx src/application/use-cases/import-plain-text.test.ts
-
       - name: Check formatting
         run: npm run format:check
 
