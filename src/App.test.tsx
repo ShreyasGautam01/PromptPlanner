@@ -95,6 +95,65 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('searches project titles and original requests case-insensitively', async () => {
+    renderApp();
+    await createProject(
+      'Study planner\nCreate a weekly study planner with spaced repetition.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+
+    await createProject(
+      'Meal planner\nPlan vegetarian dinners and batch-cooking lunches.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+
+    const search = screen.getByRole('searchbox', { name: 'Search projects' });
+    fireEvent.change(search, { target: { value: '  MEAL PLANNER  ' } });
+
+    expect(screen.getByRole('heading', { name: 'Meal planner' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Study planner' })).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'batch-cooking lunches' } });
+
+    expect(screen.getByRole('heading', { name: 'Meal planner' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Study planner' })).not.toBeInTheDocument();
+  });
+
+  it('shows a clearable empty state when a project search has no matches', async () => {
+    renderApp();
+    await createProject('Research notes\nCompare sources for renewable energy.');
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search projects' }), {
+      target: { value: 'an unavailable project' },
+    });
+
+    expect(screen.getByRole('heading', { name: 'No matching projects' })).toBeInTheDocument();
+    expect(screen.getByText(/no active projects match/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(screen.getByRole('heading', { name: 'Research notes' })).toBeInTheDocument();
+  });
+
+  it('combines project search with the active and archived filters', async () => {
+    renderApp();
+    await createProject('Archive candidate');
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive Archive candidate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archived' }));
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search projects' }), {
+      target: { value: 'archive candidate' },
+    });
+
+    expect(screen.getByRole('heading', { name: 'Archive candidate' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Active' }));
+
+    expect(screen.getByRole('heading', { name: 'No matching projects' })).toBeInTheDocument();
+  });
+
   it('reopens a project from the project list', async () => {
     renderApp();
     await createProject('Build a personal budget tool.');
