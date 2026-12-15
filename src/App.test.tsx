@@ -402,7 +402,7 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-    it('reopens a project from the project list', async () => {
+  it('reopens a project from the project list', async () => {
     renderApp();
     await createProject('Build a personal budget tool.');
 
