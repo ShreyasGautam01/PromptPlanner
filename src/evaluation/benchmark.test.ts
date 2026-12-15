@@ -130,7 +130,8 @@ const writingGapOutput = {
 const learningGapOutput = {
   questions: [
     {
-      prompt: 'What practical SQL task should a learner be able to complete independently at the end of week six?',
+      prompt:
+        'What practical SQL task should a learner be able to complete independently at the end of week six?',
       whyItMatters:
         'A concrete completion outcome determines which query skills need practice and how the final exercises should be calibrated.',
       responseType: 'free_text',
@@ -328,9 +329,7 @@ describe('provider-driven evaluation benchmark', () => {
         { prompt: 'Which channel should carry the newsletter?', status: 'answered' },
         { prompt: 'Who is the newsletter audience?', status: 'answered' },
       ],
-      existingDecisions: [
-        { question: 'What editorial tone should be used?', status: 'decided' },
-      ],
+      existingDecisions: [{ question: 'What editorial tone should be used?', status: 'decided' }],
     });
 
     const newsletterGap = report.results.find(
@@ -342,9 +341,7 @@ describe('provider-driven evaluation benchmark', () => {
 
     expect(capturedLearningGapContexts).toHaveLength(1);
     expect(capturedLearningGapContexts[0]).toMatchObject({
-      existingQuestions: [
-        { prompt: 'How much study time is available?', status: 'answered' },
-      ],
+      existingQuestions: [{ prompt: 'How much study time is available?', status: 'answered' }],
       existingDecisions: [
         { question: 'Which SQL environment should the exercises use?', status: 'decided' },
       ],
