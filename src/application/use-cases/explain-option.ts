@@ -102,7 +102,12 @@ export function buildClarificationOptionContext(
     context: question.whyItMatters,
     option: questionOptionFacts(option),
     alternatives: question.options.filter((item) => item.id !== option.id).map(questionOptionFacts),
-    relatedAcceptedRequirements: linkedAcceptedRequirements(\n      project,\n      question.relatedRequirementIds,\n      'questionId',\n      question.id,\n    ),
+    relatedAcceptedRequirements: linkedAcceptedRequirements(
+      project,
+      question.relatedRequirementIds,
+      'questionId',
+      question.id,
+    ),
   });
 }
 
@@ -120,7 +125,12 @@ export function buildDecisionOptionContext(
     context: decision.context,
     option: decisionOptionFacts(option),
     alternatives: decision.options.filter((item) => item.id !== option.id).map(decisionOptionFacts),
-    relatedAcceptedRequirements: linkedAcceptedRequirements(\n      project,\n      decision.relatedRequirementIds,\n      'decisionId',\n      decision.id,\n    ),
+    relatedAcceptedRequirements: linkedAcceptedRequirements(
+      project,
+      decision.relatedRequirementIds,
+      'decisionId',
+      decision.id,
+    ),
     decisionStatus: decision.status,
     ...(currentSelection ? { currentSelection } : {}),
     ...(decision.rationale ? { decisionRationale: decision.rationale } : {}),
