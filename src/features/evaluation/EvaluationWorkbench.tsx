@@ -195,6 +195,9 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
   }
 
   const resultsById = new Map(report?.results.map((result) => [result.caseId, result]) ?? []);
+  const runButtonLabel = isRunning
+    ? 'Running benchmark…'
+    : `Run full benchmark · ${BENCHMARK_CASES.length} requests`;
 
   return (
     <section className="workspace-panel evaluation-workbench" aria-labelledby="evaluation-title">
@@ -258,9 +261,9 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
 
       <p className="workspace-hint evaluation-run-warning">
         A full run makes {BENCHMARK_CASES.length} sequential generation requests, one per case,
-        with no automatic retries. Local models may use substantial system resources. Cancelling
-        stops later cases, but cannot guarantee that an already-started hosted request or charge
-        is stopped.
+        with no automatic retries. Local models may use substantial system resources.
+        Cancelling stops later cases, but cannot guarantee that an already-started hosted request
+        or charge is stopped.
       </p>
 
       <div className="evaluation-actions">
@@ -270,9 +273,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
           onClick={() => void handleRunBenchmark()}
           type="button"
         >
-          {isRunning
-            ? 'Running benchmark…'
-            : `Run full benchmark · ${BENCHMARK_CASES.length} requests`}
+          {runButtonLabel}
         </button>
         {isRunning && (
           <button className="button button-quiet" onClick={handleCancel} type="button">
