@@ -23,6 +23,8 @@ import { ConsistencyReviewPanel } from '../consistency/ConsistencyReviewPanel';
 import { EvaluationWorkbench } from '../evaluation/EvaluationWorkbench';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 import { buildDecisionOptionContext } from '../../application/use-cases/explain-option';
+import { buildApproachComparisonContext } from '../../application/use-cases/compare-approaches';
+import { ApproachComparisonButton } from '../options/ApproachComparisonButton';
 import { OptionExplanationButton } from '../options/OptionExplanationButton';
 
 interface ProjectWorkspaceProps {
@@ -685,6 +687,11 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
                       {!selected && decision.customSelection && (
                         <p className="workspace-hint">Selected: {decision.customSelection}</p>
                       )}
+                      <ApproachComparisonButton
+                        context={buildApproachComparisonContext(project, decision)}
+                        session={evaluationSession}
+                        hostedDisclosureAccepted={hostedDisclosureAccepted}
+                      />
                       {decision.options.map((option) => (
                         <div className="workspace-hint" key={option.id}>
                           <p>
