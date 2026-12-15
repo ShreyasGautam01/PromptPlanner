@@ -164,10 +164,19 @@ Exit criteria met:
 
 **Validation:** [CI run #49580676004](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49580676004) passed Prettier, TypeScript typecheck, ESLint, 263 tests across 27 files, and production build.
 
+**Implemented in PP-022 — task-category starters:**
+- Exposed all eight existing task categories in project intake.
+- Added editable outlines for research, writing, data analysis, debugging, and learning.
+- Outlines append to the request, preserve existing wording, and remain ordinary draft text.
+- No requirements are inferred and no model is called when a template is applied.
+- Enforced the canonical 100,000-character request limit.
+
+**Validation:** Pending final CI.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.
-- Research, writing, data-analysis, debugging, and learning templates.
+- Additional domain-specific starter outlines where user workflows justify them.
 - Browser extension or desktop wrapper only if user research supports the added friction and maintenance.
 - Optional cloud sync only after a clear privacy/security design.
 
