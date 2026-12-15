@@ -23,3 +23,8 @@ Choosing another file replaces the prior candidate. Unsupported extensions, empt
 ## Trust and inference boundary
 
 Imported text is untrusted source content. It is rendered as text, not interpreted as HTML or executed. Import does not call Ollama/OpenRouter and does not infer approved requirements, decisions, assumptions, clarification answers, or references. Extracted sections remain ordinary editable draft material with agent export purpose `none`.
+
+
+## Validation
+
+Standard CI [run #49645215252](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49645215252) passed formatting, TypeScript typecheck, ESLint, 340 tests across 36 files, and production build. App integration tests verify that Markdown, MIME-typed Markdown, and plain-text previews remain unsaved until confirmation, and that cancellation writes no project or history record.
