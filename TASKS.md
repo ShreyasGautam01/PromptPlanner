@@ -272,7 +272,7 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** A user can find a project from the home screen without opening projects or changing their saved content. Search remains local, composes with the active/archive view, and never changes project ordering or state beyond filtering the displayed list.
 
-**Validation:** Standard CI [run #49579787153](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49579787153) passed Prettier, TypeScript typecheck, ESLint, 263 tests across 27 files, and the production build.
+**Validation:** Standard CI [run #49580676004](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49580676004) passed Prettier, TypeScript typecheck, ESLint, 263 tests across 27 files, and the production build.
 
 ## Quality gates
 
