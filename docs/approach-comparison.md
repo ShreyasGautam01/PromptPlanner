@@ -4,9 +4,9 @@ PromptPlanner can compare the implementation approaches already recorded under o
 
 ## What is compared
 
-The provider receives the decision question and context, every listed option with its supplied description, advantages, disadvantages, and optional cost/complexity facts, plus requirements directly linked to the decision that are already accepted. A requirement-side \`decisionId\` relationship is also respected.
+The provider receives the decision question and context, every listed option with its supplied description, advantages, disadvantages, and optional cost/complexity facts, plus requirements directly linked to the decision that are already accepted. A requirement-side `decisionId` relationship is also respected.
 
-The original user request, project summary, IDs, unrelated project records, references, and proposed/deferred/rejected requirements are excluded. Each option receives a synthetic \`option-##\` key for matching structured output to the displayed option without sending internal entity IDs.
+The original user request, project summary, IDs, unrelated project records, references, and proposed/deferred/rejected requirements are excluded. Each option receives a synthetic `option-##` key for matching structured output to the displayed option without sending internal entity IDs.
 
 ## Output
 
