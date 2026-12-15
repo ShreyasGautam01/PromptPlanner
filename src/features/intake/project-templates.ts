@@ -29,7 +29,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Evidence and source preferences: [Which sources or evidence matter?]',
       '- Expected output: [What should the research deliver?]',
       '- Quality checks: [How should claims and sources be evaluated?]',
-    ].join('\\n'),
+    ].join('\n'),
   },
   {
     category: 'writing',
@@ -44,7 +44,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Essential points or evidence: [What must be covered?]',
       '- Exclusions: [What should be avoided?]',
       '- Success criteria: [What would make the writing effective?]',
-    ].join('\\n'),
+    ].join('\n'),
   },
   {
     category: 'data_analysis',
@@ -59,7 +59,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Methods already selected: [Any required methods, or leave this open?]',
       '- Expected outputs: [Tables, visualizations, model, or written findings?]',
       '- Validation checks: [How should results be checked?]',
-    ].join('\\n'),
+    ].join('\n'),
   },
   {
     category: 'debugging',
@@ -74,7 +74,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Environment and versions: [Where does it happen?]',
       '- Recent changes: [What changed before the issue appeared?]',
       '- Constraints: [What must a fix preserve or avoid?]',
-    ].join('\\n'),
+    ].join('\n'),
   },
   {
     category: 'learning',
@@ -89,7 +89,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Preferred explanations and practice: [Examples, exercises, projects, or dialogue?]',
       '- Scope or time constraints: [What limits should the plan respect?]',
       '- Understanding checks: [How should mastery be tested?]',
-    ].join('\\n'),
+    ].join('\n'),
   },
 ] as const;
 
@@ -110,6 +110,6 @@ export function appendProjectStarterTemplate(
     return template.content;
   }
 
-  const separator = request.endsWith('\\n\\n') ? '' : request.endsWith('\\n') ? '\\n' : '\\n\\n';
+  const separator = request.endsWith('\n\n') ? '' : request.endsWith('\n') ? '\n' : '\n\n';
   return request + separator + template.content;
 }
