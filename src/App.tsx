@@ -672,7 +672,7 @@ export function App({ repository }: AppProps) {
                 </label>
                 <textarea
                   id="project-request"
-                  maxLength={100000}
+                  maxLength={MAX_PROJECT_REQUEST_LENGTH}
                   disabled={isSaving}
                   onChange={(event) => setRequest(event.target.value)}
                   placeholder="For example: I want to build a personal finance app that helps me track spending, set budgets, and understand where my money goes…"
@@ -681,7 +681,7 @@ export function App({ repository }: AppProps) {
                 />
                 <div className="input-meta">
                   <span>Your wording is preserved exactly.</span>
-                  <span>{request.length.toLocaleString()} / 100,000</span>
+                  <span>{request.length.toLocaleString()} / {MAX_PROJECT_REQUEST_LENGTH.toLocaleString()}</span>
                 </div>
 
                 <div className="task-category-field">
