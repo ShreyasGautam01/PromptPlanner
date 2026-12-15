@@ -7,7 +7,18 @@ import {
   restoreProject,
 } from './domain/project/project.lifecycle';
 import type { DomainCommandContext } from './domain/project/project.commands';
-import type { ProjectBrief, TaskCategory, WorkflowMode } from './domain/project/project.schema';
+import {
+  MAX_PROJECT_REQUEST_LENGTH,
+  type ProjectBrief,
+  type TaskCategory,
+  type WorkflowMode,
+} from './domain/project/project.schema';
+import {
+  appendProjectStarterTemplate,
+  getProjectStarterTemplate,
+  PROJECT_STARTER_TEMPLATES,
+  type StarterTemplateCategory,
+} from './features/intake/project-templates';
 import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
 import {
   createImportedProject,
@@ -68,6 +79,8 @@ export function App({ repository }: AppProps) {
   const [request, setRequest] = useState('');
   const [workflowMode, setWorkflowMode] = useState<WorkflowMode>('quick_refinement');
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('general');
+  const [starterTemplateCategory, setStarterTemplateCategory] =
+    useState<StarterTemplateCategory | ''>('');
   const [filter, setFilter] = useState<ProjectFilter>('active');
   const [projectSearch, setProjectSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -157,6 +170,25 @@ export function App({ repository }: AppProps) {
         </button>
       </div>
     );
+  }
+
+  function handleAppendStarterTemplate() {
+    const template = getProjectStarterTemplate(starterTemplateCategory);
+
+    if (!template) {
+      return;
+    }
+
+    const nextRequest = appendProjectStarterTemplate(request, template);
+    if (nextRequest.length > MAX_PROJECT_REQUEST_LENGTH) {
+      setErrorMessage('The starter outline would exceed the 100,000-character request limit.');
+      return;
+    }
+
+    clearFeedback();
+    setRequest(nextRequest);
+    setTaskCategory(template.category);
+    setStarterTemplateCategory('');
   }
 
   async function handleCreateProject(event: FormEvent<HTMLFormElement>) {
@@ -662,10 +694,49 @@ export function App({ repository }: AppProps) {
                   >
                     <option value="general">General task / prompt</option>
                     <option value="software">Software project</option>
+                    <option value="research">Research</option>
+                    <option value="writing">Writing</option>
+                    <option value="data_analysis">Data analysis</option>
+                    <option value="debugging">Debugging</option>
+                    <option value="learning">Learning</option>
+                    <option value="business">Business</option>
                   </select>
                   <p>
-                    Choose Software project to generate a specification package with requirements,
-                    decisions, acceptance checks, and implementation tasks.
+                    The category is included in AI analysis context. Software projects also enable
+                    the specification-package export.
+                  </p>
+                </div>
+
+                <div className="starter-template-field">
+                  <label htmlFor="starter-template-select">Starter outline (optional)</label>
+                  <div className="starter-template-controls">
+                    <select
+                      id="starter-template-select"
+                      disabled={isSaving}
+                      onChange={(event) =>
+                        setStarterTemplateCategory(event.target.value as StarterTemplateCategory | '')
+                      }
+                      value={starterTemplateCategory}
+                    >
+                      <option value="">Choose an outline</option>
+                      {PROJECT_STARTER_TEMPLATES.map((template) => (
+                        <option key={template.category} value={template.category}>
+                          {template.label}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      className="button button-small button-quiet"
+                      disabled={isSaving || !starterTemplateCategory}
+                      onClick={handleAppendStarterTemplate}
+                      type="button"
+                    >
+                      Add to request
+                    </button>
+                  </div>
+                  <p>
+                    Adds an editable outline to the request above without replacing your wording.
+                    Placeholder text remains draft input, not an approved requirement.
                   </p>
                 </div>
 
