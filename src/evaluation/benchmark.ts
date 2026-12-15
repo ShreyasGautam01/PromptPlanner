@@ -585,7 +585,6 @@ const scopedPermissionsProject = makeProject({
   ],
 });
 
-
 const writingGapProject = makeProject({
   id: 'benchmark-gaps-nonprofit-newsletter',
   title: 'Youth orchestra parent newsletter',
@@ -644,10 +643,7 @@ const learningGapProject = makeProject({
       'req-sql-practice-schedule',
       'Organize the learning plan into six weeks of weekday sessions limited to 45 minutes each.',
     ),
-    makeRequirement(
-      'req-sql-sqlite',
-      'Use SQLite for all practice exercises and examples.',
-    ),
+    makeRequirement('req-sql-sqlite', 'Use SQLite for all practice exercises and examples.'),
     makeRequirement(
       'req-sql-prerequisites',
       'Teach from a beginner level and use spreadsheet familiarity without assuming prior programming experience.',
