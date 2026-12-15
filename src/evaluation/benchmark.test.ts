@@ -175,7 +175,9 @@ describe('provider-driven evaluation benchmark', () => {
       output: { objective: intentOutput.objective },
     });
 
-    const firstGap = report.results.find((result) => result.caseId === 'gaps/campus-event-registration-v1');
+    const firstGap = report.results.find(
+      (result) => result.caseId === 'gaps/campus-event-registration-v1',
+    );
     expect(firstGap?.output).toMatchObject({ questions: [{ priorityScore: 28 }] });
 
     const debuggingGap = report.results.find(
@@ -268,22 +270,27 @@ describe('provider-driven evaluation benchmark', () => {
   it('records invalid application output and continues with the remaining cases', async () => {
     const provider = new FakeModelProvider({
       id: 'partially-invalid',
-      respond: (request) =>
-        request.operation === 'gap-analysis' &&
-        (request.input as { originalRequest?: string }).originalRequest?.includes('campus events app')
-          ? {
-              questions: [
-                {
-                  prompt: 'Which requirement does this concern?',
-                  whyItMatters: 'This should be rejected because the reference is unknown.',
-                  responseType: 'free_text',
-                  priority: { impact: 3, uncertainty: 3, dependency: 3 },
-                  options: [],
-                  relatedRequirementIds: ['does-not-exist'],
-                },
-              ],
-            }
-          : outputFor(request),
+      respond: (request) => {
+        const input = request.input as { originalRequest?: string };
+        if (
+          request.operation === 'gap-analysis' &&
+          input.originalRequest?.includes('campus events app')
+        ) {
+          return {
+            questions: [
+              {
+                prompt: 'Which requirement does this concern?',
+                whyItMatters: 'This should be rejected because the reference is unknown.',
+                responseType: 'free_text',
+                priority: { impact: 3, uncertainty: 3, dependency: 3 },
+                options: [],
+                relatedRequirementIds: ['does-not-exist'],
+              },
+            ],
+          };
+        }
+        return outputFor(request);
+      },
     });
 
     const report = await runBenchmark(provider, {
@@ -291,7 +298,9 @@ describe('provider-driven evaluation benchmark', () => {
       cases: BENCHMARK_CASES,
     });
 
-    const failedGap = report.results.find((result) => result.operation === 'gap-analysis');
+    const failedGap = report.results.find(
+      (result) => result.caseId === 'gaps/campus-event-registration-v1',
+    );
     expect(failedGap).toMatchObject({
       errorCode: 'invalid_response',
       applicationValidationPassed: false,
