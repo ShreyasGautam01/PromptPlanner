@@ -165,6 +165,11 @@ The UI and application use cases must depend on the `ProjectRepository` port, no
 
 PP-005 implements this boundary with IndexedDB. React state is updated only after repository writes complete; failed writes preserve the previous visible project and show an actionable error. Corrupt stored records are not silently skipped, so load failure is distinguishable from a genuinely empty project list.
 
+PP-028 extends the browser database to version 2 with a separate \`projectHistory\` object store indexed by project ID. The store contains validated immutable ProjectBrief snapshots for saved revisions and independent export events. A \`save\` transaction writes the current project and its matching snapshot atomically; a failed history write therefore cannot leave the current project ahead of its history. A same-revision content change or a stale revision is rejected.
+
+The history store is not part of canonical \`ProjectBrief\` state. Export events refer to the exact source revision and do not increment the project revision. The History panel previews snapshots read-only; it cannot restore or mutate an older snapshot. Existing projects receive a baseline snapshot during read, and permanent project deletion removes associated history in the same transaction. Browser-local history may increase IndexedDB storage usage.
+
+
 ### Export layer
 
 Compile output from a validated immutable snapshot of `ProjectBrief`. The first single-file compiler lives in `src/compiler/prompt-markdown.ts`; it has no React, storage, provider, clock, or random-ID dependencies. Equivalent project snapshots produce byte-for-byte identical `PROMPT.md` content.
