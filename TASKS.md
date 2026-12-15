@@ -350,11 +350,13 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Keep results ephemeral; do not change project answers, decisions, revision, persistence, or export history.
 - [x] Support cancellation, structured response validation, and no automatic retry.
 - [x] Add use-case and UI tests; update README, SPEC, architecture, roadmap, and privacy documentation.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
 
 **Acceptance:** A user can request a deeper explanation of any clarification or recorded decision option. The result explains the option, conditions where it fits, trade-offs/risks, unknowns to verify, and a qualified fit assessment. It never selects or approves the option or mutates project state. Only the selected option, alternatives, relevant question/decision context, and directly linked accepted requirements are sent to the provider. OpenRouter use is blocked until the existing hosted-data disclosure is accepted.
 
-**Implementation:** Added `explain-option` as a provider-neutral use case with strict Zod input/output validation and no retry or persistence. The workspace shares its active provider session and OpenRouter acknowledgement with clarification/decision option controls. Results are local UI state and can be cancelled. See [Option explanations](docs/option-explanations.md).
+**Implementation:** Added `explain-option` as a provider-neutral use case with strict Zod input/output validation and no retry or persistence. The workspace shares its active provider session and OpenRouter acknowledgement with clarification/decision option controls. Results are local UI state, and an in-flight request or completed explanation is invalidated when its source context or provider session changes. Accepted requirement links are resolved from either the requirement or question/decision side. See [Option explanations](docs/option-explanations.md).
+
+**Validation:** Final documentation-inclusive CI [run #49603556564](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49603556564) passed Prettier, TypeScript typecheck, ESLint, 300 tests across 31 files, and production build.
 
 ## Quality gates
 
