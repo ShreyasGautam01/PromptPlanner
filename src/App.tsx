@@ -24,9 +24,7 @@ import {
   createImportedProject,
   MAX_PROJECT_BACKUP_BYTES,
 } from './application/use-cases/import-project';
-import {
-  createProjectFromMarkdown,
-} from './application/use-cases/import-markdown';
+import { createProjectFromMarkdown } from './application/use-cases/import-markdown';
 import { createProjectFromPlainText } from './application/use-cases/import-plain-text';
 import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
 
@@ -662,8 +660,8 @@ export function App({ repository }: AppProps) {
               onChange={(event) => void handleImportTextDocument(event)}
             />
             <p className="project-import-hint">
-              Text documents up to 1 MB · Markdown headings are recognized; plain text is not parsed.
-              No AI provider is called during import.
+              Text documents up to 1 MB · Markdown headings are recognized; plain text is not
+              parsed. No AI provider is called during import.
             </p>
           </section>
 
