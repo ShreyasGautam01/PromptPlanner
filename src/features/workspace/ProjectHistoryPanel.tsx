@@ -233,7 +233,9 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                 <select
                   id="history-compare-from"
                   onChange={(event) =>
-                    setFromRevisionSelection(event.target.value ? Number(event.target.value) : null)
+                    setFromRevisionSelection(
+                      event.target.value ? Number(event.target.value) : null,
+                    )
                   }
                   value={fromEntry ? String(fromEntry.revision) : ''}
                 >
@@ -251,7 +253,9 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                 <select
                   id="history-compare-to"
                   onChange={(event) =>
-                    setToRevisionSelection(event.target.value ? Number(event.target.value) : null)
+                    setToRevisionSelection(
+                      event.target.value ? Number(event.target.value) : null,
+                    )
                   }
                   value={toEntry ? String(toEntry.revision) : ''}
                 >
@@ -302,7 +306,9 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                         <h4>Record changes</h4>
                         {comparison.entityChanges.map((change) => (
                           <article
-                            className={'revision-comparison-change revision-comparison-' + change.changeType}
+                            className={
+                              'revision-comparison-change revision-comparison-' + change.changeType
+                            }
                             key={change.collection + ':' + change.entityId}
                           >
                             <div className="workspace-item-meta">
