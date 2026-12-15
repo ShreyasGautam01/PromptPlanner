@@ -581,13 +581,17 @@ export function App({ repository }: AppProps) {
             </p>
           </section>
 
-          <section className="project-import-panel markdown-import-panel" aria-labelledby="markdown-import-title">
+          <section
+            className="project-import-panel markdown-import-panel"
+            aria-labelledby="markdown-import-title"
+          >
             <div>
               <span className="section-kicker">Start from existing material</span>
               <h2 id="markdown-import-title">Import a Markdown prompt or specification</h2>
               <p>
                 Bring an existing .md or .markdown file into a new draft project. Its original text
-                is preserved; recognized headings become editable sections, not approved requirements.
+                is preserved; recognized headings become editable sections, not approved
+                requirements.
               </p>
             </div>
             <label
