@@ -4,7 +4,7 @@ PromptPlanner maintains a browser-local history alongside the canonical ProjectB
 
 ## Records
 
-The IndexedDB \`projectHistory\` store contains two validated record kinds:
+The IndexedDB `projectHistory` store contains two validated record kinds:
 
 - **Revision:** the project ID, revision number, recorded timestamp, title, changed-field labels, short summary, and complete validated ProjectBrief snapshot.
 - **Export:** the project ID, output format, generated timestamp, source project revision, and filename when available.
@@ -23,7 +23,7 @@ The first project save creates the initial snapshot. Subsequent successful saves
 
 The Markdown export panel records a PROMPT.md event after clipboard copy succeeds or a download is initiated. The software package panel records the ZIP event after download initiation. The project backup panel records the JSON backup event after download initiation.
 
-An export event records the exact \`projectRevision\` used by the compiler. It does not update ProjectBrief, change the project revision, or alter the snapshot. The event confirms that the output action was generated/initiated, not that the user kept a downloaded file. The generated artifact itself is not copied into history; it can be regenerated from the stored source snapshot where the compiler supports that format.
+An export event records the exact `projectRevision` used by the compiler. It does not update ProjectBrief, change the project revision, or alter the snapshot. The event confirms that the output action was generated/initiated, not that the user kept a downloaded file. The generated artifact itself is not copied into history; it can be regenerated from the stored source snapshot where the compiler supports that format.
 
 ## User interface
 
