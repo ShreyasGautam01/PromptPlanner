@@ -52,7 +52,8 @@ const generalIntentOutput = {
 
 const businessIntentOutput = {
   summary: 'A single-day book sale at a community fair.',
-  objective: 'Plan a one-time pop-up sale within the recorded budget, time, and staffing constraints.',
+  objective:
+    'Plan a one-time pop-up sale within the recorded budget, time, and staffing constraints.',
   targetUsers: ['The bookshop owner and two volunteers'],
   desiredOutcomes: [
     'A short setup, operation, and closing checklist.',
@@ -141,7 +142,8 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
       return intentOutput;
     case 'gap-analysis':
       if (input.originalRequest?.includes('port 5173')) return debuggingGapOutput;
-      if (input.originalRequest?.includes('fixed public evaluation benchmark')) return researchGapOutput;
+      if (input.originalRequest?.includes('fixed public evaluation benchmark'))
+        return researchGapOutput;
       return gapOutput;
     case 'consistency-check': {
       if (input.originalRequest?.includes('private lab notebook')) {
