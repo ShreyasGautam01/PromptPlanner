@@ -80,6 +80,21 @@ function projectsAreEqual(left: ProjectBrief, right: ProjectBrief): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
+function validateRevisionSnapshot(record: unknown, project: ProjectBrief): void {
+  const parsed = parseStoredHistoryRecord(record);
+  if (
+    parsed.kind !== 'revision' ||
+    parsed.projectId !== project.id ||
+    parsed.revision !== project.revision ||
+    !projectsAreEqual(parsed.snapshot, project)
+  ) {
+    throw new ProjectRepositoryError(
+      'invalid_record',
+      'The stored revision snapshot does not match the saved project revision.',
+    );
+  }
+}
+
 /**
  * Browser IndexedDB adapter for the ProjectRepository port.
  *
@@ -179,7 +194,9 @@ export class IndexedDbProjectRepository implements ProjectRepository {
             history.get(currentHistoryId),
           );
           if (currentHistory === undefined) {
-            history.put(previous ? createProjectRevisionBaselineEntry(project) : createProjectRevisionHistoryEntry(null, project));
+            history.put(createProjectRevisionBaselineEntry(project));
+          } else {
+            validateRevisionSnapshot(currentHistory, project);
           }
         } else {
           if (previous) {
@@ -189,6 +206,8 @@ export class IndexedDbProjectRepository implements ProjectRepository {
             );
             if (previousHistory === undefined) {
               history.put(createProjectRevisionBaselineEntry(previous));
+            } else {
+              validateRevisionSnapshot(previousHistory, previous);
             }
           }
 
@@ -196,6 +215,8 @@ export class IndexedDbProjectRepository implements ProjectRepository {
           const nextHistory = await requestResult<unknown | undefined>(history.get(nextHistoryId));
           if (nextHistory === undefined) {
             history.put(createProjectRevisionHistoryEntry(previous, project));
+          } else {
+            validateRevisionSnapshot(nextHistory, project);
           }
         }
 
@@ -320,7 +341,18 @@ export class IndexedDbProjectRepository implements ProjectRepository {
           if (existing === undefined) {
             history.put(createProjectRevisionBaselineEntry(project));
           } else {
-            parseStoredHistoryRecord(existing);
+            const parsed = parseStoredHistoryRecord(existing);
+            if (
+              parsed.kind !== 'revision' ||
+              parsed.projectId !== project.id ||
+              parsed.revision !== project.revision ||
+              !projectsAreEqual(parsed.snapshot, project)
+            ) {
+              throw new ProjectRepositoryError(
+                'invalid_record',
+                'The baseline history entry does not match the stored project revision.',
+              );
+            }
           }
         }
       },
