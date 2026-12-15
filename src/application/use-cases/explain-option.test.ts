@@ -190,7 +190,9 @@ describe('explainOption', () => {
   });
 
   it('rejects malformed model output with a normalized provider error', async () => {
-    const context = buildClarificationOptionContext(makeProject(), makeProject().questions[0]!, makeProject().questions[0]!.options[0]!);
+    const project = makeProject();
+    const question = project.questions[0]!;
+    const context = buildClarificationOptionContext(project, question, question.options[0]!);
     const provider = new FakeModelProvider({ respond: () => ({ explanation: 'Missing required fields.' }) });
 
     await expect(explainOption({ provider, model: 'fake-model', context })).rejects.toMatchObject({
@@ -226,7 +228,9 @@ describe('explainOption', () => {
         };
       },
     };
-    const context = buildClarificationOptionContext(makeProject(), makeProject().questions[0]!, makeProject().questions[0]!.options[0]!);
+    const project = makeProject();
+    const question = project.questions[0]!;
+    const context = buildClarificationOptionContext(project, question, question.options[0]!);
 
     await expect(explainOption({ provider, model: 'fake-model', context })).rejects.toBeInstanceOf(
       ModelProviderError,
