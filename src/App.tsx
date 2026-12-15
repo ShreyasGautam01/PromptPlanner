@@ -100,6 +100,7 @@ export function App({ repository }: AppProps) {
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyRefreshToken, setHistoryRefreshToken] = useState(0);
+  const previousHistoryProjectId = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,8 +131,12 @@ export function App({ repository }: AppProps) {
   }, [repository]);
 
   useEffect(() => {
-    if (!selectedProjectId) {
+    if (previousHistoryProjectId.current !== selectedProjectId) {
+      previousHistoryProjectId.current = selectedProjectId;
       setHistoryEntries([]);
+    }
+
+    if (!selectedProjectId) {
       setHistoryError(null);
       setIsHistoryLoading(false);
       return;
@@ -140,7 +145,6 @@ export function App({ repository }: AppProps) {
     let cancelled = false;
     setIsHistoryLoading(true);
     setHistoryError(null);
-    setHistoryEntries([]);
 
     repository
       .listHistory(selectedProjectId)
