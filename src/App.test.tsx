@@ -111,7 +111,7 @@ describe('App', () => {
     );
     expect(template).toBeDefined();
 
-    const expectedRequest = originalRequest + '\\n\\n' + template!.content;
+    const expectedRequest = originalRequest + '\n\n' + template!.content;
     expect(screen.getByLabelText(/describe it in your own words/i)).toHaveValue(expectedRequest);
     expect(screen.getByLabelText('Task category')).toHaveValue('research');
     expect(screen.getByLabelText('Starter outline (optional)')).toHaveValue('');
