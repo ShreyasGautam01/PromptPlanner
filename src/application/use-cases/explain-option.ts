@@ -104,6 +104,7 @@ export function buildDecisionOptionContext(
   option: ProjectBrief['decisions'][number]['options'][number],
 ): OptionExplanationContext {
   const selected = decision.options.find((item) => item.id === decision.selectedOptionId);
+  const currentSelection = selected?.label ?? decision.customSelection;
 
   return OptionExplanationContextSchema.parse({
     question: decision.question,
@@ -112,8 +113,7 @@ export function buildDecisionOptionContext(
     alternatives: decision.options.filter((item) => item.id !== option.id).map(decisionOptionFacts),
     relatedAcceptedRequirements: linkedAcceptedRequirements(project, decision.relatedRequirementIds),
     decisionStatus: decision.status,
-    ...(selected ? { currentSelection: selected.label } : {}),
-    ...(decision.customSelection ? { currentSelection: decision.customSelection } : {}),
+    ...(currentSelection ? { currentSelection } : {}),
     ...(decision.rationale ? { decisionRationale: decision.rationale } : {}),
   });
 }
