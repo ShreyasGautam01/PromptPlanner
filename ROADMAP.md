@@ -255,7 +255,7 @@ Exit criteria met:
 - Added independent accessible loading fallbacks so one optional panel does not block the others.
 - Kept manual project storage and current project state independent of provider/evaluation chunks.
 
-**Validation:** PP-031 validation is pending. Compare the initial entry chunk and emitted dynamic chunks against the PP-030 baseline.
+**Validation:** Standard CI [run #49637699837](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49637699837) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The initial entry chunk fell from 572.01 kB (159.71 kB gzip) to 367.38 kB (109.56 kB gzip), a 35.8% minified / 31.4% gzip reduction. Optional panels are separate chunks and the build no longer emits Vite's oversized-chunk warning.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
