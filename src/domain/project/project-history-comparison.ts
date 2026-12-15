@@ -231,11 +231,9 @@ function compareProjectFields(
   after: ProjectBrief,
 ): ProjectRevisionFieldChange[] {
   return Object.entries(projectFieldLabels)
-    .filter(([field]) =>
-      !valuesEqual(
-        before[field as keyof ProjectBrief],
-        after[field as keyof ProjectBrief],
-      ),
+    .filter(
+      ([field]) =>
+        !valuesEqual(before[field as keyof ProjectBrief], after[field as keyof ProjectBrief]),
     )
     .map(([field, label]) => ({
       field,
@@ -312,9 +310,7 @@ export function compareProjectRevisionEntries(
   to: ProjectRevisionHistoryEntry,
 ): ProjectRevisionComparison {
   if (from.projectId !== to.projectId) {
-    throw new ProjectRevisionComparisonError(
-      'Revision snapshots must belong to the same project.',
-    );
+    throw new ProjectRevisionComparisonError('Revision snapshots must belong to the same project.');
   }
   if (from.revision >= to.revision) {
     throw new ProjectRevisionComparisonError(
