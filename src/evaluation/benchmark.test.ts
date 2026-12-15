@@ -329,7 +329,13 @@ describe('provider-driven evaluation benchmark', () => {
         { prompt: 'Which channel should carry the newsletter?', status: 'answered' },
         { prompt: 'Who is the newsletter audience?', status: 'answered' },
       ],
-      existingDecisions: [{ question: 'What editorial tone should be used?', status: 'decided' }],
+      decisions: [
+        {
+          question: 'What editorial tone should be used?',
+          status: 'decided',
+          selectedChoice: 'Warm and neutral',
+        },
+      ],
     });
 
     const newsletterGap = report.results.find(
@@ -499,10 +505,10 @@ describe('provider-driven evaluation benchmark', () => {
       applicationValidationPassed: false,
     });
     expect(report.summary).toMatchObject({
-      casesAttempted: 17,
-      casesPassed: 16,
+      casesAttempted: 22,
+      casesPassed: 21,
       casesFailed: 1,
-      validationPassRate: 94.1,
+      validationPassRate: 95.5,
     });
     expect(failedGap).not.toHaveProperty('output');
   });
