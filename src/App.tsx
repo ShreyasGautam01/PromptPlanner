@@ -964,7 +964,7 @@ export function App({ repository }: AppProps) {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-021 · Local project search</span>
+        <span className="build-status">PP-028 · Local revision history</span>
       </footer>
     </main>
   );
