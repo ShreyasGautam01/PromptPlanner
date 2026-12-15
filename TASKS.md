@@ -431,7 +431,9 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Preserve manual project creation, persistence, History, and export behavior.
 - [x] Update integration tests for asynchronously rendered optional panels.
 - [x] Document the loading boundaries and performance trade-offs.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates; record final bundle measurements.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates; record final bundle measurements.
+
+**Validation:** Standard CI [run #49637699837](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49637699837) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The initial JavaScript entry chunk fell from 572.01 kB (159.71 kB gzip) to 367.38 kB (109.56 kB gzip), a 35.8% minified / 31.4% gzip reduction. Optional chunks are emitted separately; Vite no longer reports an oversized chunk.
 
 **Acceptance:** The initial project-list route does not statically import the project workspace or optional provider/evaluation/compiler panels. Opening a project fetches the workspace chunk; optional panels load independently with accessible fallbacks. No project state, data disclosure, or provider behavior changes. The build output demonstrates a smaller initial entry chunk and no new oversized required chunk.
 
