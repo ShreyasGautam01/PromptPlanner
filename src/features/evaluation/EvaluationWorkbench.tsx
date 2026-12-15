@@ -256,7 +256,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
       )}
 
       <p className="workspace-hint evaluation-run-warning">
-        A full run makes ten sequential generation requests, one per case, with no automatic
+        A full run makes {BENCHMARK_CASES.length} sequential generation requests, one per case, with no automatic
         retries. Local models may use substantial system resources. Cancelling stops later cases,
         but cannot guarantee that an already-started hosted request or charge is stopped.
       </p>
@@ -319,7 +319,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
               <span className="section-kicker">Automatic measurements</span>
               <h3>Run summary</h3>
             </div>
-            <span className="project-count">{report.summary.casesAttempted}/10</span>
+            <span className="project-count">{report.summary.casesAttempted}/{BENCHMARK_CASES.length}</span>
           </div>
 
           {report.cancelled && (
