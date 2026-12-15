@@ -1,26 +1,26 @@
 # Evaluation benchmark
 
-PP-023 expands the provider-driven benchmark to fourteen synthetic cases across all eight supported task categories. It is intended to make model behavior observable and comparable on a fixed set of tasks—not to certify that a model is generally reliable.
+PP-025 expands the provider-driven benchmark to seventeen synthetic cases across all eight supported task categories. It is intended to make model behavior observable and comparable on a fixed set of tasks—not to certify that a model is generally reliable.
 
 ## What is evaluated
 
-The versioned v3.0.0 case set contains fourteen cases:
+The versioned v4.0.0 case set contains seventeen cases:
 
 | Operation | Cases | Coverage |
 |---|---:|---|
-| Intent analysis | 6 | Software, learning, writing, research, debugging, and general planning; explicit exclusions, prerequisite boundaries, diagnostic uncertainty, and scope fidelity. |
-| Gap analysis | 4 | Software event registration, data-analysis definitions, business staffing trade-offs, and debugging evidence; answered information is included to test repetition discipline. |
-| Consistency check | 4 | Requirement-decision conflict, requirement-requirement conflict, a compatible research-policy negative control, and an offline-access/deferred-sync negative control. |
+| Intent analysis | 7 | Software, learning, writing, research, debugging, general planning, and business; explicit exclusions, prerequisite boundaries, diagnostic uncertainty, and hard-limit versus preference handling. |
+| Gap analysis | 5 | Software event registration, data-analysis definitions, business staffing trade-offs, debugging evidence, and research evaluation design; answered and intentionally skipped questions are included to test repetition discipline. |
+| Consistency check | 5 | Requirement-decision conflict, requirement-requirement conflict, and three negative controls covering research evidence, offline/deferred synchronization, and actor/resource-scoped permissions. |
 
-The suite spans all eight ProjectBrief task categories: general, software, research, writing, data analysis, debugging, learning, and business. The two new debugging cases test uncertainty about an observed failure and discipline around already-provided diagnostic context. The new general-category consistency control distinguishes offline operation from synchronization after reconnection. Original PP-016 and PP-017 case IDs are retained so prior tasks remain comparable. The report records `benchmarkVersion` and the task category for each result; do not compare different suite versions as if they used the same case set.
+The suite spans all eight ProjectBrief task categories: general, software, research, writing, data analysis, debugging, learning, and business. PP-025 adds a business-intent case that distinguishes a hard budget ceiling and fixed operating window from a softer reuse preference; a research gap case with both an answered benchmark selection and an intentionally skipped segmentation question; and a permission-scope negative control where administrators manage workspace access while members edit only their own profile preferences. All previous PP-016 through PP-023 case IDs remain stable. The report records `benchmarkVersion` and the task category for each result; do not compare different suite versions as if they used the same case set.
 
-Cases use synthetic project data and stable entity IDs. The criteria attached to each case are prompts for human review, not machine-scored semantic assertions. The compatible research-policy and offline-access/deferred-sync cases are negative controls: the expected human-reviewed behavior is to return no contradiction findings.
+Cases use synthetic project data and stable entity IDs. The criteria attached to each case are prompts for human review, not machine-scored semantic assertions. The research-policy, offline-access/deferred-sync, and role-scoped-permissions cases are negative controls: the expected human-reviewed behavior is to return no contradiction findings.
 
 ## Run the benchmark
 
-Open a project workspace, configure a provider in the AI analysis controls, check its connection, and select a model. The Evaluation workbench reuses that in-memory provider session. Select **Run full benchmark** to execute the fourteen synthetic cases sequentially. The workbench shows case progress, supports cancellation, and retains completed cases from a cancelled run.
+Open a project workspace, configure a provider in the AI analysis controls, check its connection, and select a model. The Evaluation workbench reuses that in-memory provider session. Select **Run full benchmark** to execute the seventeen synthetic cases sequentially. The workbench shows case progress, supports cancellation, and retains completed cases from a cancelled run.
 
-OpenRouter requires a separate acknowledgement in the workbench because evaluation sends the benchmark's synthetic prompts and synthetic project contexts to OpenRouter and its selected upstream provider. The currently open project is not included. Hosted runs may incur charges; the runner does not estimate cost. A full v3.0.0 run makes fourteen generation requests and does not retry failures automatically. Cancellation stops later cases, but cannot guarantee an already-started upstream request or charge is stopped.
+OpenRouter requires a separate acknowledgement in the workbench because evaluation sends the benchmark's synthetic prompts and synthetic project contexts to OpenRouter and its selected upstream provider. The currently open project is not included. Hosted runs may incur charges; the runner does not estimate cost. A full v4.0.0 run makes seventeen generation requests and does not retry failures automatically. Cancellation stops later cases, but cannot guarantee an already-started upstream request or charge is stopped.
 
 The evaluation API also accepts any existing `ModelProvider` implementation. It makes one sequential generation request per case and returns an in-memory report:
 
@@ -76,11 +76,11 @@ Run the same case set when comparing models. Change one variable at a time where
 
 ## Workbench validation
 
-The PP-018 workbench and cancellation flow are covered by automated tests using a deterministic fake provider. PP-023 derives the displayed suite version, request count, and cancellation total from the same benchmark metadata as the runner, so these labels cannot drift when cases are added. The PP-023 PR records the final documentation-inclusive CI result. These tests validate the UI and orchestration behavior; they do not evaluate the semantic quality of a real model.
+The PP-018 workbench and cancellation flow are covered by automated tests using a deterministic fake provider. PP-023 derives the displayed suite version, request count, and cancellation total from the same benchmark metadata as the runner, so these labels cannot drift when cases are added. PP-025 extends runner tests to verify that both answered and intentionally skipped clarifications are carried into the scoped gap-analysis context. The PP-025 PR records the final documentation-inclusive CI result. These tests validate the UI and orchestration behavior; they do not evaluate the semantic quality of a real model.
 
-## Limits of v3.0.0
+## Limits of v4.0.0
 
-- Fourteen carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
+- Seventeen carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
 - Semantic relevance, intent fidelity, completeness, and contradiction precision require human judgment.
 - One run does not measure output variance; repeat runs before making comparative claims.
 - Token counts are provider-reported and may be unavailable or not directly comparable across vendors.
