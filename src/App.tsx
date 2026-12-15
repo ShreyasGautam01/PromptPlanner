@@ -281,7 +281,7 @@ export function App({ repository }: AppProps) {
 
     clearFeedback();
 
-    const isMarkdown = /\.(?:md|markdown)$/i.test(file.name);
+    const isMarkdown = /\.(?:md|markdown)$/i.test(file.name) || file.type === 'text/markdown';
     const isPlainText = /\.txt$/i.test(file.name);
     if (!isMarkdown && !isPlainText) {
       setErrorMessage('Choose a .md, .markdown, or .txt file.');
