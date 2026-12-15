@@ -19,4 +19,15 @@ Lazy loading changes when JavaScript is fetched, not what the application does. 
 
 ## Bundle measurement
 
-The PP-030 production build emitted a single JavaScript entry chunk of 572.01 kB (159.71 kB gzip), crossing Vite's 500 kB advisory threshold. PP-031 records the new entry and feature chunk sizes in TASKS.md and ROADMAP.md after CI. Vite's warning is advisory; it is not an application error.
+The PP-030 production build emitted one JavaScript entry chunk of 572.01 kB (159.71 kB gzip), crossing Vite's 500 kB advisory threshold.
+
+The PP-031 build emitted:
+- Initial entry: 367.38 kB (109.56 kB gzip).
+- ProjectWorkspace: 73.66 kB (16.75 kB gzip).
+- IntentAnalysisPanel: 36.18 kB (10.14 kB gzip).
+- EvaluationWorkbench: 45.69 kB (14.19 kB gzip).
+- ClarificationPanel: 8.49 kB (2.71 kB gzip).
+- ConsistencyReviewPanel: 4.89 kB (1.80 kB gzip).
+- SoftwarePackageExportPanel: 21.60 kB (7.07 kB gzip).
+
+The initial entry is 35.8% smaller minified and 31.4% smaller gzip than the PP-030 baseline. The feature chunks load after a project workspace is opened; the software export chunk is requested only for software projects. No oversized-chunk warning was emitted. CI [run #49637699837](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49637699837) passed formatting, typecheck, lint, 339 tests across 36 files, and production build.
