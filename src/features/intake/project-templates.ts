@@ -93,9 +93,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
   },
 ] as const;
 
-export function getProjectStarterTemplate(
-  category: string,
-): ProjectStarterTemplate | undefined {
+export function getProjectStarterTemplate(category: string): ProjectStarterTemplate | undefined {
   return PROJECT_STARTER_TEMPLATES.find((template) => template.category === category);
 }
 
