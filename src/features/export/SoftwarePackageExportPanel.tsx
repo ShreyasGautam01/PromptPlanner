@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ProjectBrief } from '../../domain/project/project.schema';
+import type { NewProjectExportHistoryEntry } from '../../domain/project/project-history';
 import {
   compileSoftwareSpecificationPackage,
   createSoftwareSpecificationZip,
@@ -8,6 +9,7 @@ import { compileAgentInstructionExports } from '../../compiler/agent-instruction
 
 interface SoftwarePackageExportPanelProps {
   project: ProjectBrief;
+  onExported?: (record: NewProjectExportHistoryEntry) => Promise<void>;
 }
 
 function createArchiveFileName(title: string): string {
@@ -21,7 +23,7 @@ function createArchiveFileName(title: string): string {
   return (slug || 'promptplanner') + '-software-package.zip';
 }
 
-export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPanelProps) {
+export function SoftwarePackageExportPanel({ project, onExported }: SoftwarePackageExportPanelProps) {
   const compiled = useMemo(() => compileSoftwareSpecificationPackage(project), [project]);
   const agentExports = useMemo(() => compileAgentInstructionExports(project), [project]);
   const packageFiles = useMemo(
@@ -30,6 +32,22 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
   );
   const [downloadMessage, setDownloadMessage] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  async function recordExport(fileName: string): Promise<void> {
+    if (!onExported) return;
+    try {
+      await onExported({
+        projectId: project.id,
+        projectRevision: compiled.projectRevision,
+        format: 'project_package',
+        fileName,
+      });
+      setHistoryError(null);
+    } catch {
+      setHistoryError('The software package was created, but its history entry could not be saved locally.');
+    }
+  }
 
   function handleDownload(): void {
     setDownloadMessage(null);
@@ -42,15 +60,17 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = createArchiveFileName(project.title);
+      const fileName = createArchiveFileName(project.title);
+      anchor.download = fileName;
       anchor.style.display = 'none';
       document.body.append(anchor);
       anchor.click();
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
       setDownloadMessage(
-        'Software package downloaded from project revision ' + compiled.projectRevision + '.',
+        'Software package download initiated from project revision ' + compiled.projectRevision + '.',
       );
+      void recordExport(fileName);
     } catch {
       setDownloadError('The software package could not be created in this browser.');
     }
@@ -109,6 +129,11 @@ export function SoftwarePackageExportPanel({ project }: SoftwarePackageExportPan
       {downloadError && (
         <p className="export-feedback export-feedback-error" role="alert">
           {downloadError}
+        </p>
+      )}
+      {historyError && (
+        <p className="export-feedback export-feedback-error" role="alert">
+          {historyError}
         </p>
       )}
 
