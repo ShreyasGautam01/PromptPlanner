@@ -139,6 +139,50 @@ describe('build option explanation contexts', () => {
     expect(JSON.stringify(context)).not.toContain('option-cloud');
   });
 
+  it('resolves accepted requirements linked from either the question or requirement side', () => {
+    const base = makeProject();
+    const project = parseProjectBrief({
+      ...base,
+      requirements: base.requirements.map((requirement) =>
+        requirement.id === 'requirement-offline'
+          ? {
+              ...requirement,
+              questionId: 'question-storage',
+              decisionId: 'decision-storage',
+            }
+          : requirement,
+      ),
+      questions: base.questions.map((question) => ({
+        ...question,
+        relatedRequirementIds: [],
+      })),
+      decisions: base.decisions.map((decision) => ({
+        ...decision,
+        relatedRequirementIds: [],
+      })),
+    });
+
+    const question = project.questions[0]!;
+    const decision = project.decisions[0]!;
+    const questionContext = buildClarificationOptionContext(
+      project,
+      question,
+      question.options[0]!,
+    );
+    const decisionContext = buildDecisionOptionContext(
+      project,
+      decision,
+      decision.options[0]!,
+    );
+
+    expect(questionContext.relatedAcceptedRequirements).toEqual([
+      'Users can create and review plans without a network connection.',
+    ]);
+    expect(decisionContext.relatedAcceptedRequirements).toEqual([
+      'Users can create and review plans without a network connection.',
+    ]);
+  });
+
   it('includes selected-decision status and rationale without sending unrelated project data', () => {
     const project = makeProject();
     const decision = project.decisions[0]!;
