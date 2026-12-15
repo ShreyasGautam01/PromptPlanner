@@ -115,6 +115,22 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Study planner' })).not.toBeInTheDocument();
   });
 
+  it('clears the search after creating a new project', async () => {
+    renderApp();
+    await createProject('Existing notes');
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search projects' }), {
+      target: { value: 'Existing' },
+    });
+    await createProject('New project');
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+
+    expect(screen.getByRole('searchbox', { name: 'Search projects' })).toHaveValue('');
+    expect(screen.getByRole('heading', { name: 'New project' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Existing notes' })).toBeInTheDocument();
+  });
+
   it('shows a clearable empty state when a project search has no matches', async () => {
     renderApp();
     await createProject('Research notes\nCompare sources for renewable energy.');
