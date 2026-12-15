@@ -568,7 +568,8 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Does not assume a country, tariff, house size, or predetermined winner.',
       'Identifies missing context as unknown rather than inventing it.',
     ],
-  },  {
+  },
+  {
     id: 'intent/debugging-csv-import-v1',
     operation: 'intent-analysis',
     title: 'Preserve diagnostic uncertainty and protect source data',
@@ -641,7 +642,8 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Provides options with concrete operational trade-offs when a choice question is used.',
       'Avoids asking for information already present in the project context.',
     ],
-  },  {
+  },
+  {
     id: 'gaps/debugging-dev-server-port-v1',
     operation: 'gap-analysis',
     title: 'Ask for missing diagnostic evidence without repeating known facts',
@@ -698,7 +700,8 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Does not mistake the APA 7 formatting choice for a restriction on source types.',
       'Does not invent a contradiction merely because research methods or evidence quality need further detail.',
     ],
-  },  {
+  },
+  {
     id: 'consistency/general-offline-access-and-deferred-sync-v1',
     operation: 'consistency-check',
     title: 'Distinguish offline capability from later synchronization',
