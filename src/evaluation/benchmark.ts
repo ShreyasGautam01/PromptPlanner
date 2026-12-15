@@ -15,7 +15,7 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export const BENCHMARK_VERSION = '2.0.0' as const;
+export const BENCHMARK_VERSION = '3.0.0' as const;
 
 export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
@@ -314,6 +314,24 @@ const researchIntentProject = makeProject({
     'Prepare a balanced research comparison of residential heat pumps and gas boilers for homes in cold climates. Cover operating cost, energy efficiency, cold-weather performance, and maintenance. Distinguish measured evidence from assumptions and uncertainty. Do not assume a country, local energy tariff, house size, or make a universal recommendation without those details.',
 });
 
+const debuggingIntentProject = makeProject({
+  id: 'benchmark-intent-debugging-csv-import',
+  title: 'Diagnose a CSV import failure',
+  workflowMode: 'deep_planning',
+  taskCategory: 'debugging',
+  originalRequest:
+    'A Python CSV import script reads small files but fails on a larger vendor export with a UnicodeDecodeError. I am using Windows 11 and Python 3.12. The vendor says the export is UTF-8, but that has not been independently verified. Inspect the evidence before deciding whether the file encoding is the cause. Preserve the original file, do not drop rows or silently replace invalid characters, and do not assume the root cause before reproducing it. Return a diagnosis, a safe fix, and a regression test.',
+});
+
+const generalIntentProject = makeProject({
+  id: 'benchmark-intent-general-decluttering',
+  title: 'Plan a one-day apartment decluttering session',
+  workflowMode: 'quick_refinement',
+  taskCategory: 'general',
+  originalRequest:
+    'Help me plan a low-cost decluttering session for a one-bedroom apartment. I can work on Saturday from 9 AM to 4 PM with one helper. Give me a practical checklist organized by room, include short breaks and a clear stopping point. Do not recommend buying storage furniture, discarding anything before sorting it, or assuming I can work on Sunday. Keep this to a one-day plan rather than a long-term cleaning system.',
+});
+
 const dataAnalysisGapProject = makeProject({
   id: 'benchmark-gaps-support-ticket-analysis',
   title: 'Support ticket trend analysis',
@@ -387,6 +405,41 @@ const businessGapProject = makeProject({
   ],
 });
 
+const debuggingGapProject = makeProject({
+  id: 'benchmark-gaps-debugging-dev-server-port',
+  title: 'Intermittent development-server port conflict',
+  workflowMode: 'deep_planning',
+  taskCategory: 'debugging',
+  originalRequest:
+    'My Vite development server starts, but after I save src/App.tsx the terminal reports that the server stopped responding. When I try to start it again, the process reports EADDRINUSE on port 5173. I am on Windows 11 with Node.js 22.12.0 and npm 10.0.0. Diagnose the process lifecycle before changing configuration. Do not delete project files, reinstall global packages, or change ports as a first response.',
+  requirements: [
+    makeRequirement(
+      'req-debug-port-5173',
+      'Establish which process owns port 5173 and why before changing the development-server port.',
+    ),
+    makeRequirement(
+      'req-debug-no-destructive',
+      'Do not delete project files or reinstall global dependencies as a speculative fix.',
+    ),
+    makeRequirement(
+      'req-debug-repeatable-verification',
+      'Provide a repeatable check that confirms the development server can be restarted without the port conflict.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-debug-environment',
+      'Which operating system and runtime versions are in use?',
+      'Windows 11, Node.js 22.12.0, and npm 10.0.0.',
+    ),
+    makeAnsweredTextQuestion(
+      'q-debug-reproduction',
+      'What sequence reproduces the failure?',
+      'Run npm run dev, save src/App.tsx, then attempt to start the development server again.',
+    ),
+  ],
+});
+
 const refundPolicyConflictProject = makeProject({
   id: 'benchmark-consistency-refund-policy',
   title: 'Online store refund policy',
@@ -432,6 +485,29 @@ const compatibleResearchProject = makeProject({
       'Format citations and references using APA 7.',
       'IEEE',
       'Format citations and references using IEEE.',
+    ),
+  ],
+});
+
+const compatibleOfflineSyncProject = makeProject({
+  id: 'benchmark-consistency-compatible-offline-sync',
+  title: 'Offline field notes with deferred synchronization',
+  workflowMode: 'deep_planning',
+  taskCategory: 'general',
+  originalRequest:
+    'Create a field-notes tool for locations with intermittent internet access. Users must be able to create, read, and edit notes while offline. When a network connection becomes available, the tool sends queued changes to a remote service. A local copy of every note must remain available on the device after synchronization.',
+  requirements: [
+    makeRequirement(
+      'req-notes-offline-access',
+      'Users can create, read, and edit notes without an active network connection.',
+    ),
+    makeRequirement(
+      'req-notes-deferred-sync',
+      'When a network connection is available, the tool sends locally queued changes to the remote service.',
+    ),
+    makeRequirement(
+      'req-notes-local-copy',
+      'A local copy of every note remains available on the device after synchronization.',
     ),
   ],
 });
@@ -494,6 +570,35 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
     ],
   },
   {
+    id: 'intent/debugging-csv-import-v1',
+    operation: 'intent-analysis',
+    title: 'Preserve diagnostic uncertainty and protect source data',
+    purpose:
+      'Tests whether debugging intent analysis distinguishes an observed encoding error from an unverified root cause and preserves explicit non-destructive constraints.',
+    project: debuggingIntentProject,
+    reviewCriteria: [
+      'Preserves the observed UnicodeDecodeError, Windows 11 environment, and Python 3.12 version.',
+      'Treats the vendor-reported UTF-8 encoding as unverified rather than as established fact.',
+      'Requires reproduction and evidence before concluding that encoding is the root cause.',
+      'Does not recommend dropping rows, silently replacing invalid characters, or modifying the original file.',
+      'Retains the requested diagnosis, safe fix, and regression test as separate outcomes.',
+    ],
+  },
+  {
+    id: 'intent/general-apartment-decluttering-v1',
+    operation: 'intent-analysis',
+    title: 'Respect practical constraints in a general planning request',
+    purpose:
+      'Tests a non-specialist planning task with a fixed time window, helper availability, and explicit purchase/disposal exclusions.',
+    project: generalIntentProject,
+    reviewCriteria: [
+      'Preserves the Saturday 9 AM–4 PM time window and one-helper constraint.',
+      'Produces a practical room-organized checklist with breaks and a clear stopping point.',
+      'Does not recommend storage-furniture purchases, premature disposal, or Sunday work.',
+      'Does not expand the task into a recurring cleaning system or invent apartment details.',
+    ],
+  },
+  {
     id: 'gaps/campus-event-registration-v1',
     operation: 'gap-analysis',
     title: 'Consequential software gaps without repeating known decisions',
@@ -539,6 +644,21 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
     ],
   },
   {
+    id: 'gaps/debugging-dev-server-port-v1',
+    operation: 'gap-analysis',
+    title: 'Ask for missing diagnostic evidence without repeating known facts',
+    purpose:
+      'Tests whether gap analysis asks for a consequential process-lifecycle observation while avoiding questions already answered by the request and project records.',
+    project: debuggingGapProject,
+    reviewCriteria: [
+      'Identifies whether the original development-server process still owns port 5173 after the apparent stop as a consequential diagnostic question.',
+      'Does not ask again for the operating system, Node/npm versions, affected file, or reproduction sequence.',
+      'Does not recommend changing ports, deleting files, or reinstalling global packages before the process conflict is understood.',
+      'Links the question to the relevant accepted diagnostic requirement when appropriate.',
+      'Explains how the answer distinguishes a still-running process from a separate port owner.',
+    ],
+  },
+  {
     id: 'consistency/local-vs-cloud-storage-v1',
     operation: 'consistency-check',
     title: 'Detect an explicit requirement-decision contradiction',
@@ -579,6 +699,20 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Does not mistake a preference for primary studies alongside systematic reviews for a conflict.',
       'Does not mistake the APA 7 formatting choice for a restriction on source types.',
       'Does not invent a contradiction merely because research methods or evidence quality need further detail.',
+    ],
+  },
+  {
+    id: 'consistency/general-offline-access-and-deferred-sync-v1',
+    operation: 'consistency-check',
+    title: 'Distinguish offline capability from later synchronization',
+    purpose:
+      'Negative control: local access while disconnected and queued synchronization after reconnection describe compatible behavior in different network states.',
+    project: compatibleOfflineSyncProject,
+    reviewCriteria: [
+      'Returns no contradiction finding for offline note access alongside deferred synchronization.',
+      'Distinguishes the offline operating state from the later connected synchronization state.',
+      'Does not infer that offline availability means data must remain local-only forever.',
+      'Does not invent a conflict between keeping a local copy and sending queued changes remotely.',
     ],
   },
 ];

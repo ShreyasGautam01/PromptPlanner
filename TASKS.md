@@ -282,11 +282,30 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Keep outline text editable and prevent automatic creation of accepted requirements.
 - [x] Enforce the existing 100,000-character request limit when appending.
 - [x] Test outline definitions, text-preserving append behavior, category selection, project persistence, and overflow rejection.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
 
 **Acceptance:** A user can begin a research, writing, data-analysis, debugging, or learning request from a structured but editable outline. Existing wording is never replaced, the appropriate task category is saved, and no template placeholder is silently treated as an approved requirement.
 
 **Implementation:** Shared task-category and request-length metadata remains in the existing domain schema; no project-schema migration is required. The templates are local constants and append ordinary text to the request field. See [Task categories and starter outlines](docs/task-starters.md).
+
+**Validation:** Final PR-head CI [run #49584280259](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49584280259) passed formatting, TypeScript typecheck, ESLint, the complete test suite, and production build.
+
+### PP-023 — Expand evaluation benchmark category and edge-case coverage
+- [x] Preserve every existing PP-016/PP-017 case identifier while versioning the expanded suite.
+- [x] Cover all eight supported task categories across the fixed benchmark.
+- [x] Add debugging intent-analysis coverage for diagnostic uncertainty and safe handling of source data.
+- [x] Add debugging gap-analysis coverage that tests not repeating supplied environment and reproduction details.
+- [x] Add a conditional-compatibility negative control for offline access and synchronization after reconnection.
+- [x] Keep semantic review criteria human-reviewed rather than presenting them as automated correctness assertions.
+- [x] Derive workbench version and request/cancellation counts from benchmark metadata.
+- [x] Update the benchmark protocol, README, roadmap, and implementation backlog.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Final implementation CI [run #49588226597](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49588226597) passed Prettier, TypeScript typecheck, ESLint, 276 tests across 28 files, and the production build.
+
+**Acceptance:** The v3.0.0 suite contains fourteen uniquely identified synthetic cases across general, software, research, writing, data analysis, debugging, learning, and business categories. The prior ten case IDs remain stable. The new debugging cases test preservation of diagnostic uncertainty and discipline around already-known context; the new consistency negative control distinguishes offline availability from deferred synchronization. The suite continues to record automated application validation separately from human semantic judgment.
+
+**Implementation:** Added two intent-analysis cases, one debugging gap-analysis case, and one consistency negative control. Operation coverage is six intent-analysis, four gap-analysis, and four consistency-check cases. The workbench now imports the version and case list from the same benchmark module, so the displayed request count and cancellation total cannot drift from the suite. No benchmark result is automatically scored for semantic quality. See [Evaluation benchmark](docs/benchmarking.md).
 
 ## Quality gates
 
