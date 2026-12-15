@@ -134,7 +134,7 @@ Priority definitions: **P0** required for the first usable release; **P1** valua
 - **FR-031 (P0):** Require user approval before an AI-proposed refinement becomes an accepted requirement.
 - **FR-032 (P0):** Detect explicit contradictions between accepted requirements and decided decisions, present linked findings as suggestions, and require a user-authored resolution or deferral action. The checker must not rewrite either side.
 - **FR-033 (P0):** Keep assumptions and unresolved questions visible in the project workspace and exports.
-- **FR-034 (P1):** Maintain a local, inspectable history of validated project revisions and compiled outputs. Record a read-only snapshot for each saved revision, identify the project areas changed, and associate each generated output with the exact source revision. Historical inspection must not replace or mutate the current project; deleting a project must delete its local history.
+- **FR-034 (P1):** Maintain a local, inspectable history of validated project revisions and compiled outputs. Record a read-only snapshot for each saved revision, identify the project areas changed, and associate each generated output with the exact source revision. Let users compare two saved snapshots from the same project, showing project-field changes and added, removed, or updated records. Historical inspection and comparison must not replace or mutate the current project; deleting a project must delete its local history. Comparison is local, read-only, and does not invoke a model provider.
 
 ### AI provider integration
 
