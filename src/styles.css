@@ -2514,3 +2514,48 @@ textarea:focus,
   margin: 0;
   padding-left: 18px;
 }
+
+
+/* PP-027 ephemeral implementation-approach comparison */
+.approach-comparison-control {
+  min-width: 0;
+}
+
+.approach-comparison-result {
+  display: grid;
+  gap: 10px;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.approach-comparison-result > p {
+  margin: 0;
+}
+
+.approach-comparison-section {
+  display: grid;
+  gap: 7px;
+}
+
+.approach-comparison-section h4 {
+  margin: 0;
+}
+
+.approach-comparison-criterion {
+  display: grid;
+  gap: 6px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border-subtle, #d8ded8);
+}
+
+.approach-comparison-criterion > p {
+  margin: 0;
+}
+
+.approach-comparison-criterion ul,
+.approach-comparison-section ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
