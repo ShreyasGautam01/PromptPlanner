@@ -65,3 +65,9 @@ The Ollama panel previews the report and its suggested next steps before the use
 ## Markdown import
 
 The project home accepts `.md` and `.markdown` files up to 1 MiB. Import is local and does not call an AI provider. The full decoded document is retained in the immutable original request; level-one through level-six ATX headings outside fenced code blocks become editable workspace sections. A document title comes from the first H1 or falls back to the filename. The import does not infer accepted requirements, decisions, assumptions, or answers. See [Markdown import](markdown-import.md) for parsing and size limits.
+
+
+## Project discovery
+
+The project home provides local search over the currently selected Active or Archived list. Matching is case-insensitive and trims surrounding query whitespace. It searches the project title and immutable original request text; it does not search generated summaries, section bodies, or other project records. Results retain the existing most-recently-updated-first ordering. A no-match state offers a clear-search action. Search does not modify project data or transmit content.
+
