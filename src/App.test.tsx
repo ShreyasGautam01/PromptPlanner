@@ -631,7 +631,7 @@ describe('App', () => {
       target: { files: [file] },
     });
 
-    expect(await screen.findByRole('heading', { name: 'Study planner' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Study planner', level: 1 })).toBeInTheDocument();
     expect(screen.getByText(/original document is preserved/i)).toBeInTheDocument();
 
     const imported = await repository.list();
@@ -647,6 +647,7 @@ describe('App', () => {
       questions: [],
     });
     expect(imported[0]?.sections.map((section) => section.title)).toEqual([
+      'Study planner',
       'Study planner / Goals',
       'Study planner / Constraints',
     ]);
