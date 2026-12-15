@@ -69,6 +69,7 @@ export function App({ repository }: AppProps) {
   const [workflowMode, setWorkflowMode] = useState<WorkflowMode>('quick_refinement');
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('general');
   const [filter, setFilter] = useState<ProjectFilter>('active');
+  const [projectSearch, setProjectSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -107,9 +108,16 @@ export function App({ repository }: AppProps) {
   }, [repository]);
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
+  const projectSearchQuery = projectSearch.trim().toLowerCase();
   const visibleProjects = projects
     .filter((project) =>
       filter === 'archived' ? Boolean(project.archivedAt) : !project.archivedAt,
+    )
+    .filter(
+      (project) =>
+        !projectSearchQuery ||
+        project.title.toLowerCase().includes(projectSearchQuery) ||
+        project.originalRequest.toLowerCase().includes(projectSearchQuery),
     )
     .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt));
 
@@ -751,18 +759,49 @@ export function App({ repository }: AppProps) {
                 </button>
               </div>
 
-              {visibleProjects.length === 0 ? (
-                <div className="empty-state">
-                  <span className="empty-mark" aria-hidden="true">
-                    {filter === 'active' ? '↗' : '⌁'}
-                  </span>
-                  <h3>{filter === 'active' ? 'No active projects yet' : 'Nothing archived'}</h3>
-                  <p>
-                    {filter === 'active'
-                      ? 'Your next idea can start here. Create a project from the request you have in mind.'
-                      : 'Archived projects stay here until you restore or delete them.'}
-                  </p>
+              {projects.length > 0 && (
+                <div className="project-search">
+                  <label htmlFor="project-search-input">Search projects</label>
+                  <input
+                    autoComplete="off"
+                    disabled={isSaving}
+                    id="project-search-input"
+                    onChange={(event) => setProjectSearch(event.target.value)}
+                    placeholder="Title or original request"
+                    type="search"
+                    value={projectSearch}
+                  />
                 </div>
+              )}
+
+              {visibleProjects.length === 0 ? (
+                projectSearchQuery ? (
+                  <div className="empty-state">
+                    <h3>No matching projects</h3>
+                    <p>
+                      No {filter} projects match “{projectSearch.trim()}”. Try a different search.
+                    </p>
+                    <button
+                      className="button button-small button-quiet"
+                      onClick={() => setProjectSearch('')}
+                      type="button"
+                    >
+                      Clear search
+                    </button>
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <span className="empty-mark" aria-hidden="true">
+                      {filter === 'active' ? '↗' : '⌁'}
+                    </span>
+                    <h3>{filter === 'active' ? 'No active projects yet' : 'Nothing archived'}</h3>
+                    <p>
+                      {filter === 'active'
+                        ? 'Your next idea can start here. Create a project from the request you have in mind.'
+                        : 'Archived projects stay here until you restore or delete them.'}
+                    </p>
+                  </div>
+                )
               ) : (
                 <ul className="project-list">{visibleProjects.map(renderProjectCard)}</ul>
               )}
@@ -773,7 +812,7 @@ export function App({ repository }: AppProps) {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-020 · Markdown and JSON project import</span>
+        <span className="build-status">PP-021 · Local project search</span>
       </footer>
     </main>
   );
