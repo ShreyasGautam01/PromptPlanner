@@ -134,8 +134,9 @@ describe('createProjectFromMarkdown', () => {
   });
 
   it('limits derived section count while retaining the complete original Markdown', () => {
-    const markdown = Array.from({ length: MAX_IMPORTED_MARKDOWN_SECTIONS + 5 }, (_, index) =>
-      '## Section ' + index + '\n\nBody ' + index,
+    const markdown = Array.from(
+      { length: MAX_IMPORTED_MARKDOWN_SECTIONS + 5 },
+      (_, index) => '## Section ' + index + '\n\nBody ' + index,
     ).join('\n\n');
     const project = importMarkdown(markdown);
 
