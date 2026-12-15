@@ -323,7 +323,10 @@ describe('App', () => {
       expect(within(history).getByText('Updated Requirements')).toBeInTheDocument();
     });
 
-    fireEvent.click(within(history).getByRole('button', { name: 'Inspect snapshot' }));
+    const inspectButtons = within(history).getAllByRole('button', {
+      name: 'Inspect snapshot',
+    });
+    fireEvent.click(inspectButtons[0]!);
     const preview = await screen.findByRole('region', { name: 'Revision 2 snapshot' });
     expect(preview).toHaveTextContent('The application must preserve notes locally.');
     expect(preview).toHaveTextContent('Build a note planner with local persistence.');
