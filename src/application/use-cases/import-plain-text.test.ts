@@ -63,7 +63,8 @@ describe('createProjectFromPlainText', () => {
     ).toBe(plainText);
     expect(
       project.sections.every(
-        (section) => (section.content?.length ?? 0) <= 50_000 && section.agentExportTarget === 'none',
+        (section) =>
+          (section.content?.length ?? 0) <= 50_000 && section.agentExportTarget === 'none',
       ),
     ).toBe(true);
   });
@@ -77,9 +78,9 @@ describe('createProjectFromPlainText', () => {
 
   it('rejects empty and oversized text', () => {
     expect(() => importPlainText('  \n\t')).toThrow(/empty/i);
-    expect(() =>
-      importPlainText('x'.repeat(MAX_PLAIN_TEXT_IMPORT_CHARACTERS + 1)),
-    ).toThrow(/100,000-character/i);
+    expect(() => importPlainText('x'.repeat(MAX_PLAIN_TEXT_IMPORT_CHARACTERS + 1))).toThrow(
+      /100,000-character/i,
+    );
     expect(MAX_PLAIN_TEXT_IMPORT_BYTES).toBe(1024 * 1024);
   });
 
