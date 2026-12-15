@@ -2,6 +2,7 @@ import { migrateProjectBrief } from '../../domain/project/project.migrations';
 import { parseProjectBrief, type ProjectBrief } from '../../domain/project/project.schema';
 import {
   createProjectRevisionHistoryEntry,
+  createProjectRevisionBaselineEntry,
   ProjectHistoryRecordSchema,
   ProjectExportHistoryEntrySchema,
   projectRevisionHistoryId,
@@ -178,7 +179,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
             history.get(currentHistoryId),
           );
           if (currentHistory === undefined) {
-            history.put(createProjectRevisionHistoryEntry(null, project));
+            history.put(previous ? createProjectRevisionBaselineEntry(project) : createProjectRevisionHistoryEntry(null, project));
           }
         } else {
           if (previous) {
@@ -187,7 +188,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
               history.get(previousHistoryId),
             );
             if (previousHistory === undefined) {
-              history.put(createProjectRevisionHistoryEntry(null, previous));
+              history.put(createProjectRevisionBaselineEntry(previous));
             }
           }
 
@@ -289,7 +290,17 @@ export class IndexedDbProjectRepository implements ProjectRepository {
           );
         }
 
-        parseStoredHistoryRecord(sourceRevision);
+        const parsedSource = parseStoredHistoryRecord(sourceRevision);
+        if (
+          parsedSource.kind !== 'revision' ||
+          parsedSource.projectId !== record.projectId ||
+          parsedSource.revision !== record.projectRevision
+        ) {
+          throw new ProjectRepositoryError(
+            'invalid_record',
+            'The export source does not match the requested project revision.',
+          );
+        }
         history.add(record);
       },
     );
@@ -307,7 +318,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
           const id = projectRevisionHistoryId(project.id, project.revision);
           const existing = await requestResult<unknown | undefined>(history.get(id));
           if (existing === undefined) {
-            history.put(createProjectRevisionHistoryEntry(null, project));
+            history.put(createProjectRevisionBaselineEntry(project));
           } else {
             parseStoredHistoryRecord(existing);
           }
