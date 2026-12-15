@@ -860,6 +860,24 @@ describe('App', () => {
     });
   });
 
+  it('rejects an unsupported text-like extension before saving', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const file = new File(['name,description\nA,Example'], 'records.csv', {
+      type: 'text/plain',
+    });
+    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /choose a \.md, \.markdown, or \.txt file/i,
+    );
+    expect(await repository.list()).toHaveLength(0);
+  });
+
   it('rejects an oversized document without creating a project', async () => {
     const repository = createTestRepository();
     renderApp(repository);
