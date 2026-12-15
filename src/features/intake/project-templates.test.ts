@@ -42,15 +42,15 @@ describe('project starter templates', () => {
     const original = '  My original request stays exactly as written.  ';
 
     expect(appendProjectStarterTemplate(original, template)).toBe(
-      original + '\\n\\n' + template.content,
+      original + '\n\n' + template.content,
     );
   });
 
   it('uses a single blank line boundary when the request already ends with a newline', () => {
     const template = PROJECT_STARTER_TEMPLATES[0]!;
 
-    expect(appendProjectStarterTemplate('Existing request\\n', template)).toBe(
-      'Existing request\\n' + template.content,
+    expect(appendProjectStarterTemplate('Existing request\n', template)).toBe(
+      'Existing request\n' + template.content,
     );
   });
 
