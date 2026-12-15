@@ -27,3 +27,7 @@ This boundary matters because a Markdown file may contain examples, proposals, q
 ## Project lifecycle
 
 Import creates a new project ID, revision 1, and fresh creation/update timestamps. It does not overwrite an existing project. Persistence occurs only after the text has passed the import limits and the resulting project passes the current strict `ProjectBrief` schema.
+
+## Validation
+
+The parser and UI flow are covered by automated tests for source preservation, heading hierarchy, fenced code blocks, blank/repeated headings, content limits, section limits, and application import behavior. The full repository validation result is recorded in the PR checks.
