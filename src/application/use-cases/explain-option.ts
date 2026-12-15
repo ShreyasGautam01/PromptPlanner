@@ -75,10 +75,19 @@ function decisionOptionFacts(option: ProjectBrief['decisions'][number]['options'
   };
 }
 
-function linkedAcceptedRequirements(project: ProjectBrief, relatedRequirementIds: string[]) {
+function linkedAcceptedRequirements(
+  project: ProjectBrief,
+  relatedRequirementIds: string[],
+  relationField: 'questionId' | 'decisionId',
+  relatedEntityId: string,
+) {
   const ids = new Set(relatedRequirementIds);
   return project.requirements
-    .filter((requirement) => ids.has(requirement.id) && requirement.status === 'accepted')
+    .filter(
+      (requirement) =>
+        requirement.status === 'accepted' &&
+        (ids.has(requirement.id) || requirement[relationField] === relatedEntityId),
+    )
     .map((requirement) => requirement.text);
 }
 
@@ -93,7 +102,7 @@ export function buildClarificationOptionContext(
     context: question.whyItMatters,
     option: questionOptionFacts(option),
     alternatives: question.options.filter((item) => item.id !== option.id).map(questionOptionFacts),
-    relatedAcceptedRequirements: linkedAcceptedRequirements(project, question.relatedRequirementIds),
+    relatedAcceptedRequirements: linkedAcceptedRequirements(\n      project,\n      question.relatedRequirementIds,\n      'questionId',\n      question.id,\n    ),
   });
 }
 
@@ -111,7 +120,7 @@ export function buildDecisionOptionContext(
     context: decision.context,
     option: decisionOptionFacts(option),
     alternatives: decision.options.filter((item) => item.id !== option.id).map(decisionOptionFacts),
-    relatedAcceptedRequirements: linkedAcceptedRequirements(project, decision.relatedRequirementIds),
+    relatedAcceptedRequirements: linkedAcceptedRequirements(\n      project,\n      decision.relatedRequirementIds,\n      'decisionId',\n      decision.id,\n    ),
     decisionStatus: decision.status,
     ...(currentSelection ? { currentSelection } : {}),
     ...(decision.rationale ? { decisionRationale: decision.rationale } : {}),
