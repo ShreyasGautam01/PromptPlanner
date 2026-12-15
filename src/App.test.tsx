@@ -8,7 +8,7 @@ import { proposeRequirement } from './domain/project/project.commands';
 import { createProject as createProjectBrief } from './domain/project/project.lifecycle';
 import type { TaskCategory } from './domain/project/project.schema';
 import { PROJECT_STARTER_TEMPLATES } from './features/intake/project-templates';
-import { MAX_MARKDOWN_IMPORT_BYTES } from './application/use-cases/import-markdown';
+import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
 import { IndexedDbProjectRepository } from './persistence/indexeddb/project-indexeddb.repository';
 
 let databaseSequence = 0;
@@ -782,7 +782,7 @@ describe('App', () => {
       'Work offline.',
     ].join('\n');
     const file = new File([markdown], 'study-planner.md', { type: 'text/markdown' });
-    fireEvent.change(screen.getByLabelText('Import a Markdown document', { selector: 'input' }), {
+    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
       target: { files: [file] },
     });
 
@@ -819,15 +819,56 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Existing project' })).toBeInTheDocument();
   });
 
-  it('rejects an oversized Markdown file without creating a project', async () => {
+  it('imports plain text without interpreting Markdown-looking lines', async () => {
     const repository = createTestRepository();
     renderApp(repository);
     await waitForProjectList();
 
-    const file = new File(['x'.repeat(MAX_MARKDOWN_IMPORT_BYTES + 1)], 'large.md', {
+    const plainText = [
+      '# This line is plain text, not a heading',
+      '',
+      '## Neither is this line.',
+      'Keep the complete source exactly as written.',
+      '',
+    ].join('\n');
+    const file = new File([plainText], 'study-notes.txt', { type: 'text/plain' });
+    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByRole('heading', { name: 'study-notes', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(/original text is preserved in one editable section/i)).toBeInTheDocument();
+
+    const imported = await repository.list();
+    expect(imported).toHaveLength(1);
+    expect(imported[0]).toMatchObject({
+      title: 'study-notes',
+      originalRequest: plainText,
+      taskCategory: 'general',
+      workflowMode: 'deep_planning',
+      requirements: [],
+      decisions: [],
+      assumptions: [],
+      questions: [],
+    });
+    expect(imported[0]?.sections).toHaveLength(1);
+    expect(imported[0]?.sections[0]).toMatchObject({
+      title: 'study-notes',
+      content: plainText,
+      status: 'in_progress',
+      agentExportTarget: 'none',
+    });
+  });
+
+  it('rejects an oversized document without creating a project', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const file = new File(['x'.repeat(MAX_DOCUMENT_IMPORT_BYTES + 1)], 'large.md', {
       type: 'text/markdown',
     });
-    fireEvent.change(screen.getByLabelText('Import a Markdown document', { selector: 'input' }), {
+    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
       target: { files: [file] },
     });
 
