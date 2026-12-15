@@ -79,8 +79,9 @@ export function App({ repository }: AppProps) {
   const [request, setRequest] = useState('');
   const [workflowMode, setWorkflowMode] = useState<WorkflowMode>('quick_refinement');
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('general');
-  const [starterTemplateCategory, setStarterTemplateCategory] =
-    useState<StarterTemplateCategory | ''>('');
+  const [starterTemplateCategory, setStarterTemplateCategory] = useState<
+    StarterTemplateCategory | ''
+  >('');
   const [filter, setFilter] = useState<ProjectFilter>('active');
   const [projectSearch, setProjectSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -681,7 +682,10 @@ export function App({ repository }: AppProps) {
                 />
                 <div className="input-meta">
                   <span>Your wording is preserved exactly.</span>
-                  <span>{request.length.toLocaleString()} / {MAX_PROJECT_REQUEST_LENGTH.toLocaleString()}</span>
+                  <span>
+                    {request.length.toLocaleString()} /{' '}
+                    {MAX_PROJECT_REQUEST_LENGTH.toLocaleString()}
+                  </span>
                 </div>
 
                 <div className="task-category-field">
@@ -714,7 +718,9 @@ export function App({ repository }: AppProps) {
                       id="starter-template-select"
                       disabled={isSaving}
                       onChange={(event) =>
-                        setStarterTemplateCategory(event.target.value as StarterTemplateCategory | '')
+                        setStarterTemplateCategory(
+                          event.target.value as StarterTemplateCategory | '',
+                        )
                       }
                       value={starterTemplateCategory}
                     >
@@ -738,8 +744,8 @@ export function App({ repository }: AppProps) {
                     {PROJECT_STARTER_TEMPLATES.find(
                       (template) => template.category === starterTemplateCategory,
                     )?.description ?? 'Choose an outline to see what it covers.'}{' '}
-                    Adding it appends editable draft text without replacing your wording. Placeholder
-                    text is not an approved requirement.
+                    Adding it appends editable draft text without replacing your wording.
+                    Placeholder text is not an approved requirement.
                   </p>
                 </div>
 
