@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-026 option explanations:
+The repository now contains the PP-001 scaffold through PP-027 implementation approach comparison:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -40,6 +40,7 @@ The repository now contains the PP-001 scaffold through PP-026 option explanatio
 - An Ollama gap-analysis action that previews prioritized questions and options before an explicit save.
 - A clarification review UI for custom, single-choice, and multiple-choice answers, recommendation use, answer revision, skip, and defer; each action is persisted as an explicit user decision.
 - An on-demand option explanation for clarification choices and recorded decision options. It reuses the configured workspace provider, explains fit/trade-offs/unknowns, requires the existing OpenRouter disclosure, and remains ephemeral rather than changing project decisions. See [Option explanations](docs/option-explanations.md).
+- A side-by-side comparison of alternatives recorded under a project decision. It evaluates every option against relevant criteria, exposes cross-option trade-offs and unknowns, and returns a qualified preference or no winner without selecting or persisting a choice. It reuses the active provider and OpenRouter disclosure; results remain ephemeral. See [Approach comparison](docs/approach-comparison.md).
 - Side-by-side source-request and AI-proposed requirement wording review. Editing an accepted AI proposal returns it to proposed status so revised wording must be approved again.
 - A versioned consistency-check operation that compares accepted requirements and decided decisions, validates linked IDs, fingerprints entity snapshots, removes duplicate findings, and ranks results by severity.
 - A consistency review workspace that previews reports before saving open findings, links directly to affected requirements/decisions, and records user-authored resolution or deferral notes without silently rewriting either side.

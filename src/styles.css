@@ -2514,3 +2514,89 @@ textarea:focus,
   margin: 0;
   padding-left: 18px;
 }
+
+/* PP-027 ephemeral implementation-approach comparison */
+.approach-comparison-control {
+  min-width: 0;
+}
+
+.approach-comparison-result {
+  display: grid;
+  gap: 10px;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.approach-comparison-result > p {
+  margin: 0;
+}
+
+.approach-comparison-section {
+  display: grid;
+  gap: 7px;
+}
+
+.approach-comparison-section h4 {
+  margin: 0;
+}
+
+.approach-comparison-criterion {
+  display: grid;
+  gap: 6px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border-subtle, #d8ded8);
+}
+
+.approach-comparison-criterion > p {
+  margin: 0;
+}
+
+.approach-comparison-criterion ul,
+.approach-comparison-section ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.approach-comparison-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle, #d8ded8);
+  border-radius: 8px;
+}
+
+.approach-comparison-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.approach-comparison-table th,
+.approach-comparison-table td {
+  padding: 10px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle, #d8ded8);
+}
+
+.approach-comparison-table thead th {
+  background: var(--surface-subtle, #f5f7f4);
+}
+
+.approach-comparison-table tbody th {
+  min-width: 135px;
+}
+
+.approach-comparison-table tr:last-child th,
+.approach-comparison-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.approach-comparison-importance {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: 0.75;
+}

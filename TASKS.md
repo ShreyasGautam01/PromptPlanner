@@ -358,6 +358,26 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Validation:** Final documentation-inclusive CI [run #49603556564](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49603556564) passed Prettier, TypeScript typecheck, ESLint, 300 tests across 31 files, and production build.
 
+### PP-027 — Compare multiple implementation approaches
+- [x] Add a provider-neutral use case with strict input/output schemas and versioned operation metadata.
+- [x] Build context from one recorded decision, every listed option, and directly linked accepted requirements only.
+- [x] Exclude the original request, project summary, entity IDs, unrelated records, and unapproved requirements.
+- [x] Assess every option against every comparison criterion and validate complete option coverage.
+- [x] Return option strengths/drawbacks, criterion-level assessments, key trade-offs, unknowns, and a qualified preference/no-winner/insufficient-context outcome.
+- [x] Expose comparison in the Decisions workspace using the active provider session and existing OpenRouter disclosure.
+- [x] Keep comparison results ephemeral; never select an option, alter decision status, or change project revision/persistence.
+- [x] Support cancellation and invalidate results when source context or provider session changes.
+- [x] Add use-case, component, and workspace integration tests; update SPEC, README, architecture, roadmap, and privacy documentation.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** A user can compare all approaches already recorded for one decision in a responsive criteria matrix. The result explains each option's fit, strengths, drawbacks, important trade-offs, and unknowns to verify. It may identify a qualified preference only when the supplied evidence supports one; otherwise it must say no clear winner or insufficient context. The comparison never approves, selects, or saves an option. Provider input is restricted to the decision, listed options, and directly linked accepted requirements. OpenRouter use requires the existing hosted-data acknowledgement.
+
+**Implementation:** Added `compare-approaches` as a provider-neutral use case. Synthetic `option-##` keys keep project IDs out of the provider input and structured output. The validator checks that every criterion covers every option exactly once and that every option has one summary; an invalid recommendation or incomplete comparison is rejected. The Decisions workspace reuses the active Ollama/OpenRouter session and renders an ephemeral comparison table with strengths, drawbacks, trade-offs, recommendation confidence, and unknowns. Cancellation and context/provider changes abort or invalidate results. See [Approach comparison](docs/approach-comparison.md).
+
+**Validation:** Final documentation-inclusive CI [run #49606180782](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49606180782) passed Prettier, TypeScript typecheck, ESLint, 316 tests across 33 files, and production build.
+
+
+
 ## Quality gates
 
 Before each milestone is considered complete:

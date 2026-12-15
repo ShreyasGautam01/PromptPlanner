@@ -72,6 +72,9 @@ The workspace keeps the original request read-only. User-entered requirements ar
 
 The Clarifications panel displays saved questions in priority order. It supports single-choice, multiple-choice, and custom answers, revision of saved answers, skip, and defer. Each transition uses a user-only domain command and is reflected only after repository persistence succeeds. Skipped/deferred questions remain unresolved history rather than becoming answers. Each clarification option and recorded decision option can also request an on-demand explanation through the active workspace provider session. The explanation request includes only the selected option, alternatives, relevant question/decision context, and directly linked accepted requirements. Results remain ephemeral, are schema-validated, and cannot mutate the saved answer or decision. OpenRouter use is gated by the existing hosted-data acknowledgement.
 
+Recorded decisions also expose an on-demand implementation-approach comparison. The provider-neutral `compare-approaches` use case sends only the decision question/context, all listed alternatives, and directly linked accepted requirements; synthetic option keys replace project entity IDs. The structured response must assess every option against every criterion and may return a qualified preference, no clear winner, or insufficient context. The workspace renders an ephemeral comparison matrix, does not write a recommendation into the decision, and aborts/invalidates results when the source context or provider session changes. OpenRouter use is gated by the same hosted-data acknowledgement.
+
+
 ### Consistency review
 
 The consistency review panel presents versioned model findings only after a preview and explicit save. The application validates that each finding links to existing accepted requirements or decided decisions; it fingerprints the referenced entity snapshots and removes duplicates against prior findings. Findings remain open until a user records a resolution note or defers them with an optional note. A resolved finding requires a note. The consistency checker is read-only and never rewrites requirements or decisions.
@@ -93,6 +96,7 @@ Coordinates use cases:
 - edit and explicitly approve AI-proposed wording;
 - accept/reject/edit a proposal;
 - run consistency check;
+- compare recorded implementation approaches without changing the user's decision;
 - compile/export project, deterministic software specification package, and opt-in agent-facing files.
 
 Use cases should receive dependencies through interfaces so tests can substitute fake providers and persistence.

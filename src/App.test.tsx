@@ -6,7 +6,7 @@ import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
 import { proposeRequirement } from './domain/project/project.commands';
 import { createProject as createProjectBrief } from './domain/project/project.lifecycle';
-import type { TaskCategory } from './domain/project/project.schema';
+import { parseProjectBrief, type TaskCategory } from './domain/project/project.schema';
 import { PROJECT_STARTER_TEMPLATES } from './features/intake/project-templates';
 import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
 import { IndexedDbProjectRepository } from './persistence/indexeddb/project-indexeddb.repository';
@@ -243,6 +243,64 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Active' }));
 
     expect(screen.getByRole('heading', { name: 'No matching projects' })).toBeInTheDocument();
+  });
+
+  it('shows approach comparison for recorded decisions and keeps it provider-gated', async () => {
+    const repository = createTestRepository();
+    const base = createProjectBrief(
+      {
+        id: 'approach-comparison-workspace',
+        title: 'Approach comparison project',
+        originalRequest: 'Compare two persistence approaches for an offline-first application.',
+        workflowMode: 'deep_planning',
+        taskCategory: 'software',
+      },
+      { actor: 'user', now: '2026-12-15T12:00:00.000Z' },
+    );
+    const project = parseProjectBrief({
+      ...base,
+      decisions: [
+        {
+          id: 'decision-storage',
+          question: 'Which persistence approach should the first release use?',
+          context: 'The first release must work offline and has no backend.',
+          status: 'pending',
+          options: [
+            {
+              id: 'option-indexeddb',
+              label: 'IndexedDB',
+              description: 'Structured storage in the current browser profile.',
+              advantages: ['Supports structured records.'],
+              disadvantages: ['No automatic cross-device synchronization.'],
+            },
+            {
+              id: 'option-hosted',
+              label: 'Hosted database',
+              description: 'Store plans in a remote database.',
+              advantages: ['Can support cross-device access.'],
+              disadvantages: ['Requires an operated backend.'],
+            },
+          ],
+          relatedRequirementIds: [],
+        },
+      ],
+    });
+    await repository.save(project);
+
+    renderApp(repository);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open Approach comparison project' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Which persistence approach should the first release use?',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Compare approaches' })).toBeDisabled();
+    expect(
+      screen.getByText(/connect Ollama or OpenRouter in Analysis to compare approaches/i),
+    ).toBeInTheDocument();
   });
 
   it('reopens a project from the project list', async () => {

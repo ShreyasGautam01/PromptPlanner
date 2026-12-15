@@ -210,6 +210,16 @@ Exit criteria met:
 
 **Validation:** Final documentation-inclusive CI [run #49603556564](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49603556564) passed Prettier, TypeScript typecheck, ESLint, 300 tests across 31 files, and production build.
 
+**Implemented in PP-027 — implementation approach comparison:**
+- Added an on-demand comparison for all options already recorded under a project decision.
+- Evaluated every option against each criterion and validated complete, non-duplicated option coverage.
+- Restricted provider input to the decision, listed alternatives, and directly linked accepted requirements; generated synthetic option keys instead of transmitting project IDs.
+- Returned option-level fit, strengths/drawbacks, key trade-offs, unknowns, and a qualified preference/no-winner/insufficient-context outcome.
+- Kept results ephemeral and user-controlled; the comparison cannot select or approve an option.
+- Reused the active workspace provider and OpenRouter data-sharing acknowledgement.
+
+**Validation:** Implementation CI [run #49606180782](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49606180782) passed Prettier, TypeScript typecheck, ESLint, 316 tests across 33 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.
