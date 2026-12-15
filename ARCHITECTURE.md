@@ -154,10 +154,12 @@ Expose a repository interface, for example:
 
 ```ts
 export interface ProjectRepository {
-  list(): Promise<ProjectSummary[]>;
+  list(): Promise<ProjectBrief[]>;
   get(projectId: string): Promise<ProjectBrief | null>;
   save(project: ProjectBrief): Promise<void>;
   delete(projectId: string): Promise<void>;
+  listHistory(projectId: string): Promise<ProjectHistoryRecord[]>;
+  recordExport(record: ProjectExportHistoryEntry): Promise<void>;
 }
 ```
 
