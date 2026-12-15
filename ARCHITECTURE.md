@@ -89,6 +89,7 @@ Agent-facing exports are compiled separately from the same snapshot. A section's
 Coordinates use cases:
 
 - create/update/archive project;
+- create an independent project copy from one validated historical revision without changing the source project;
 - analyze initial request;
 - generate gap analysis;
 - preview and explicitly save generated clarification questions;
@@ -169,7 +170,7 @@ PP-005 implements this boundary with IndexedDB. React state is updated only afte
 
 PP-028 extends the browser database to version 2 with a separate `projectHistory` object store indexed by project ID. The store contains validated immutable ProjectBrief snapshots for saved revisions and independent export events. A `save` transaction writes the current project and its matching snapshot atomically; a failed history write therefore cannot leave the current project ahead of its history. A same-revision content change or a stale revision is rejected.
 
-The history store is not part of canonical `ProjectBrief` state. Export events refer to the exact source revision and do not increment the project revision. The History panel previews snapshots read-only; it cannot restore or mutate an older snapshot. Existing projects receive a baseline snapshot during read, and permanent project deletion removes associated history in the same transaction. Browser-local history may increase IndexedDB storage usage.
+The history store is not part of canonical `ProjectBrief` state. Export events refer to the exact source revision and do not increment the project revision. The History panel previews and compares snapshots read-only. A separate application use case can create a new project from an older snapshot, resetting only root identity/lifecycle metadata and embedded export history while preserving all project content and relationships; it never mutates the source project. Existing projects receive a baseline snapshot during read, and permanent project deletion removes associated history in the same transaction. Browser-local history may increase IndexedDB storage usage.
 
 PP-029 adds a pure revision-comparison function over two validated history entries. It compares project metadata and stable-ID records, ignores automatic timestamp/revision changes, and returns a summary of field-level additions, removals, and updates. The History panel presents this result read-only; comparison has no repository, provider, or mutation dependency.
 
