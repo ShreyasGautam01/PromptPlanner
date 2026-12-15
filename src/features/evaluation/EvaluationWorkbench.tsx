@@ -237,11 +237,10 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
       {hostedAcknowledgementRequired && (
         <div className="evaluation-disclosure">
           <p className="workspace-hint">
-            This benchmark sends {BENCHMARK_CASES.length} synthetic test prompts and their
-            synthetic project contexts to OpenRouter and the selected upstream model provider. It
-            does not send the project currently open in this workspace. Provider usage may incur
-            charges; PromptPlanner does not estimate cost. Review the upstream data policy before
-            proceeding.
+            This benchmark sends {BENCHMARK_CASES.length} synthetic test prompts and their synthetic
+            project contexts to OpenRouter and the selected upstream model provider. It does not
+            send the project currently open in this workspace. Provider usage may incur charges;
+            PromptPlanner does not estimate cost. Review the upstream data policy before proceeding.
           </p>
           <label className="openrouter-consent" htmlFor="evaluation-hosted-consent">
             <input
@@ -260,10 +259,10 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
       )}
 
       <p className="workspace-hint evaluation-run-warning">
-        A full run makes {BENCHMARK_CASES.length} sequential generation requests, one per case,
-        with no automatic retries. Local models may use substantial system resources.
-        Cancelling stops later cases, but cannot guarantee that an already-started hosted request
-        or charge is stopped.
+        A full run makes {BENCHMARK_CASES.length} sequential generation requests, one per case, with
+        no automatic retries. Local models may use substantial system resources. Cancelling stops
+        later cases, but cannot guarantee that an already-started hosted request or charge is
+        stopped.
       </p>
 
       <div className="evaluation-actions">
