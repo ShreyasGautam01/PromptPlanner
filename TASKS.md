@@ -387,7 +387,9 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Add a History workspace panel with read-only snapshot inspection and a separate compiled-output timeline.
 - [x] Cascade permanent project deletion to local revision and export history.
 - [x] Add repository, database-upgrade, history-panel, and App integration tests; update architecture, persistence, workspace, and privacy documentation.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Final documentation-inclusive CI [run #49630479347](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49630479347) passed Prettier, TypeScript typecheck, ESLint, 326 tests across 34 files, and the production build.
 
 **Acceptance:** Every successful project save has a corresponding locally persisted, validated snapshot. The History panel can inspect older snapshots without mutating or replacing the current project. Compiled-output events identify format, generated time, and source revision; recording an output does not modify ProjectBrief or advance its revision. Existing browser databases upgrade without data loss, and deleting a project deletes its associated history.
 
