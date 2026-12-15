@@ -125,8 +125,8 @@ describe('ApproachComparisonButton', () => {
 
     expect(await screen.findByText('Approach comparison')).toBeInTheDocument();
     expect(screen.getByText('Offline use')).toBeInTheDocument();
-    expect(screen.getByText(/IndexedDB:/)).toBeInTheDocument();
-    expect(screen.getByText(/Hosted database:/)).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'IndexedDB' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Hosted database' })).toBeInTheDocument();
     expect(screen.getByText('Qualified preference: IndexedDB')).toBeInTheDocument();
     expect(screen.getByText(/not an approved project decision/i)).toBeInTheDocument();
     expect(generate).toHaveBeenCalledTimes(1);
