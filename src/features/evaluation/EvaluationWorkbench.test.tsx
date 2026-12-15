@@ -67,7 +67,9 @@ describe('EvaluationWorkbench', () => {
     fireEvent.click(screen.getByRole('button', { name: /run full benchmark/i }));
 
     expect(await screen.findByText('100%')).toBeInTheDocument();
-    expect(screen.getByText(BENCHMARK_CASES.length + ' / ' + BENCHMARK_CASES.length)).toBeInTheDocument();
+    expect(
+      screen.getByText(BENCHMARK_CASES.length + ' / ' + BENCHMARK_CASES.length),
+    ).toBeInTheDocument();
     expect(screen.getAllByText('Schema valid')).toHaveLength(BENCHMARK_CASES.length);
     expect(screen.getAllByText(/human review criteria/i)).toHaveLength(BENCHMARK_CASES.length);
     expect(screen.getAllByLabelText('Intent fidelity')).toHaveLength(6);
