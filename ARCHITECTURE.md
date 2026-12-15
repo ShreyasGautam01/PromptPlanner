@@ -33,6 +33,12 @@ The architecture should make it possible to replace the model provider without c
 └─────────────────────────┘  └─────────────────────────────────┘
 ```
 
+## UI loading boundaries
+
+The project list and manual workspace shell should not eagerly load optional provider integrations or evaluation tooling. `App` lazy-loads the project workspace when a project is opened. The workspace lazy-loads intent analysis (including Ollama/OpenRouter adapters), the evaluation workbench, clarifications, consistency review, and the software-package export panel. Each boundary has an accessible local loading state.
+
+Lazy loading is a presentation/performance boundary only. It does not move business logic into the browser loader, change domain state, add network persistence, or make a provider mandatory. A failed optional feature chunk must not imply that the saved project has been lost; the manual project data and repository remain independent.
+
 ## 3. Proposed technology choices
 
 | Concern | Initial choice | Reason / caveat |
