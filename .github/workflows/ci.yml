@@ -25,14 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Temporary Prettier format inspection
-        run: |
-          npx prettier --write src/domain/project/project-history-comparison.ts src/features/workspace/ProjectHistoryPanel.tsx
-          echo "--- FORMATTED COMPARATOR ---"
-          cat src/domain/project/project-history-comparison.ts
-          echo "--- FORMATTED HISTORY PANEL ---"
-          cat src/features/workspace/ProjectHistoryPanel.tsx
-
       - name: Check formatting
         run: npm run format:check
 
