@@ -25,6 +25,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Temporary PP-033 formatter diff
+        run: |
+          for file in src/App.tsx src/App.test.tsx src/styles.css; do
+            npx prettier "$file" > "/tmp/$(basename "$file").formatted"
+            diff -u "$file" "/tmp/$(basename "$file").formatted" || true
+          done
+
       - name: Check formatting
         run: npm run format:check
 
