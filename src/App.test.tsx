@@ -153,6 +153,7 @@ describe('App', () => {
     await createProject('Archive candidate');
     fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Archive Archive candidate' }));
+    await screen.findByText(/project archived and saved/i);
     fireEvent.click(screen.getByRole('button', { name: 'Archived' }));
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search projects' }), {
