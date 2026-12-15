@@ -25,11 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Temporary App test formatter diff
-        run: |
-          npx prettier src/App.test.tsx > /tmp/App.test.formatted.tsx
-          diff -u src/App.test.tsx /tmp/App.test.formatted.tsx || true
-
       - name: Check formatting
         run: npm run format:check
 
