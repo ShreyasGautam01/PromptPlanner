@@ -782,9 +782,12 @@ describe('App', () => {
       'Work offline.',
     ].join('\n');
     const file = new File([markdown], 'study-planner.md', { type: 'text/markdown' });
-    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
-      target: { files: [file] },
-    });
+    fireEvent.change(
+      screen.getByLabelText('Import a prompt or text document', { selector: 'input' }),
+      {
+        target: { files: [file] },
+      },
+    );
 
     expect(
       await screen.findByRole('heading', { name: 'Study planner', level: 1 }),
@@ -832,12 +835,19 @@ describe('App', () => {
       '',
     ].join('\n');
     const file = new File([plainText], 'study-notes.txt', { type: 'text/plain' });
-    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
-      target: { files: [file] },
-    });
+    fireEvent.change(
+      screen.getByLabelText('Import a prompt or text document', { selector: 'input' }),
+      {
+        target: { files: [file] },
+      },
+    );
 
-    expect(await screen.findByRole('heading', { name: 'study-notes', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText(/original text is preserved in one editable section/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'study-notes', level: 1 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/original text is preserved in one editable section/i),
+    ).toBeInTheDocument();
 
     const imported = await repository.list();
     expect(imported).toHaveLength(1);
@@ -868,9 +878,12 @@ describe('App', () => {
     const file = new File(['name,description\nA,Example'], 'records.csv', {
       type: 'text/plain',
     });
-    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
-      target: { files: [file] },
-    });
+    fireEvent.change(
+      screen.getByLabelText('Import a prompt or text document', { selector: 'input' }),
+      {
+        target: { files: [file] },
+      },
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       /choose a \.md, \.markdown, or \.txt file/i,
@@ -886,9 +899,12 @@ describe('App', () => {
     const file = new File(['x'.repeat(MAX_DOCUMENT_IMPORT_BYTES + 1)], 'large.md', {
       type: 'text/markdown',
     });
-    fireEvent.change(screen.getByLabelText('Import a prompt or text document', { selector: 'input' }), {
-      target: { files: [file] },
-    });
+    fireEvent.change(
+      screen.getByLabelText('Import a prompt or text document', { selector: 'input' }),
+      {
+        target: { files: [file] },
+      },
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/exceeds the 1 MB import limit/i);
     expect(await repository.list()).toHaveLength(0);
