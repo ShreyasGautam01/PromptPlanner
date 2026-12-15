@@ -146,7 +146,9 @@ describe('compareProjectRevisionEntries', () => {
     );
   });
 
-  it('ignores revision counters and automatic timestamps when substantive data is unchanged', () => {
+  it(
+    'ignores revision counters and automatic timestamps when substantive data is unchanged',
+    () => {
     const before = makeProject();
     const after = parseProjectBrief({
       ...before,
@@ -166,12 +168,15 @@ describe('compareProjectRevisionEntries', () => {
 
   it('rejects snapshots from different projects', () => {
     const first = makeProject();
-    const second = createProject({
-      id: 'another-project',
-      title: 'Another project',
-      originalRequest: 'A separate project.',
-      workflowMode: 'quick_refinement',
-    }, { actor: 'user', now: firstTimestamp });
+    const second = createProject(
+      {
+        id: 'another-project',
+        title: 'Another project',
+        originalRequest: 'A separate project.',
+        workflowMode: 'quick_refinement',
+      },
+      { actor: 'user', now: firstTimestamp },
+    );
 
     expect(() =>
       compareProjectRevisionEntries(
