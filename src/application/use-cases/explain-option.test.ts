@@ -234,7 +234,7 @@ describe('explainOption', () => {
     expect(observedRequest?.operationVersion).toBe(EXPLAIN_OPTION_OPERATION_VERSION);
     expect(observedRequest?.model).toBe('fake-model');
     expect(observedRequest?.outputSchema?.['type']).toBe('object');
-    expect(observedRequest?.systemPrompt).toContain('Do not approve it');
+    expect(observedRequest?.systemPrompt).toContain('do not approve it');
     expect(observedRequest?.timeoutMs).toBe(90_000);
     expect(observedRequest?.input).toEqual(context);
     expect(result).toEqual(validOutput);
