@@ -378,6 +378,21 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 
 
+### PP-028 — Maintain local project revision and export history
+- [x] Extend IndexedDB to store validated immutable snapshots for saved project revisions.
+- [x] Record changed project areas and a non-content summary for each new revision.
+- [x] Upgrade existing database version-1 installations without changing or dropping project records; seed a baseline snapshot for existing projects.
+- [x] Reject stale revisions and changes that attempt to modify content without incrementing the revision.
+- [x] Record Markdown, software-package, and JSON-backup outputs against their exact source revision without incrementing project revision.
+- [x] Add a History workspace panel with read-only snapshot inspection and a separate compiled-output timeline.
+- [x] Cascade permanent project deletion to local revision and export history.
+- [x] Add repository, database-upgrade, history-panel, and App integration tests; update architecture, persistence, workspace, and privacy documentation.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** Every successful project save has a corresponding locally persisted, validated snapshot. The History panel can inspect older snapshots without mutating or replacing the current project. Compiled-output events identify format, generated time, and source revision; recording an output does not modify ProjectBrief or advance its revision. Existing browser databases upgrade without data loss, and deleting a project deletes its associated history.
+
+**Implementation:** IndexedDB database version 2 adds a \`projectHistory\` store indexed by project ID. Project saves write the canonical project and the matching revision snapshot in one transaction. Existing records receive a baseline snapshot on first read. Export panels record PROMPT.md copy/download, software-package ZIP, and JSON backup actions as separate history entries. The workspace exposes a read-only revision preview and compiled-output list. History is local to the current browser profile and is not included in portable backups. See [Project history](docs/project-history.md).
+
 ## Quality gates
 
 Before each milestone is considered complete:
