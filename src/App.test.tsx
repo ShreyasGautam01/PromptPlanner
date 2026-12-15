@@ -822,6 +822,26 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Existing project' })).toBeInTheDocument();
   });
 
+  it('continues to accept Markdown files identified by their MIME type', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const markdown = '# MIME-typed Markdown\n\nKeep the original content.';
+    const file = new File([markdown], 'study-planner', { type: 'text/markdown' });
+    fireEvent.change(
+      screen.getByLabelText('Import a prompt or text document', { selector: 'input' }),
+      {
+        target: { files: [file] },
+      },
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'MIME-typed Markdown', level: 1 }),
+    ).toBeInTheDocument();
+    expect((await repository.list())[0]?.originalRequest).toBe(markdown);
+  });
+
   it('imports plain text without interpreting Markdown-looking lines', async () => {
     const repository = createTestRepository();
     renderApp(repository);
