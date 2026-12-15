@@ -175,6 +175,31 @@ export function ClarificationPanel({
       question.status === 'deferred' ||
       editingQuestionId === question.id;
     const isBusy = isSaving || busyQuestionId === question.id;
+    const renderReadOnlyOptions = () =>
+      question.options.length > 0 ? (
+        <div className="clarification-readonly-options">
+          {question.options.map((option) => (
+            <div className="workspace-hint" key={option.id}>
+              <p>
+                <strong>{option.label}</strong>
+                {option.description ? ': ' + option.description : ''}
+              </p>
+              {option.tradeoffs.length > 0 && (
+                <ul>
+                  {option.tradeoffs.map((tradeoff, index) => (
+                    <li key={index}>{tradeoff}</li>
+                  ))}
+                </ul>
+              )}
+              <OptionExplanationButton
+                context={buildClarificationOptionContext(project, question, option)}
+                session={session}
+                hostedDisclosureAccepted={hostedDisclosureAccepted}
+              />
+            </div>
+          ))}
+        </div>
+      ) : null;
     const selectedOptionLabels = (question.response?.selectedOptionIds ?? [])
       .map((optionId) => question.options.find((option) => option.id === optionId)?.label)
       .filter((label): label is string => Boolean(label));
@@ -371,6 +396,7 @@ export function ClarificationPanel({
           </div>
         ) : question.status === 'answered' ? (
           <div className="clarification-response">
+            {renderReadOnlyOptions()}
             {selectedOptionLabels.length > 0 && (
               <p>
                 <strong>Selected:</strong> {selectedOptionLabels.join(', ')}
@@ -398,10 +424,13 @@ export function ClarificationPanel({
             </button>
           </div>
         ) : (
-          <p className="clarification-skipped-note">
-            This question was skipped. It remains in the project history and was not treated as an
-            answered decision.
-          </p>
+          <>
+            {renderReadOnlyOptions()}
+            <p className="clarification-skipped-note">
+              This question was skipped. It remains in the project history and was not treated as an
+              answered decision.
+            </p>
+          </>
         )}
       </article>
     );
