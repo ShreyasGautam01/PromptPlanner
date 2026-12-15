@@ -274,6 +274,20 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Validation:** Standard CI [run #49580676004](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49580676004) passed Prettier, TypeScript typecheck, ESLint, 263 tests across 27 files, and the production build.
 
+### PP-022 — Add task-category starter outlines
+- [x] Expose every existing ProjectBrief task category in the intake form.
+- [x] Add optional Research, Writing, Data analysis, Debugging, and Learning outlines.
+- [x] Append starter text without replacing or trimming the user's existing wording.
+- [x] Select the corresponding category when a starter is applied.
+- [x] Keep outline text editable and prevent automatic creation of accepted requirements.
+- [x] Enforce the existing 100,000-character request limit when appending.
+- [x] Test outline definitions, text-preserving append behavior, category selection, project persistence, and overflow rejection.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** A user can begin a research, writing, data-analysis, debugging, or learning request from a structured but editable outline. Existing wording is never replaced, the appropriate task category is saved, and no template placeholder is silently treated as an approved requirement.
+
+**Implementation:** Shared task-category and request-length metadata remains in the existing domain schema; no project-schema migration is required. The templates are local constants and append ordinary text to the request field. See [Task categories and starter outlines](docs/task-starters.md).
+
 ## Quality gates
 
 Before each milestone is considered complete:
