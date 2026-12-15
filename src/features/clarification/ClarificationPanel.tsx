@@ -14,8 +14,8 @@ interface ClarificationPanelProps {
   project: ProjectBrief;
   isSaving: boolean;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
-  session: EvaluationProviderSession | null;
-  hostedDisclosureAccepted: boolean;
+  session?: EvaluationProviderSession | null;
+  hostedDisclosureAccepted?: boolean;
 }
 
 interface AnswerDraft {
@@ -50,8 +50,8 @@ export function ClarificationPanel({
   project,
   isSaving,
   onSave,
-  session,
-  hostedDisclosureAccepted,
+  session = null,
+  hostedDisclosureAccepted = false,
 }: ClarificationPanelProps) {
   const [drafts, setDrafts] = useState<Record<string, AnswerDraft>>({});
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
