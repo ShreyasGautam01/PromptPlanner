@@ -147,6 +147,13 @@ Exit criteria met:
 
 **Validation:** Final CI [run #49378550776](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49378550776) passed formatting, TypeScript typecheck, ESLint, 246 tests across 26 files, and production build.
 
+**Implemented in PP-020 — Markdown prompt and specification import:**
+- Import `.md` and `.markdown` files into a new draft project, without AI calls or external uploads.
+- Preserve complete original Markdown as the source request and derive editable sections from ATX headings outside fenced code blocks.
+- Keep requirements, decisions, assumptions, questions, and references empty; extracted text is not treated as approved intent.
+- Enforce 1 MiB file, 100,000-character project, 50,000-character section body, and 100-section limits.
+- Document supported syntax and import boundaries in [Markdown import](docs/markdown-import.md).
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Import existing prompts and project files.
