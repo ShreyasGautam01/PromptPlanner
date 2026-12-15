@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { ProjectBrief } from '../../domain/project/project.schema';
+import type { NewProjectExportHistoryEntry } from '../../domain/project/project-history';
 import { compilePromptMarkdown } from '../../compiler/prompt-markdown';
 
 interface MarkdownExportPanelProps {
   project: ProjectBrief;
+  onExported?: (record: NewProjectExportHistoryEntry) => Promise<void>;
 }
 
 function createMarkdownFileName(title: string): string {
@@ -37,12 +39,28 @@ function copyUsingDocumentCommand(value: string): boolean {
   }
 }
 
-export function MarkdownExportPanel({ project }: MarkdownExportPanelProps) {
+export function MarkdownExportPanel({ project, onExported }: MarkdownExportPanelProps) {
   const markdown = useMemo(() => compilePromptMarkdown(project), [project]);
   const fileName = useMemo(() => createMarkdownFileName(project.title), [project.title]);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  async function recordExport(): Promise<void> {
+    if (!onExported) return;
+    try {
+      await onExported({
+        projectId: project.id,
+        projectRevision: project.revision,
+        format: 'prompt_markdown',
+        fileName,
+      });
+      setHistoryError(null);
+    } catch {
+      setHistoryError('The Markdown output was created, but its history entry could not be saved locally.');
+    }
+  }
 
   async function handleCopy(): Promise<void> {
     setCopyMessage(null);
@@ -53,6 +71,7 @@ export function MarkdownExportPanel({ project }: MarkdownExportPanelProps) {
         try {
           await navigator.clipboard.writeText(markdown);
           setCopyMessage('PROMPT.md copied to the clipboard.');
+          void recordExport();
           return;
         } catch {
           // Clipboard permissions can be unavailable even in secure contexts.
@@ -62,6 +81,7 @@ export function MarkdownExportPanel({ project }: MarkdownExportPanelProps) {
 
       if (copyUsingDocumentCommand(markdown)) {
         setCopyMessage('PROMPT.md copied to the clipboard.');
+        void recordExport();
         return;
       }
 
@@ -91,6 +111,7 @@ export function MarkdownExportPanel({ project }: MarkdownExportPanelProps) {
       anchor.remove();
 
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+      void recordExport();
     } catch {
       setDownloadError('The Markdown file could not be created in this browser.');
     }
@@ -136,6 +157,11 @@ export function MarkdownExportPanel({ project }: MarkdownExportPanelProps) {
       {downloadError && (
         <p className="export-feedback export-feedback-error" role="alert">
           {downloadError}
+        </p>
+      )}
+      {historyError && (
+        <p className="export-feedback export-feedback-error" role="alert">
+          {historyError}
         </p>
       )}
 
