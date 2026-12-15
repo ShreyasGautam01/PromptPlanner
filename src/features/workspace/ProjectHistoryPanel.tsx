@@ -307,7 +307,8 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                         {comparison.entityChanges.map((change) => (
                           <article
                             className={
-                              'revision-comparison-change revision-comparison-' + change.changeType
+                              'revision-comparison-change revision-comparison-' +
+                              change.changeType
                             }
                             key={change.collection + ':' + change.entityId}
                           >
