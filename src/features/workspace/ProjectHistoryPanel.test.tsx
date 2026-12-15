@@ -55,6 +55,28 @@ describe('ProjectHistoryPanel', () => {
     expect(screen.getByRole('button', { name: 'Create a separate project from revision 1' })).toBeInTheDocument();
   });
 
+  it('passes the selected snapshot to the separate-copy action', async () => {
+    const revision = createProjectRevisionHistoryEntry(null, makeProject());
+    const onRestoreAsCopy = vi.fn(async () => undefined);
+
+    render(
+      <ProjectHistoryPanel
+        entries={[revision]}
+        isLoading={false}
+        isSaving={false}
+        error={null}
+        onRetry={() => undefined}
+        onRestoreAsCopy={onRestoreAsCopy}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Create a separate project from revision 1' }),
+    );
+
+    expect(onRestoreAsCopy).toHaveBeenCalledWith(revision);
+  });
+
   it('explains when the selected later revision is not newer', () => {
     const project = makeProject();
     const renamed = renameProject(project, 'Updated history panel test', {
