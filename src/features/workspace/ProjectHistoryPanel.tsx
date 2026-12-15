@@ -274,10 +274,15 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                   <strong>
                     Revision {comparison.fromRevision} → Revision {comparison.toRevision}
                   </strong>
-                  <span className="provenance-chip">
-                    {comparison.counts.updated} updated · {comparison.counts.added} added ·{' '}
-                    {comparison.counts.removed} removed
-                  </span>
+                  <div className="revision-history-fields">
+                    <span>
+                      {comparison.projectChanges.length} project field
+                      {comparison.projectChanges.length === 1 ? '' : 's'} changed
+                    </span>
+                    <span>{comparison.counts.updated} records updated</span>
+                    <span>{comparison.counts.added} records added</span>
+                    <span>{comparison.counts.removed} records removed</span>
+                  </div>
                 </div>
                 {!comparison.hasChanges ? (
                   <p className="workspace-hint">
