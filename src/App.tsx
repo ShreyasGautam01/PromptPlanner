@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { ProjectRepository } from './application/ports/project.repository';
 import {
   archiveProject,
@@ -9,6 +9,14 @@ import {
 import type { DomainCommandContext } from './domain/project/project.commands';
 import type { ProjectBrief, TaskCategory, WorkflowMode } from './domain/project/project.schema';
 import { ProjectWorkspace } from './features/workspace/ProjectWorkspace';
+import {
+  createImportedProject,
+  MAX_PROJECT_BACKUP_BYTES,
+} from './application/use-cases/import-project';
+import {
+  createProjectFromMarkdown,
+  MAX_MARKDOWN_IMPORT_BYTES,
+} from './application/use-cases/import-markdown';
 
 type ProjectFilter = 'active' | 'archived';
 
@@ -26,6 +34,22 @@ function formatDate(value: string): string {
     month: 'short',
     year: 'numeric',
   }).format(new Date(value));
+}
+
+function readFileAsText(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('The selected file could not be read as text.'));
+      }
+    };
+    reader.onerror = () =>
+      reject(reader.error ?? new Error('The selected file could not be read.'));
+    reader.readAsText(file);
+  });
 }
 
 function getErrorMessage(error: unknown): string {
@@ -154,6 +178,94 @@ export function App({ repository }: AppProps) {
       setRequest('');
       setFilter('active');
       setSelectedProjectId(project.id);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleImportBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    clearFeedback();
+
+    if (file.size > MAX_PROJECT_BACKUP_BYTES) {
+      setErrorMessage('This backup exceeds the 2 MB import limit.');
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(await readFileAsText(file));
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          throw new Error('This file is not valid JSON.');
+        }
+        throw error;
+      }
+
+      const imported = createImportedProject(parsed, {
+        newProjectId: crypto.randomUUID(),
+        importedAt: new Date().toISOString(),
+      });
+      await repository.save(imported);
+      setProjects((current) => [imported, ...current]);
+      setFilter('active');
+      setSelectedProjectId(imported.id);
+      setNotice('Backup imported as a separate project. Your existing projects were not replaced.');
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleImportMarkdown(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+
+    if (!file) {
+      return;
+    }
+
+    clearFeedback();
+
+    if (!/\.(?:md|markdown)$/i.test(file.name) && file.type !== 'text/markdown') {
+      setErrorMessage('Choose a .md or .markdown file.');
+      return;
+    }
+
+    if (file.size > MAX_MARKDOWN_IMPORT_BYTES) {
+      setErrorMessage('This Markdown file exceeds the 1 MB import limit.');
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      const markdown = await readFileAsText(file);
+      const imported = createProjectFromMarkdown(markdown, {
+        projectId: crypto.randomUUID(),
+        importedAt: new Date().toISOString(),
+        fileName: file.name,
+        newSectionId: () => crypto.randomUUID(),
+      });
+      await repository.save(imported);
+      setProjects((current) => [imported, ...current]);
+      setFilter('active');
+      setSelectedProjectId(imported.id);
+      setNotice(
+        'Markdown imported as a draft. The original document is preserved; extracted headings are editable sections, not accepted requirements.',
+      );
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -440,6 +552,68 @@ export function App({ repository }: AppProps) {
 
           {renderFeedback()}
 
+          <section className="project-import-panel" aria-labelledby="project-import-title">
+            <div>
+              <span className="section-kicker">Restore or move work</span>
+              <h2 id="project-import-title">Import a project backup</h2>
+              <p>
+                Restore a PromptPlanner JSON backup as a new project. Existing projects are never
+                overwritten.
+              </p>
+            </div>
+            <label
+              className="button button-quiet project-import-button"
+              htmlFor="project-backup-file"
+            >
+              {isSaving ? 'Importing…' : 'Choose backup file'}
+            </label>
+            <input
+              id="project-backup-file"
+              aria-label="Import a project backup"
+              className="project-import-input"
+              type="file"
+              accept=".json,application/json"
+              disabled={isSaving}
+              onChange={(event) => void handleImportBackup(event)}
+            />
+            <p className="project-import-hint">
+              JSON backups up to 2 MB · Older supported schema versions are migrated on import.
+            </p>
+          </section>
+
+          <section
+            className="project-import-panel markdown-import-panel"
+            aria-labelledby="markdown-import-title"
+          >
+            <div>
+              <span className="section-kicker">Start from existing material</span>
+              <h2 id="markdown-import-title">Import a Markdown prompt or specification</h2>
+              <p>
+                Bring an existing .md or .markdown file into a new draft project. Its original text
+                is preserved; recognized headings become editable sections, not approved
+                requirements.
+              </p>
+            </div>
+            <label
+              className="button button-quiet project-import-button"
+              htmlFor="markdown-import-file"
+            >
+              {isSaving ? 'Importing…' : 'Choose Markdown file'}
+            </label>
+            <input
+              id="markdown-import-file"
+              aria-label="Import a Markdown document"
+              className="project-import-input"
+              type="file"
+              accept=".md,.markdown,text/markdown"
+              disabled={isSaving}
+              onChange={(event) => void handleImportMarkdown(event)}
+            />
+            <p className="project-import-hint">
+              Markdown files up to 1 MB · No AI provider is called during import.
+            </p>
+          </section>
+
           <div className="workspace-grid">
             <section className="intake-panel" aria-labelledby="intake-title">
               <div className="panel-heading">
@@ -599,7 +773,7 @@ export function App({ repository }: AppProps) {
 
       <footer className="footer">
         <span>Local-first by design. Your intent stays yours.</span>
-        <span className="build-status">PP-015 · Local and hosted AI providers</span>
+        <span className="build-status">PP-020 · Markdown and JSON project import</span>
       </footer>
     </main>
   );

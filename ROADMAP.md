@@ -139,6 +139,23 @@ Exit criteria met:
 
 **Validation:** Final documentation-inclusive CI [run #49369214328](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49369214328) passed formatting, TypeScript typecheck, ESLint, 238 tests across 25 files, and production build.
 
+**Implemented in PP-019 — portable project backup and restore:**
+- Download the complete validated `ProjectBrief` as a JSON backup, distinct from the generated prompt/specification handoffs.
+- Import through the existing migration and strict Zod validation boundary, with a 2 MB file-size limit.
+- Create a new active project with a fresh project ID, timestamps, revision, and empty export history; preserve all internal IDs and references.
+- Never overwrite existing projects during import.
+
+**Validation:** Final CI [run #49378550776](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49378550776) passed formatting, TypeScript typecheck, ESLint, 246 tests across 26 files, and production build.
+
+**Implemented in PP-020 — Markdown prompt and specification import:**
+- Import `.md` and `.markdown` files into a new draft project, without AI calls or external uploads.
+- Preserve complete original Markdown as the source request and derive editable sections from ATX headings outside fenced code blocks.
+- Keep requirements, decisions, assumptions, questions, and references empty; extracted text is not treated as approved intent.
+- Enforce 1 MiB file, 100,000-character project, 50,000-character section body, and 100-section limits.
+- Document supported syntax and import boundaries in [Markdown import](docs/markdown-import.md).
+
+**Validation:** [CI run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Import existing prompts and project files.

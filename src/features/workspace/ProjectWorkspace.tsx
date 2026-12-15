@@ -15,6 +15,7 @@ import {
 } from '../../domain/project/project.commands';
 import type { ProjectBrief, ProjectSection } from '../../domain/project/project.schema';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
+import { ProjectBackupPanel } from '../export/ProjectBackupPanel';
 import { SoftwarePackageExportPanel } from '../export/SoftwarePackageExportPanel';
 import { IntentAnalysisPanel } from '../analysis/IntentAnalysisPanel';
 import { ClarificationPanel } from '../clarification/ClarificationPanel';
@@ -278,6 +279,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
       )}
 
       <MarkdownExportPanel project={project} />
+      <ProjectBackupPanel project={project} />
       {project.taskCategory === 'software' && <SoftwarePackageExportPanel project={project} />}
       <IntentAnalysisPanel
         project={project}

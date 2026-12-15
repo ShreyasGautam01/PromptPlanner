@@ -6,6 +6,7 @@ import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
 import { proposeRequirement } from './domain/project/project.commands';
 import { createProject as createProjectBrief } from './domain/project/project.lifecycle';
+import { MAX_MARKDOWN_IMPORT_BYTES } from './application/use-cases/import-markdown';
 import { IndexedDbProjectRepository } from './persistence/indexeddb/project-indexeddb.repository';
 
 let databaseSequence = 0;
@@ -541,5 +542,135 @@ describe('App', () => {
         Reflect.deleteProperty(URL, 'revokeObjectURL');
       }
     }
+  });
+  it('imports a validated JSON backup as a separate project without replacing the source', async () => {
+    const repository = createTestRepository();
+    const source = createProjectBrief(
+      {
+        id: 'backup-source-id',
+        originalRequest: 'Build a local-first reading tracker.',
+        workflowMode: 'deep_planning',
+        taskCategory: 'software',
+        title: 'Reading tracker',
+      },
+      { actor: 'user', now: '2026-12-10T00:00:00.000Z' },
+    );
+    await repository.save(source);
+    renderApp(repository);
+    await waitForProjectList();
+
+    const backup = new File([JSON.stringify(source)], 'reading-tracker-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Import a project backup', { selector: 'input' }), {
+      target: { files: [backup] },
+    });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Reading tracker (imported)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/imported as a separate project/i)).toBeInTheDocument();
+    const projects = await repository.list();
+    expect(projects).toHaveLength(2);
+    expect(projects.find((project) => project.id === 'backup-source-id')).toMatchObject({
+      title: 'Reading tracker',
+      revision: 1,
+    });
+    expect(projects.find((project) => project.id !== 'backup-source-id')).toMatchObject({
+      title: 'Reading tracker (imported)',
+      originalRequest: source.originalRequest,
+      revision: 1,
+    });
+  });
+
+  it('rejects an unsupported backup without changing saved projects', async () => {
+    const repository = createTestRepository();
+    const source = createProjectBrief(
+      {
+        id: 'existing-project',
+        originalRequest: 'Keep this existing project.',
+        workflowMode: 'quick_refinement',
+      },
+      { actor: 'user', now: '2026-12-10T00:00:00.000Z' },
+    );
+    await repository.save(source);
+    renderApp(repository);
+    await waitForProjectList();
+
+    const backup = new File([JSON.stringify({ schemaVersion: 99 })], 'future.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Import a project backup', { selector: 'input' }), {
+      target: { files: [backup] },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/newer than the supported version/i);
+    expect(await repository.list()).toHaveLength(1);
+    expect((await repository.list())[0]?.id).toBe('existing-project');
+  });
+  it('imports Markdown as a draft project while preserving source text and headings', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const markdown = [
+      '# Study planner',
+      '',
+      'A local-first study planning tool.',
+      '',
+      '## Goals',
+      '',
+      'Organize revision sessions.',
+      '',
+      '## Constraints',
+      '',
+      'Work offline.',
+    ].join('\n');
+    const file = new File([markdown], 'study-planner.md', { type: 'text/markdown' });
+    fireEvent.change(screen.getByLabelText('Import a Markdown document', { selector: 'input' }), {
+      target: { files: [file] },
+    });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Study planner', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/original document is preserved/i)).toBeInTheDocument();
+
+    const imported = await repository.list();
+    expect(imported).toHaveLength(1);
+    expect(imported[0]).toMatchObject({
+      title: 'Study planner',
+      originalRequest: markdown,
+      taskCategory: 'general',
+      workflowMode: 'deep_planning',
+      requirements: [],
+      decisions: [],
+      assumptions: [],
+      questions: [],
+    });
+    expect(imported[0]?.sections.map((section) => section.title)).toEqual([
+      'Study planner',
+      'Study planner / Goals',
+      'Study planner / Constraints',
+    ]);
+    expect(imported[0]?.sections.every((section) => section.agentExportTarget === 'none')).toBe(
+      true,
+    );
+  });
+
+  it('rejects an oversized Markdown file without creating a project', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const file = new File(['x'.repeat(MAX_MARKDOWN_IMPORT_BYTES + 1)], 'large.md', {
+      type: 'text/markdown',
+    });
+    fireEvent.change(screen.getByLabelText('Import a Markdown document', { selector: 'input' }), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/exceeds the 1 MB import limit/i);
+    expect(await repository.list()).toHaveLength(0);
   });
 });

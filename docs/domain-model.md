@@ -140,3 +140,8 @@ Each section has `agentExportTarget`, defaulting to `none`. This is explicit use
 - `agent_skill`: when the section is complete and has content plus a valid description, export it as `skills/<section-key>/SKILL.md`.
 
 Older schema versions migrate without changing their section content and default every section to `none`. This intentionally avoids retroactively turning existing brief material into instructions. The section key is the skill directory/name; the description supplies the Agent Skills `description` field. Name and description constraints are validated before export. Incomplete or invalid designated sections are omitted and listed as export issues.
+
+
+## Markdown source import
+
+PP-020 imports Markdown as a draft project. The decoded document is retained as the exact `originalRequest`; ATX headings outside fenced code blocks are projected into editable sections. The import does not infer requirements, decisions, assumptions, or answers from prose. Those collections remain empty until the user explicitly creates or reviews their contents. All derived sections begin in progress with agent export purpose `none`. This keeps source text, draft specification structure, and approved requirements distinct.

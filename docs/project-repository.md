@@ -42,3 +42,13 @@ Error codes are `storage_unavailable`, `invalid_record`, and `operation_failed`.
 The adapter tests use `fake-indexeddb` as a development-only in-memory implementation of the browser IndexedDB API. Tests cover save/reload through a new repository instance, stable-ID upsert, delete, version-1 record migration, corrupt record rejection, unavailable storage, and invalid writes.
 
 The App integration tests create a project, unmount the app, mount it again with a new repository instance pointing at the same database, and reopen the saved project. This verifies the application/repository boundary as well as the adapter.
+
+## Portable backup import
+
+A project backup is the serialized, validated `ProjectBrief` object—not a compiled `PROMPT.md` or software-package export. Import parses untrusted JSON through `migrateProjectBrief`, then validates it with the current strict schema. Supported older schema versions are migrated; unsupported future versions and malformed records are rejected.
+
+The import use case creates a separate active project: it replaces the project ID, sets fresh creation/update timestamps and revision 1, removes archive state, and clears export history. Internal entity IDs and their relationships are retained. The project repository's `save` operation persists the validated copy; the UI never saves over the source project. The browser import UI rejects files larger than 2 MB before reading them.
+
+## Backup and restore validation
+
+The PP-019 import use case, UI flow, and persistence isolation are covered by automated tests. Final CI [run #49378550776](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49378550776) passed formatting, TypeScript typecheck, ESLint, 246 tests across 26 files, and production build.
