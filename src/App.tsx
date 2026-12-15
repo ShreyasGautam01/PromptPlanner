@@ -8,6 +8,11 @@ import {
 } from './domain/project/project.lifecycle';
 import type { DomainCommandContext } from './domain/project/project.commands';
 import {
+  ProjectExportHistoryEntrySchema,
+  type NewProjectExportHistoryEntry,
+  type ProjectHistoryRecord,
+} from './domain/project/project-history';
+import {
   MAX_PROJECT_REQUEST_LENGTH,
   type ProjectBrief,
   type TaskCategory,
@@ -91,6 +96,10 @@ export function App({ repository }: AppProps) {
   const [renamingProjectId, setRenamingProjectId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
+  const [historyEntries, setHistoryEntries] = useState<ProjectHistoryRecord[]>([]);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [historyRefreshToken, setHistoryRefreshToken] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,6 +128,38 @@ export function App({ repository }: AppProps) {
       cancelled = true;
     };
   }, [repository]);
+
+  useEffect(() => {
+    if (!selectedProjectId) {
+      setHistoryEntries([]);
+      setHistoryError(null);
+      setIsHistoryLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsHistoryLoading(true);
+    setHistoryError(null);
+
+    repository
+      .listHistory(selectedProjectId)
+      .then((records) => {
+        if (!cancelled) setHistoryEntries(records);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setHistoryError(getErrorMessage(error));
+          setHistoryEntries([]);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsHistoryLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [repository, selectedProjectId, historyRefreshToken]);
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
   const projectSearchQuery = projectSearch.trim().toLowerCase();
@@ -403,6 +444,7 @@ export function App({ repository }: AppProps) {
         current.map((item) => (item.id === nextProject.id ? nextProject : item)),
       );
       setNotice('Workspace changes saved locally.');
+      setHistoryRefreshToken((current) => current + 1);
       return true;
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -410,6 +452,21 @@ export function App({ repository }: AppProps) {
     } finally {
       setIsSaving(false);
     }
+  }
+
+  async function handleRecordExport(record: NewProjectExportHistoryEntry): Promise<void> {
+    const historyEntry = ProjectExportHistoryEntrySchema.parse({
+      ...record,
+      id: crypto.randomUUID(),
+      kind: 'export',
+      generatedAt: new Date().toISOString(),
+    });
+    await repository.recordExport(historyEntry);
+    setHistoryRefreshToken((current) => current + 1);
+  }
+
+  function retryHistory(): void {
+    setHistoryRefreshToken((current) => current + 1);
   }
 
   function beginRename(project: ProjectBrief) {
@@ -580,6 +637,11 @@ export function App({ repository }: AppProps) {
             onBack={() => setSelectedProjectId(null)}
             onSave={handleWorkspaceSave}
             project={selectedProject}
+            historyEntries={historyEntries}
+            isHistoryLoading={isHistoryLoading}
+            historyError={historyError}
+            onRetryHistory={retryHistory}
+            onRecordExport={handleRecordExport}
           />
         </section>
       ) : (
