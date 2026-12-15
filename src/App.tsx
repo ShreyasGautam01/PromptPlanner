@@ -272,6 +272,7 @@ export function App({ repository }: AppProps) {
       await repository.save(imported);
       setProjects((current) => [imported, ...current]);
       setFilter('active');
+      setProjectSearch('');
       setSelectedProjectId(imported.id);
       setNotice(
         'Markdown imported as a draft. The original document is preserved; extracted headings are editable sections, not accepted requirements.',
