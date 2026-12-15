@@ -272,7 +272,7 @@ Exit criteria met:
 - Persist only after an explicit Create draft project action; cancel or replace a preview without writing to IndexedDB.
 - Preserve exact original text and do not infer accepted requirements, decisions, assumptions, or clarifications.
 
-**Validation:** PP-033 validation is pending.
+**Validation:** Standard CI [run #49645215252](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49645215252) passed Prettier, TypeScript typecheck, ESLint, 340 tests across 36 files, and production build.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
