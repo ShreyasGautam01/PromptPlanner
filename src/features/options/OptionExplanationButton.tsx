@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ModelProviderError } from '../../application/ports/model-provider';
-import { explainOption, type OptionExplanation, type OptionExplanationContext } from '../../application/use-cases/explain-option';
+import {
+  explainOption,
+  type OptionExplanation,
+  type OptionExplanationContext,
+} from '../../application/use-cases/explain-option';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 
 interface OptionExplanationButtonProps {
@@ -121,11 +125,7 @@ export function OptionExplanationButton({
           {isExplaining ? 'Explaining…' : 'Explain this option'}
         </button>
         {isExplaining && (
-          <button
-            className="button button-small button-quiet"
-            onClick={handleCancel}
-            type="button"
-          >
+          <button className="button button-small button-quiet" onClick={handleCancel} type="button">
             Cancel
           </button>
         )}
@@ -138,27 +138,60 @@ export function OptionExplanationButton({
         </p>
       )}
       {explanation && (
-        <section className="workspace-hint option-explanation-result" id={resultId} aria-live="polite">
+        <section
+          className="workspace-hint option-explanation-result"
+          id={resultId}
+          aria-live="polite"
+        >
           <div className="workspace-item-meta">
             <strong>Option explanation</strong>
             <span className="provenance-chip">{fitLabel(explanation.fitAssessment)}</span>
           </div>
           <p>{explanation.explanation}</p>
-          <p><strong>When it fits</strong></p>
+          <p>
+            <strong>When it fits</strong>
+          </p>
           {explanation.bestFitWhen.length > 0 ? (
-            <ul>{explanation.bestFitWhen.map((item, index) => <li key={index}>{item}</li>)}</ul>
-          ) : <p>No specific fit conditions were established from the supplied context.</p>}
-          <p><strong>Trade-offs and risks</strong></p>
+            <ul>
+              {explanation.bestFitWhen.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>No specific fit conditions were established from the supplied context.</p>
+          )}
+          <p>
+            <strong>Trade-offs and risks</strong>
+          </p>
           {explanation.tradeoffsAndRisks.length > 0 ? (
-            <ul>{explanation.tradeoffsAndRisks.map((item, index) => <li key={index}>{item}</li>)}</ul>
-          ) : <p>No additional trade-offs were identified.</p>}
-          <p><strong>Unknowns to verify</strong></p>
+            <ul>
+              {explanation.tradeoffsAndRisks.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>No additional trade-offs were identified.</p>
+          )}
+          <p>
+            <strong>Unknowns to verify</strong>
+          </p>
           {explanation.unknownsToVerify.length > 0 ? (
-            <ul>{explanation.unknownsToVerify.map((item, index) => <li key={index}>{item}</li>)}</ul>
-          ) : <p>No additional unknowns were identified.</p>}
-          <p><strong>Fit assessment</strong></p>
+            <ul>
+              {explanation.unknownsToVerify.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>No additional unknowns were identified.</p>
+          )}
+          <p>
+            <strong>Fit assessment</strong>
+          </p>
           <p>{explanation.fitRationale}</p>
-          <p className="workspace-copy">AI-generated analysis of the supplied option context. It does not select or approve this option, and it is not saved to project data.</p>
+          <p className="workspace-copy">
+            AI-generated analysis of the supplied option context. It does not select or approve this
+            option, and it is not saved to project data.
+          </p>
         </section>
       )}
     </div>

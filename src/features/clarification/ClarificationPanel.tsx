@@ -265,40 +265,42 @@ export function ClarificationPanel({
                         }
                         htmlFor={inputId}
                       >
-                      <input
-                        checked={isSelected}
-                        disabled={isBusy}
-                        id={inputId}
-                        name={'question-' + question.id}
-                        onChange={(event) =>
-                          toggleOption(question, option.id, event.currentTarget.checked)
-                        }
-                        type={question.responseType === 'multiple_choice' ? 'checkbox' : 'radio'}
-                      />
-                      <span className="clarification-option-copy">
-                        <span className="clarification-option-title">
-                          <strong>{option.label}</strong>
-                          {isRecommended && <span className="recommended-label">Recommended</span>}
-                        </span>
-                        {option.description && <span>{option.description}</span>}
-                        {option.tradeoffs.length > 0 && (
-                          <span className="clarification-tradeoffs">
-                            <strong>Trade-offs</strong>
-                            <ul>
-                              {option.tradeoffs.map((tradeoff, index) => (
-                                <li key={index}>{tradeoff}</li>
-                              ))}
-                            </ul>
+                        <input
+                          checked={isSelected}
+                          disabled={isBusy}
+                          id={inputId}
+                          name={'question-' + question.id}
+                          onChange={(event) =>
+                            toggleOption(question, option.id, event.currentTarget.checked)
+                          }
+                          type={question.responseType === 'multiple_choice' ? 'checkbox' : 'radio'}
+                        />
+                        <span className="clarification-option-copy">
+                          <span className="clarification-option-title">
+                            <strong>{option.label}</strong>
+                            {isRecommended && (
+                              <span className="recommended-label">Recommended</span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                    </label>
-                    <OptionExplanationButton
-                      context={buildClarificationOptionContext(project, question, option)}
-                      session={session}
-                      hostedDisclosureAccepted={hostedDisclosureAccepted}
-                    />
-                  </div>
+                          {option.description && <span>{option.description}</span>}
+                          {option.tradeoffs.length > 0 && (
+                            <span className="clarification-tradeoffs">
+                              <strong>Trade-offs</strong>
+                              <ul>
+                                {option.tradeoffs.map((tradeoff, index) => (
+                                  <li key={index}>{tradeoff}</li>
+                                ))}
+                              </ul>
+                            </span>
+                          )}
+                        </span>
+                      </label>
+                      <OptionExplanationButton
+                        context={buildClarificationOptionContext(project, question, option)}
+                        session={session}
+                        hostedDisclosureAccepted={hostedDisclosureAccepted}
+                      />
+                    </div>
                   );
                 })}
               </fieldset>

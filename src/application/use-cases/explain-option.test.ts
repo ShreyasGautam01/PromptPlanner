@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createProject } from '../../domain/project/project.lifecycle';
 import { parseProjectBrief, type ProjectBrief } from '../../domain/project/project.schema';
 import { FakeModelProvider } from '../../providers/testing/fake-model-provider';
-import { ModelProviderError, type ModelProvider, type ModelRequest, type ModelResult } from '../ports/model-provider';
+import {
+  ModelProviderError,
+  type ModelProvider,
+  type ModelRequest,
+  type ModelResult,
+} from '../ports/model-provider';
 import {
   buildClarificationOptionContext,
   buildDecisionOptionContext,
@@ -19,7 +24,8 @@ function makeProject(): ProjectBrief {
     {
       id: 'option-explanation-project',
       title: 'Local-first study planner',
-      originalRequest: 'Build a private study planner with offline support and optional synchronization.',
+      originalRequest:
+        'Build a private study planner with offline support and optional synchronization.',
       workflowMode: 'deep_planning',
       taskCategory: 'software',
     },
@@ -110,12 +116,14 @@ function makeProject(): ProjectBrief {
 }
 
 const validOutput = {
-  explanation: 'IndexedDB stores structured records in the current browser profile and can support offline access.',
+  explanation:
+    'IndexedDB stores structured records in the current browser profile and can support offline access.',
   bestFitWhen: ['The first release must work without a backend.'],
   tradeoffsAndRisks: ['The browser profile is not automatically synchronized across devices.'],
   unknownsToVerify: ['Define how users back up or move their local data.'],
   fitAssessment: 'strong_fit',
-  fitRationale: 'The accepted requirement calls for offline plan access and the current release has no backend.',
+  fitRationale:
+    'The accepted requirement calls for offline plan access and the current release has no backend.',
 } as const;
 
 describe('build option explanation contexts', () => {
@@ -135,7 +143,9 @@ describe('build option explanation contexts', () => {
     });
     expect(context).not.toHaveProperty('originalRequest');
     expect(context).not.toHaveProperty('summary');
-    expect(JSON.stringify(context)).not.toContain('Consider synchronizing plans to multiple devices.');
+    expect(JSON.stringify(context)).not.toContain(
+      'Consider synchronizing plans to multiple devices.',
+    );
     expect(JSON.stringify(context)).not.toContain('option-cloud');
   });
 
@@ -169,11 +179,7 @@ describe('build option explanation contexts', () => {
       question,
       question.options[0]!,
     );
-    const decisionContext = buildDecisionOptionContext(
-      project,
-      decision,
-      decision.options[0]!,
-    );
+    const decisionContext = buildDecisionOptionContext(project, decision, decision.options[0]!);
 
     expect(questionContext.relatedAcceptedRequirements).toEqual([
       'Users can create and review plans without a network connection.',
@@ -193,7 +199,10 @@ describe('build option explanation contexts', () => {
       decisionStatus: 'decided',
       currentSelection: 'IndexedDB',
       decisionRationale: 'The first release has no backend.',
-      option: { label: 'Hosted database', costImplications: 'Hosting and operational costs depend on usage.' },
+      option: {
+        label: 'Hosted database',
+        costImplications: 'Hosting and operational costs depend on usage.',
+      },
       alternatives: [{ label: 'IndexedDB' }],
       relatedAcceptedRequirements: [
         'Users can create and review plans without a network connection.',
@@ -237,7 +246,9 @@ describe('explainOption', () => {
     const project = makeProject();
     const question = project.questions[0]!;
     const context = buildClarificationOptionContext(project, question, question.options[0]!);
-    const provider = new FakeModelProvider({ respond: () => ({ explanation: 'Missing required fields.' }) });
+    const provider = new FakeModelProvider({
+      respond: () => ({ explanation: 'Missing required fields.' }),
+    });
 
     await expect(explainOption({ provider, model: 'fake-model', context })).rejects.toMatchObject({
       name: 'ModelProviderError',
@@ -253,9 +264,17 @@ describe('explainOption', () => {
         return validOutput;
       },
     });
-    const invalid = { question: ' ', context: 'reason', option: {}, alternatives: [], relatedAcceptedRequirements: [] } as unknown as OptionExplanationContext;
+    const invalid = {
+      question: ' ',
+      context: 'reason',
+      option: {},
+      alternatives: [],
+      relatedAcceptedRequirements: [],
+    } as unknown as OptionExplanationContext;
 
-    await expect(explainOption({ provider, model: 'fake-model', context: invalid })).rejects.toThrow();
+    await expect(
+      explainOption({ provider, model: 'fake-model', context: invalid }),
+    ).rejects.toThrow();
     expect(called).toBe(false);
   });
 
@@ -263,7 +282,9 @@ describe('explainOption', () => {
     const provider: ModelProvider = {
       id: 'truncated-provider',
       capabilities: { structuredOutput: true, streaming: false },
-      async generate<TInput, TOutput>(_request: ModelRequest<TInput>): Promise<ModelResult<TOutput>> {
+      async generate<TInput, TOutput>(
+        _request: ModelRequest<TInput>,
+      ): Promise<ModelResult<TOutput>> {
         return {
           output: validOutput as TOutput,
           providerId: 'truncated-provider',

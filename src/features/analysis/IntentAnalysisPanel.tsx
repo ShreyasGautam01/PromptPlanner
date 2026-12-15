@@ -799,8 +799,8 @@ export function IntentAnalysisPanel({
             workflow/category metadata; gap and consistency analysis send scoped project context.
             Option explanations send only the selected option, its alternatives, and directly linked
             accepted requirements—not the original request or full project. OpenRouter routes
-            requests to upstream model providers; their logging,
-            retention, and training practices can differ. Review the{' '}
+            requests to upstream model providers; their logging, retention, and training practices
+            can differ. Review the{' '}
             <a href="https://openrouter.ai/privacy" target="_blank" rel="noreferrer">
               OpenRouter privacy policy
             </a>{' '}

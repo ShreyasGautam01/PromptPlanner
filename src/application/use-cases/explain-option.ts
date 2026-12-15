@@ -141,13 +141,35 @@ const EXPLAIN_OPTION_JSON_SCHEMA = {
   type: 'object',
   properties: {
     explanation: { type: 'string', minLength: 1, maxLength: 4_000 },
-    bestFitWhen: { type: 'array', maxItems: 6, items: { type: 'string', minLength: 1, maxLength: 800 } },
-    tradeoffsAndRisks: { type: 'array', maxItems: 8, items: { type: 'string', minLength: 1, maxLength: 800 } },
-    unknownsToVerify: { type: 'array', maxItems: 8, items: { type: 'string', minLength: 1, maxLength: 800 } },
-    fitAssessment: { type: 'string', enum: ['strong_fit', 'conditional_fit', 'weak_fit', 'insufficient_context'] },
+    bestFitWhen: {
+      type: 'array',
+      maxItems: 6,
+      items: { type: 'string', minLength: 1, maxLength: 800 },
+    },
+    tradeoffsAndRisks: {
+      type: 'array',
+      maxItems: 8,
+      items: { type: 'string', minLength: 1, maxLength: 800 },
+    },
+    unknownsToVerify: {
+      type: 'array',
+      maxItems: 8,
+      items: { type: 'string', minLength: 1, maxLength: 800 },
+    },
+    fitAssessment: {
+      type: 'string',
+      enum: ['strong_fit', 'conditional_fit', 'weak_fit', 'insufficient_context'],
+    },
     fitRationale: { type: 'string', minLength: 1, maxLength: 2_000 },
   },
-  required: ['explanation', 'bestFitWhen', 'tradeoffsAndRisks', 'unknownsToVerify', 'fitAssessment', 'fitRationale'],
+  required: [
+    'explanation',
+    'bestFitWhen',
+    'tradeoffsAndRisks',
+    'unknownsToVerify',
+    'fitAssessment',
+    'fitRationale',
+  ],
   additionalProperties: false,
 } as const satisfies Readonly<Record<string, unknown>>;
 

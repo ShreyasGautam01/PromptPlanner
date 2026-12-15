@@ -33,7 +33,8 @@ const output = {
   tradeoffsAndRisks: ['The browser profile is not automatically synchronized across devices.'],
   unknownsToVerify: ['Define how users back up their local data.'],
   fitAssessment: 'strong_fit' as const,
-  fitRationale: 'The accepted requirement prioritizes offline access and the first release has no backend.',
+  fitRationale:
+    'The accepted requirement prioritizes offline access and the first release has no backend.',
 };
 
 function makeSession(providerKind: 'ollama' | 'openrouter' = 'ollama'): EvaluationProviderSession {
@@ -47,11 +48,7 @@ function makeSession(providerKind: 'ollama' | 'openrouter' = 'ollama'): Evaluati
 describe('OptionExplanationButton', () => {
   it('requires a connected provider before allowing an explanation', () => {
     render(
-      <OptionExplanationButton
-        context={context}
-        session={null}
-        hostedDisclosureAccepted={false}
-      />,
+      <OptionExplanationButton context={context} session={null} hostedDisclosureAccepted={false} />,
     );
 
     expect(screen.getByRole('button', { name: 'Explain this option' })).toBeDisabled();
@@ -68,7 +65,9 @@ describe('OptionExplanationButton', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Explain this option' })).toBeDisabled();
-    expect(screen.getByText(/accept the OpenRouter data-sharing disclosure in Analysis/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/accept the OpenRouter data-sharing disclosure in Analysis/i),
+    ).toBeInTheDocument();
   });
 
   it('shows a validated explanation without invoking project persistence', async () => {
@@ -120,7 +119,11 @@ describe('OptionExplanationButton', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Explain this option' }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/did not match the option-explanation schema/i));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /did not match the option-explanation schema/i,
+      ),
+    );
     expect(screen.queryByText('Option explanation')).not.toBeInTheDocument();
   });
 
