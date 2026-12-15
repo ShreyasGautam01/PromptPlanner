@@ -168,8 +168,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={[]}
         isLoading={false}
+        isSaving={false}
         error="Local history could not be loaded."
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
