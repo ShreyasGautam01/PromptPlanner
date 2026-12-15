@@ -201,6 +201,15 @@ Exit criteria met:
 
 **Validation:** Final implementation CI [run #49593543539](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49593543539) passed Prettier, TypeScript typecheck, ESLint, 285 tests across 29 files, and production build.
 
+**Implemented in PP-026 — deeper option explanations:**
+- Added on-demand explanations for clarification options and recorded decision options.
+- Reused the configured workspace provider session; OpenRouter explanations are gated by the existing hosted-data acknowledgement.
+- Restricted provider input to one option, alternatives, relevant question/decision context, and directly linked accepted requirements.
+- Kept results ephemeral; they do not change project answers, decisions, revisions, persistence, or exports.
+- Added cancellation and strict structured response validation; no automatic retry is performed.
+
+**Validation:** Final documentation-inclusive PP-026 PR CI is pending.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.
