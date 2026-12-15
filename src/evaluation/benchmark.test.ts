@@ -348,8 +348,12 @@ describe('provider-driven evaluation benchmark', () => {
     expect(capturedLearningGapContexts).toHaveLength(1);
     expect(capturedLearningGapContexts[0]).toMatchObject({
       existingQuestions: [{ prompt: 'How much study time is available?', status: 'answered' }],
-      existingDecisions: [
-        { question: 'Which SQL environment should the exercises use?', status: 'decided' },
+      decisions: [
+        {
+          question: 'Which SQL environment should the exercises use?',
+          status: 'decided',
+          selectedChoice: 'SQLite',
+        },
       ],
     });
     const learningGap = report.results.find(
