@@ -124,7 +124,8 @@ Priority definitions: **P0** required for the first usable release; **P1** valua
 - **FR-022 (P0):** Support custom answer, accept recommendation, skip, and defer.
 - **FR-023 (P0):** Do not require users to answer low-impact questions before generating an output.
 - **FR-024 (P0):** Present relevant explanations in accessible language without hiding technical accuracy.
-- **FR-025 (P1):** Allow users to request a deeper explanation of any option.
+- **FR-025 (P1):** Allow users to request a deeper explanation of any clarification or decision option. The explanation describes fit conditions, trade-offs/risks, unknowns to verify, and a qualified fit assessment without selecting or approving the option.
+- **FR-025 scope:** Explanations are on-demand, provider-backed, structured, and ephemeral. They must not update the answer, decision status, project revision, or persistence/export history. Hosted-provider use requires the existing explicit data-sharing acknowledgement.
 - **FR-026 (P1):** Support comparison of multiple implementation approaches.
 
 ### Review and consistency
@@ -220,7 +221,7 @@ Do not use one unconstrained call to generate a giant final document. Implement 
 
 1. `analyzeIntent`: original request → structured interpretation.
 2. `identifyGaps`: current brief → prioritized clarification questions and consequential unanswered gaps.
-3. `explainOptions`: selected decision context → options, trade-offs, and qualified recommendation.
+3. `explainOptions`: one selected clarification/decision option plus its alternatives, question/decision context, and directly linked accepted requirements → plain-language explanation, fit conditions, trade-offs/risks, unknowns to verify, and a qualified fit assessment. Do not send the immutable original request, project summary, unrelated project records, or proposed/unapproved requirements. The response is ephemeral and never selects or approves the option.
 4. `proposeRefinement`: source statement → proposed wording, rationale, and preserved meaning.
 5. `checkConsistency`: scoped brief → explicit contradictions between accepted requirements and decided decisions, each linked to the source entities. Findings are suggestions until the user saves and resolves or defers them.
 6. `compileReview`: accepted brief → final readiness report (the actual Markdown rendering remains deterministic code).
