@@ -140,6 +140,7 @@ export function App({ repository }: AppProps) {
     let cancelled = false;
     setIsHistoryLoading(true);
     setHistoryError(null);
+    setHistoryEntries([]);
 
     repository
       .listHistory(selectedProjectId)
