@@ -2600,3 +2600,116 @@ textarea:focus,
   font-weight: 400;
   opacity: 0.75;
 }
+
+/* PP-028 local project revision and export history */
+.project-history-panel {
+  min-width: 0;
+}
+
+.revision-history-group {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.revision-history-group h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.revision-history-item > p {
+  margin: 0;
+}
+
+.revision-history-fields,
+.revision-snapshot-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  color: #687064;
+  font-size: 10px;
+}
+
+.revision-history-fields span,
+.revision-snapshot-counts span {
+  padding: 3px 7px;
+  border: 1px solid #e1e5dc;
+  border-radius: 999px;
+  background: #fafbf8;
+}
+
+.revision-snapshot-preview {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #dfe3da;
+  border-radius: 9px;
+  background: #fbfcf8;
+}
+
+.revision-snapshot-preview h4,
+.revision-snapshot-preview h5 {
+  margin: 0;
+  color: var(--ink);
+}
+
+.revision-snapshot-preview h5 {
+  font-size: 11px;
+  font-weight: 680;
+}
+
+.revision-snapshot-preview > p {
+  margin: 0;
+}
+
+.revision-snapshot-request {
+  max-height: 240px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #e4e7df;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #41463f;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.revision-snapshot-list {
+  display: grid;
+  gap: 7px;
+}
+
+.revision-snapshot-list article {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid #e7eae3;
+  color: #596057;
+  font-size: 11px;
+}
+
+.revision-snapshot-list article > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.revision-snapshot-list article > span {
+  color: #7c8379;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.revision-history-hash {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #788073;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+}

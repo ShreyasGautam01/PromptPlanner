@@ -220,6 +220,16 @@ Exit criteria met:
 
 **Validation:** Implementation CI [run #49606180782](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49606180782) passed Prettier, TypeScript typecheck, ESLint, 316 tests across 33 files, and production build.
 
+**Implemented in PP-028 — local project revision and export history:**
+- Added a separate IndexedDB history store for immutable ProjectBrief snapshots and compiled-output events.
+- Made project writes and their matching revision snapshots atomic; rejected stale and same-revision content changes.
+- Upgraded database v1 to v2 without discarding project records and seeded baseline snapshots for existing projects.
+- Added a History workspace panel to inspect read-only snapshots and see generated outputs linked to their source revision.
+- Recorded Markdown, software-package, and JSON-backup actions without incrementing the project revision.
+- Deleted history with the owning project and documented local-storage growth/privacy limits.
+
+**Validation:** Final documentation-inclusive CI [run #49630479347](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49630479347) passed Prettier, TypeScript typecheck, ESLint, 326 tests across 34 files, and the production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.

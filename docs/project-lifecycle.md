@@ -6,7 +6,7 @@ The createProject command creates a versioned ProjectBrief from user-entered fre
 
 The exact input string is stored in originalRequest. The visible title is initialized from the first non-blank line (truncated for display when necessary), and can be renamed independently. Creation starts at revision 1 with empty structured sections, requirements, questions, decisions, assumptions, references, and export history.
 
-Creation is a user-only domain command. It validates the complete object against ProjectBriefSchema before returning it.
+Creation is a user-only domain command. It validates the complete object against ProjectBriefSchema before returning it. The first successful repository save creates a separate local revision-1 snapshot in project history; opening older projects after the database upgrade also seeds a baseline snapshot from their current saved state.
 
 ## Rename
 

@@ -14,6 +14,10 @@ import {
   type DomainCommandContext,
 } from '../../domain/project/project.commands';
 import type { ProjectBrief, ProjectSection } from '../../domain/project/project.schema';
+import type {
+  NewProjectExportHistoryEntry,
+  ProjectHistoryRecord,
+} from '../../domain/project/project-history';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 import { ProjectBackupPanel } from '../export/ProjectBackupPanel';
 import { SoftwarePackageExportPanel } from '../export/SoftwarePackageExportPanel';
@@ -26,12 +30,18 @@ import { buildDecisionOptionContext } from '../../application/use-cases/explain-
 import { buildApproachComparisonContext } from '../../application/use-cases/compare-approaches';
 import { ApproachComparisonButton } from '../options/ApproachComparisonButton';
 import { OptionExplanationButton } from '../options/OptionExplanationButton';
+import { ProjectHistoryPanel } from './ProjectHistoryPanel';
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
   isSaving: boolean;
   onBack: () => void;
   onSave: (nextProject: ProjectBrief) => Promise<boolean>;
+  historyEntries: ProjectHistoryRecord[];
+  isHistoryLoading: boolean;
+  historyError: string | null;
+  onRetryHistory: () => void;
+  onRecordExport: (record: NewProjectExportHistoryEntry) => Promise<void>;
 }
 
 type SectionDraft = {
@@ -96,7 +106,17 @@ function makeSectionKey(title: string, sections: ProjectSection[]): string {
   return candidate;
 }
 
-export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectWorkspaceProps) {
+export function ProjectWorkspace({
+  project,
+  isSaving,
+  onBack,
+  onSave,
+  historyEntries,
+  isHistoryLoading,
+  historyError,
+  onRetryHistory,
+  onRecordExport,
+}: ProjectWorkspaceProps) {
   const [evaluationSession, setEvaluationSession] = useState<EvaluationProviderSession | null>(
     null,
   );
@@ -287,9 +307,11 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
         </p>
       )}
 
-      <MarkdownExportPanel project={project} />
-      <ProjectBackupPanel project={project} />
-      {project.taskCategory === 'software' && <SoftwarePackageExportPanel project={project} />}
+      <MarkdownExportPanel project={project} onExported={onRecordExport} />
+      <ProjectBackupPanel project={project} onExported={onRecordExport} />
+      {project.taskCategory === 'software' && (
+        <SoftwarePackageExportPanel project={project} onExported={onRecordExport} />
+      )}
       <IntentAnalysisPanel
         project={project}
         isSaving={isSaving}
@@ -323,6 +345,7 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
           <a href="#workspace-open-items">
             Open items <span className="nav-count">{unresolvedCount}</span>
           </a>
+          <a href="#workspace-history">History</a>
 
           {orderedSections.length > 0 && (
             <>
@@ -928,6 +951,14 @@ export function ProjectWorkspace({ project, isSaving, onBack, onSave }: ProjectW
               </div>
             )}
           </section>
+
+          <ProjectHistoryPanel
+            key={project.id}
+            entries={historyEntries}
+            isLoading={isHistoryLoading}
+            error={historyError}
+            onRetry={onRetryHistory}
+          />
 
           {orderedSections.map((section) => {
             const draft = getSectionDraft(section);

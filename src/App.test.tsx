@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ProjectRepository } from './application/ports/project.repository';
 import { ProjectRepositoryError } from './application/ports/project.repository';
@@ -303,6 +303,35 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('records project revisions and previews the saved snapshot in History', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await createProject('Build a note planner with local persistence.');
+
+    const history = await screen.findByRole('region', { name: 'Revision history' });
+    await waitFor(() => {
+      expect(within(history).getByText('Revision 1')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Add a requirement you have explicitly decided on'), {
+      target: { value: 'The application must preserve notes locally.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add accepted requirement' }));
+
+    await waitFor(() => {
+      expect(within(history).getByText('Revision 2')).toBeInTheDocument();
+      expect(within(history).getByText('Updated Requirements')).toBeInTheDocument();
+    });
+
+    const inspectButtons = within(history).getAllByRole('button', {
+      name: 'Inspect snapshot',
+    });
+    fireEvent.click(inspectButtons[0]!);
+    const preview = await screen.findByRole('region', { name: 'Revision 2 snapshot' });
+    expect(preview).toHaveTextContent('The application must preserve notes locally.');
+    expect(preview).toHaveTextContent('Build a note planner with local persistence.');
+  });
+
   it('reopens a project from the project list', async () => {
     renderApp();
     await createProject('Build a personal budget tool.');
@@ -399,6 +428,8 @@ describe('App', () => {
         );
       },
       delete: async () => undefined,
+      listHistory: async () => [],
+      recordExport: async () => undefined,
     };
 
     renderApp(repository);
@@ -425,6 +456,8 @@ describe('App', () => {
       get: async () => null,
       save: async () => undefined,
       delete: async () => undefined,
+      listHistory: async () => [],
+      recordExport: async () => undefined,
     };
 
     renderApp(repository);
@@ -627,6 +660,8 @@ describe('App', () => {
         throw new ProjectRepositoryError('operation_failed', 'The browser refused this change.');
       },
       delete: async () => undefined,
+      listHistory: async () => [],
+      recordExport: async () => undefined,
     };
 
     renderApp(repository);
@@ -675,10 +710,15 @@ describe('App', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Open Export copy test' }));
       fireEvent.click(await screen.findByRole('button', { name: 'Copy Markdown' }));
 
-      expect(await screen.findByRole('status')).toHaveTextContent('PROMPT.md copied');
+      expect(await screen.findByText('PROMPT.md copied to the clipboard.')).toBeInTheDocument();
       expect(writeText).toHaveBeenCalledTimes(1);
       expect(writeText.mock.calls[0]?.[0]).toContain('# Export copy test');
       expect(writeText.mock.calls[0]?.[0]).toContain('Build a local-first note planner.');
+      const history = screen.getByRole('region', { name: 'Revision history' });
+      await waitFor(() => {
+        expect(within(history).getByText('PROMPT.md')).toBeInTheDocument();
+        expect(within(history).getByText('Generated from project revision 1.')).toBeInTheDocument();
+      });
     } finally {
       if (previousClipboard) {
         Object.defineProperty(navigator, 'clipboard', previousClipboard);

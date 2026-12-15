@@ -75,6 +75,7 @@ export const AssumptionProvenanceSchema = RequirementProvenanceSchema;
 export const ExportFormatSchema = z.enum([
   'prompt_markdown',
   'project_package',
+  'project_backup_json',
   'agents_md',
   'agent_skill',
 ]);

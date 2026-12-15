@@ -1,12 +1,14 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { createProject } from '../../domain/project/project.lifecycle';
+import { createProject, renameProject } from '../../domain/project/project.lifecycle';
 import { PROJECT_SCHEMA_VERSION, type ProjectBrief } from '../../domain/project/project.schema';
 import { ProjectRepositoryError } from '../../application/ports/project.repository';
 import {
   IndexedDbProjectRepository,
   PROJECT_DATABASE_VERSION,
   PROJECT_OBJECT_STORE,
+  PROJECT_HISTORY_OBJECT_STORE,
+  PROJECT_HISTORY_PROJECT_INDEX,
 } from './project-indexeddb.repository';
 
 const timestamp = '2026-12-05T12:00:00.000Z';
@@ -32,6 +34,10 @@ function openRawDatabase(factory: IDBFactory, databaseName: string): Promise<IDB
 
     request.onupgradeneeded = () => {
       request.result.createObjectStore(PROJECT_OBJECT_STORE, { keyPath: 'id' });
+      const history = request.result.createObjectStore(PROJECT_HISTORY_OBJECT_STORE, {
+        keyPath: 'id',
+      });
+      history.createIndex(PROJECT_HISTORY_PROJECT_INDEX, 'projectId', { unique: false });
     };
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
@@ -73,7 +79,10 @@ describe('IndexedDbProjectRepository', () => {
   it('updates a project by stable ID instead of creating a duplicate', async () => {
     const repository = makeRepository(new IDBFactory(), 'upsert');
     const project = makeProject();
-    const renamed = { ...project, title: 'Knowledge base' };
+    const renamed = renameProject(project, 'Knowledge base', {
+      actor: 'user',
+      now: '2026-12-05T12:01:00.000Z',
+    });
 
     await repository.save(project);
     await repository.save(renamed);
@@ -85,6 +94,91 @@ describe('IndexedDbProjectRepository', () => {
     });
   });
 
+  it('records an immutable snapshot for each saved project revision', async () => {
+    const repository = makeRepository(new IDBFactory(), 'revision-history');
+    const project = makeProject();
+    const renamed = renameProject(project, 'Knowledge base', {
+      actor: 'user',
+      now: '2026-12-05T12:01:00.000Z',
+    });
+
+    await repository.save(project);
+    await repository.save(renamed);
+
+    const history = await repository.listHistory(project.id);
+    const revisions = history.filter((item) => item.kind === 'revision');
+
+    expect(revisions.map((item) => item.revision)).toEqual([2, 1]);
+    expect(revisions[0]).toMatchObject({
+      kind: 'revision',
+      title: 'Knowledge base',
+      summary: 'Updated Project title',
+      changedFields: ['title'],
+      snapshot: renamed,
+    });
+    expect(revisions[1]).toMatchObject({
+      kind: 'revision',
+      revision: 1,
+      summary: 'Initial project snapshot',
+      snapshot: project,
+    });
+  });
+
+  it('rejects content changes that do not advance the project revision', async () => {
+    const repository = makeRepository(new IDBFactory(), 'same-revision');
+    const project = makeProject();
+    await repository.save(project);
+
+    await expect(
+      repository.save({ ...project, title: 'Changed without a revision' }),
+    ).rejects.toMatchObject({ code: 'stale_revision' });
+
+    await expect(repository.get(project.id)).resolves.toEqual(project);
+    await expect(repository.listHistory(project.id)).resolves.toHaveLength(1);
+  });
+
+  it('records a compiled output against its source revision without changing the project revision', async () => {
+    const repository = makeRepository(new IDBFactory(), 'export-history');
+    const project = makeProject();
+    await repository.save(project);
+
+    await repository.recordExport({
+      id: 'export:prompt-markdown-1',
+      projectId: project.id,
+      kind: 'export',
+      format: 'prompt_markdown',
+      generatedAt: '2026-12-05T12:02:00.000Z',
+      projectRevision: project.revision,
+      fileName: 'knowledge-base.md',
+    });
+
+    const history = await repository.listHistory(project.id);
+    expect(history[0]).toMatchObject({
+      kind: 'export',
+      format: 'prompt_markdown',
+      projectRevision: 1,
+      fileName: 'knowledge-base.md',
+    });
+    await expect(repository.get(project.id)).resolves.toMatchObject({ revision: 1 });
+  });
+
+  it('rejects export history for an unknown source revision', async () => {
+    const repository = makeRepository(new IDBFactory(), 'unknown-export-revision');
+    const project = makeProject();
+    await repository.save(project);
+
+    await expect(
+      repository.recordExport({
+        id: 'export:unknown-revision',
+        projectId: project.id,
+        kind: 'export',
+        format: 'project_package',
+        generatedAt: '2026-12-05T12:02:00.000Z',
+        projectRevision: 2,
+      }),
+    ).rejects.toMatchObject({ code: 'invalid_record' });
+  });
+
   it('deletes only the requested project', async () => {
     const repository = makeRepository(new IDBFactory(), 'delete');
 
@@ -94,6 +188,53 @@ describe('IndexedDbProjectRepository', () => {
 
     await expect(repository.list()).resolves.toMatchObject([{ id: 'project-2' }]);
     await expect(repository.get('project-1')).resolves.toBeNull();
+    await expect(repository.listHistory('project-1')).resolves.toEqual([]);
+    await expect(repository.listHistory('project-2')).resolves.toHaveLength(1);
+  });
+
+  it('upgrades an existing database from version 1 and seeds a baseline history snapshot', async () => {
+    const factory = new IDBFactory();
+    const databaseName = 'database-version-migration';
+    const initial = makeProject();
+    const project = renameProject(initial, 'Legacy knowledge base', {
+      actor: 'user',
+      now: '2026-12-05T12:01:00.000Z',
+    });
+
+    const legacyDatabase = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = factory.open(databaseName, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(PROJECT_OBJECT_STORE, { keyPath: 'id' });
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      const transaction = legacyDatabase.transaction(PROJECT_OBJECT_STORE, 'readwrite');
+      transaction.objectStore(PROJECT_OBJECT_STORE).put(project);
+      transaction.oncomplete = () => resolve();
+      transaction.onabort = () => reject(transaction.error);
+      transaction.onerror = () => reject(transaction.error);
+    });
+    legacyDatabase.close();
+
+    const repository = makeRepository(factory, databaseName);
+    await expect(repository.get(project.id)).resolves.toEqual(project);
+
+    const history = await repository.listHistory(project.id);
+    expect(history).toMatchObject([
+      expect.objectContaining({
+        kind: 'revision',
+        revision: 2,
+        summary: 'Baseline snapshot — earlier revisions unavailable',
+      }),
+    ]);
+
+    const upgradedDatabase = await openRawDatabase(factory, databaseName);
+    expect(upgradedDatabase.version).toBe(PROJECT_DATABASE_VERSION);
+    expect(upgradedDatabase.objectStoreNames.contains(PROJECT_HISTORY_OBJECT_STORE)).toBe(true);
+    upgradedDatabase.close();
   });
 
   it('migrates version-1 records, validates them, and writes the migrated form back', async () => {
@@ -125,6 +266,13 @@ describe('IndexedDbProjectRepository', () => {
     database.close();
 
     expect(persisted).toMatchObject({ schemaVersion: PROJECT_SCHEMA_VERSION });
+    await expect(repository.listHistory(project.id)).resolves.toMatchObject([
+      expect.objectContaining({
+        kind: 'revision',
+        revision: project.revision,
+        summary: 'Baseline snapshot — earlier revisions unavailable',
+      }),
+    ]);
   });
 
   it('rejects a corrupt stored record instead of silently skipping it', async () => {

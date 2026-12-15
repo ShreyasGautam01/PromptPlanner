@@ -1,13 +1,24 @@
 import { migrateProjectBrief } from '../../domain/project/project.migrations';
 import { parseProjectBrief, type ProjectBrief } from '../../domain/project/project.schema';
 import {
+  createProjectRevisionHistoryEntry,
+  createProjectRevisionBaselineEntry,
+  ProjectHistoryRecordSchema,
+  ProjectExportHistoryEntrySchema,
+  projectRevisionHistoryId,
+  type ProjectExportHistoryEntry,
+  type ProjectHistoryRecord,
+} from '../../domain/project/project-history';
+import {
   ProjectRepositoryError,
   type ProjectRepository,
 } from '../../application/ports/project.repository';
 
 export const PROJECT_DATABASE_NAME = 'promptplanner';
-export const PROJECT_DATABASE_VERSION = 1;
+export const PROJECT_DATABASE_VERSION = 2;
 export const PROJECT_OBJECT_STORE = 'projects';
+export const PROJECT_HISTORY_OBJECT_STORE = 'projectHistory';
+export const PROJECT_HISTORY_PROJECT_INDEX = 'by-project';
 
 export interface IndexedDbProjectRepositoryOptions {
   /** Injectable so tests can use an isolated IndexedDB implementation. */
@@ -53,12 +64,43 @@ function parseStoredProject(record: unknown): ProjectBrief {
   }
 }
 
+function parseStoredHistoryRecord(record: unknown): ProjectHistoryRecord {
+  try {
+    return ProjectHistoryRecordSchema.parse(record);
+  } catch (error) {
+    throw new ProjectRepositoryError(
+      'invalid_record',
+      'A project history record is invalid. Its stored record was left untouched.',
+      { cause: error },
+    );
+  }
+}
+
+function projectsAreEqual(left: ProjectBrief, right: ProjectBrief): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function validateRevisionSnapshot(record: unknown, project: ProjectBrief): void {
+  const parsed = parseStoredHistoryRecord(record);
+  if (
+    parsed.kind !== 'revision' ||
+    parsed.projectId !== project.id ||
+    parsed.revision !== project.revision ||
+    !projectsAreEqual(parsed.snapshot, project)
+  ) {
+    throw new ProjectRepositoryError(
+      'invalid_record',
+      'The stored revision snapshot does not match the saved project revision.',
+    );
+  }
+}
+
 /**
  * Browser IndexedDB adapter for the ProjectRepository port.
  *
- * Every value entering or leaving storage is validated. Version migrations
- * are written back transactionally; invalid records are never silently
- * skipped or deleted.
+ * Project snapshots and export events are written to a separate history store.
+ * Project updates and their matching history snapshots commit in one
+ * transaction, so the current project cannot advance without its history.
  */
 export class IndexedDbProjectRepository implements ProjectRepository {
   private readonly factory: IDBFactory | null;
@@ -87,6 +129,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
       );
     }
 
+    await this.ensureRevisionBaselines(projects);
     return projects;
   }
 
@@ -105,6 +148,7 @@ export class IndexedDbProjectRepository implements ProjectRepository {
       await this.transact('readwrite', (store) => requestResult(store.put(project)));
     }
 
+    await this.ensureRevisionBaselines([project]);
     return project;
   }
 
@@ -121,11 +165,197 @@ export class IndexedDbProjectRepository implements ProjectRepository {
       );
     }
 
-    await this.transact('readwrite', (store) => requestResult(store.put(project)));
+    await this.transactStores(
+      'readwrite',
+      [PROJECT_OBJECT_STORE, PROJECT_HISTORY_OBJECT_STORE],
+      async (transaction) => {
+        const projects = transaction.objectStore(PROJECT_OBJECT_STORE);
+        const history = transaction.objectStore(PROJECT_HISTORY_OBJECT_STORE);
+        const existingRecord = await requestResult<unknown | undefined>(projects.get(project.id));
+        const previous = existingRecord === undefined ? null : parseStoredProject(existingRecord);
+
+        if (previous && project.revision < previous.revision) {
+          throw new ProjectRepositoryError(
+            'stale_revision',
+            'This project revision is older than the saved version. Reload the project before saving again.',
+          );
+        }
+
+        if (previous && project.revision === previous.revision) {
+          if (!projectsAreEqual(previous, project)) {
+            throw new ProjectRepositoryError(
+              'stale_revision',
+              'The project content changed without a revision increment. Reload the project and retry the edit.',
+            );
+          }
+
+          const currentHistoryId = projectRevisionHistoryId(project.id, project.revision);
+          const currentHistory = await requestResult<unknown | undefined>(
+            history.get(currentHistoryId),
+          );
+          if (currentHistory === undefined) {
+            history.put(createProjectRevisionBaselineEntry(project));
+          } else {
+            validateRevisionSnapshot(currentHistory, project);
+          }
+        } else {
+          if (previous) {
+            const previousHistoryId = projectRevisionHistoryId(previous.id, previous.revision);
+            const previousHistory = await requestResult<unknown | undefined>(
+              history.get(previousHistoryId),
+            );
+            if (previousHistory === undefined) {
+              history.put(createProjectRevisionBaselineEntry(previous));
+            } else {
+              validateRevisionSnapshot(previousHistory, previous);
+            }
+          }
+
+          const nextHistoryId = projectRevisionHistoryId(project.id, project.revision);
+          const nextHistory = await requestResult<unknown | undefined>(history.get(nextHistoryId));
+          if (nextHistory === undefined) {
+            history.put(createProjectRevisionHistoryEntry(previous, project));
+          } else {
+            validateRevisionSnapshot(nextHistory, project);
+          }
+        }
+
+        projects.put(project);
+      },
+    );
   }
 
   async delete(projectId: string): Promise<void> {
-    await this.transact('readwrite', (store) => requestResult(store.delete(projectId)));
+    await this.transactStores(
+      'readwrite',
+      [PROJECT_OBJECT_STORE, PROJECT_HISTORY_OBJECT_STORE],
+      async (transaction) => {
+        const projects = transaction.objectStore(PROJECT_OBJECT_STORE);
+        const history = transaction.objectStore(PROJECT_HISTORY_OBJECT_STORE);
+        const keys = await requestResult<IDBValidKey[]>(
+          history.index(PROJECT_HISTORY_PROJECT_INDEX).getAllKeys(projectId),
+        );
+        for (const key of keys) {
+          history.delete(key);
+        }
+        projects.delete(projectId);
+      },
+    );
+  }
+
+  async listHistory(projectId: string): Promise<ProjectHistoryRecord[]> {
+    const project = await this.get(projectId);
+    if (!project) {
+      return [];
+    }
+
+    const records = await this.transact(
+      'readonly',
+      (store) =>
+        requestResult<unknown[]>(store.index(PROJECT_HISTORY_PROJECT_INDEX).getAll(projectId)),
+      PROJECT_HISTORY_OBJECT_STORE,
+    );
+    return records.map(parseStoredHistoryRecord).sort((left, right) => {
+      const leftTime = left.kind === 'revision' ? left.recordedAt : left.generatedAt;
+      const rightTime = right.kind === 'revision' ? right.recordedAt : right.generatedAt;
+      return Date.parse(rightTime) - Date.parse(leftTime);
+    });
+  }
+
+  async recordExport(recordInput: ProjectExportHistoryEntry): Promise<void> {
+    let record: ProjectExportHistoryEntry;
+
+    try {
+      record = ProjectExportHistoryEntrySchema.parse(recordInput);
+    } catch (error) {
+      throw new ProjectRepositoryError(
+        'invalid_record',
+        'The export record was not saved because its metadata is invalid.',
+        { cause: error },
+      );
+    }
+
+    await this.transactStores(
+      'readwrite',
+      [PROJECT_OBJECT_STORE, PROJECT_HISTORY_OBJECT_STORE],
+      async (transaction) => {
+        const projects = transaction.objectStore(PROJECT_OBJECT_STORE);
+        const history = transaction.objectStore(PROJECT_HISTORY_OBJECT_STORE);
+        const projectRecord = await requestResult<unknown | undefined>(
+          projects.get(record.projectId),
+        );
+        if (projectRecord === undefined) {
+          throw new ProjectRepositoryError(
+            'invalid_record',
+            'The export cannot be added because its source project no longer exists.',
+          );
+        }
+
+        const project = parseStoredProject(projectRecord);
+        if (record.projectRevision > project.revision) {
+          throw new ProjectRepositoryError(
+            'invalid_record',
+            'The export refers to a project revision that has not been saved.',
+          );
+        }
+
+        const sourceRevision = await requestResult<unknown | undefined>(
+          history.get(projectRevisionHistoryId(record.projectId, record.projectRevision)),
+        );
+        if (sourceRevision === undefined) {
+          throw new ProjectRepositoryError(
+            'invalid_record',
+            'The source revision is not available in local history; the export was not recorded.',
+          );
+        }
+
+        const parsedSource = parseStoredHistoryRecord(sourceRevision);
+        if (
+          parsedSource.kind !== 'revision' ||
+          parsedSource.projectId !== record.projectId ||
+          parsedSource.revision !== record.projectRevision
+        ) {
+          throw new ProjectRepositoryError(
+            'invalid_record',
+            'The export source does not match the requested project revision.',
+          );
+        }
+        history.add(record);
+      },
+    );
+  }
+
+  private async ensureRevisionBaselines(projects: ProjectBrief[]): Promise<void> {
+    if (projects.length === 0) {
+      return;
+    }
+
+    await this.transact(
+      'readwrite',
+      async (history) => {
+        for (const project of projects) {
+          const id = projectRevisionHistoryId(project.id, project.revision);
+          const existing = await requestResult<unknown | undefined>(history.get(id));
+          if (existing === undefined) {
+            history.put(createProjectRevisionBaselineEntry(project));
+          } else {
+            const parsed = parseStoredHistoryRecord(existing);
+            if (
+              parsed.kind !== 'revision' ||
+              parsed.projectId !== project.id ||
+              parsed.revision !== project.revision ||
+              !projectsAreEqual(parsed.snapshot, project)
+            ) {
+              throw new ProjectRepositoryError(
+                'invalid_record',
+                'The baseline history entry does not match the stored project revision.',
+              );
+            }
+          }
+        }
+      },
+      PROJECT_HISTORY_OBJECT_STORE,
+    );
   }
 
   private openDatabase(): Promise<IDBDatabase> {
@@ -164,6 +394,18 @@ export class IndexedDbProjectRepository implements ProjectRepository {
 
         if (!database.objectStoreNames.contains(PROJECT_OBJECT_STORE)) {
           database.createObjectStore(PROJECT_OBJECT_STORE, { keyPath: 'id' });
+        }
+
+        if (!database.objectStoreNames.contains(PROJECT_HISTORY_OBJECT_STORE)) {
+          const history = database.createObjectStore(PROJECT_HISTORY_OBJECT_STORE, {
+            keyPath: 'id',
+          });
+          history.createIndex(PROJECT_HISTORY_PROJECT_INDEX, 'projectId', { unique: false });
+        } else {
+          const history = request.transaction?.objectStore(PROJECT_HISTORY_OBJECT_STORE);
+          if (history && !history.indexNames.contains(PROJECT_HISTORY_PROJECT_INDEX)) {
+            history.createIndex(PROJECT_HISTORY_PROJECT_INDEX, 'projectId', { unique: false });
+          }
         }
       };
 
@@ -220,15 +462,26 @@ export class IndexedDbProjectRepository implements ProjectRepository {
   private async transact<T>(
     mode: IDBTransactionMode,
     operation: (store: IDBObjectStore) => Promise<T>,
+    objectStoreName = PROJECT_OBJECT_STORE,
+  ): Promise<T> {
+    return this.transactStores(mode, [objectStoreName], (transaction) =>
+      operation(transaction.objectStore(objectStoreName)),
+    );
+  }
+
+  private async transactStores<T>(
+    mode: IDBTransactionMode,
+    objectStoreNames: string[],
+    operation: (transaction: IDBTransaction) => Promise<T>,
   ): Promise<T> {
     let transaction: IDBTransaction | undefined;
     let completed: Promise<void> | undefined;
 
     try {
       const database = await this.openDatabase();
-      transaction = database.transaction(PROJECT_OBJECT_STORE, mode);
+      transaction = database.transaction(objectStoreNames, mode);
       completed = transactionComplete(transaction);
-      const result = await operation(transaction.objectStore(PROJECT_OBJECT_STORE));
+      const result = await operation(transaction);
       await completed;
       return result;
     } catch (error) {
