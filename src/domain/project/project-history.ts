@@ -7,6 +7,7 @@ import {
 
 export const ProjectRevisionChangedFieldSchema = z.enum([
   'initial',
+  'baseline',
   'title',
   'summary',
   'workflow',
@@ -80,6 +81,7 @@ export type NewProjectExportHistoryEntry = Omit<
 
 const changedFieldLabels: Record<ProjectRevisionChangedField, string> = {
   initial: 'Initial snapshot',
+  baseline: 'Existing-project baseline',
   title: 'Project title',
   summary: 'Project summary',
   workflow: 'Project settings',
@@ -148,6 +150,22 @@ export function createProjectRevisionHistoryEntry(
     summary,
     changedFields,
     snapshot: next,
+  });
+}
+
+export function createProjectRevisionBaselineEntry(
+  project: ProjectBrief,
+): ProjectRevisionHistoryEntry {
+  return ProjectRevisionHistoryEntrySchema.parse({
+    id: projectRevisionHistoryId(project.id, project.revision),
+    projectId: project.id,
+    kind: 'revision',
+    revision: project.revision,
+    recordedAt: project.updatedAt,
+    title: project.title,
+    summary: 'Baseline snapshot — earlier revisions unavailable',
+    changedFields: ['baseline'],
+    snapshot: project,
   });
 }
 
