@@ -115,7 +115,7 @@ Priority definitions: **P0** required for the first usable release; **P1** valua
 - **FR-011 (P0):** Distinguish explicit user statements from AI inferences and unknowns.
 - **FR-012 (P0):** Assign stable IDs to requirements and decisions.
 - **FR-013 (P0):** Allow requirements to be edited, accepted, rejected, or marked deferred.
-- **FR-014 (P1):** Import existing Markdown or plain-text prompts for refinement.
+- **FR-014 (P1):** Import existing Markdown (`.md`, `.markdown`) or plain-text (`.txt`) prompts as new editable draft projects. Preserve the exact source text and never infer approved requirements or decisions from imported prose.
 
 ### Clarification and decision support
 
