@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-023 expanded evaluation coverage:
+The repository now contains the PP-001 scaffold through PP-024 plain-text import:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -50,7 +50,7 @@ The repository now contains the PP-001 scaffold through PP-023 expanded evaluati
 - A provider-driven evaluation benchmark (v3.0.0) with fourteen synthetic cases across all eight task categories, positive and negative consistency controls, automatic application-validation/latency/token measurements, and an operation-specific human review rubric.
 - A user-facing evaluation workbench that reuses the active Ollama/OpenRouter session, runs cases sequentially with progress and cancellation, separates schema validation from human ratings, and exports an explicit JSON review record without saving it to project storage.
 - Complete project backup and restore: download the validated `ProjectBrief` as JSON, then import it as a new project with schema migration, size limits, and no overwrite of existing projects.
-- Import existing `.md` and `.markdown` prompts/specifications as draft projects. The exact source text is preserved, ATX headings become editable sections, and prose is not silently converted into accepted requirements or decisions. See [Markdown import](docs/markdown-import.md).
+- Import existing `.md`/`.markdown` prompts and specifications or `.txt` notes as draft projects. Markdown headings become editable sections; plain text remains one editable section. Source text is preserved and is never silently converted into accepted requirements or decisions. See [Markdown import](docs/markdown-import.md) and [Plain-text import](docs/plain-text-import.md).
 - Search active and archived projects locally by title or immutable original request text. Matching is trimmed and case-insensitive; the recent-update ordering and archive filter remain intact.
 
 Projects remain local to the browser profile and origin. Clearing site data or using another browser/profile/device will not transfer them. The manual workspace supports adding brief sections, recording user-provided requirements and unconfirmed assumptions, reviewing proposal provenance/status, and seeing unresolved items without an AI provider. `PROMPT.md` is compiled from the validated project snapshot; export does not call an AI provider or transmit project content.
