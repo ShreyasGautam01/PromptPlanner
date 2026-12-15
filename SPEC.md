@@ -126,7 +126,7 @@ Priority definitions: **P0** required for the first usable release; **P1** valua
 - **FR-024 (P0):** Present relevant explanations in accessible language without hiding technical accuracy.
 - **FR-025 (P1):** Allow users to request a deeper explanation of any clarification or decision option. The explanation describes fit conditions, trade-offs/risks, unknowns to verify, and a qualified fit assessment without selecting or approving the option.
 - **FR-025 scope:** Explanations are on-demand, provider-backed, structured, and ephemeral. They must not update the answer, decision status, project revision, or persistence/export history. Hosted-provider use requires the existing explicit data-sharing acknowledgement.
-- **FR-026 (P1):** Support comparison of multiple implementation approaches.
+- **FR-026 (P1):** Compare the alternatives recorded under a project decision using a side-by-side assessment of relevant criteria, strengths, drawbacks, cross-option trade-offs, and unknowns to verify. The comparison may state a qualified preference or no clear winner/insufficient context, but it must never select or approve an option or modify the decision.
 
 ### Review and consistency
 
