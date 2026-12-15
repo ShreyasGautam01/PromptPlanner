@@ -51,7 +51,7 @@ describe('createProjectFromMarkdown', () => {
     const project = importMarkdown(markdown);
 
     expect(project.sections.map((section) => section.title)).toEqual([
-      'Imported content',
+      'Study planner',
       'Study planner / Goals',
       'Study planner / Goals / Scheduling',
       'Study planner / Constraints',
