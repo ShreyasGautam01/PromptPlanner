@@ -11,6 +11,7 @@ import {
   ProjectExportHistoryEntrySchema,
   type NewProjectExportHistoryEntry,
   type ProjectHistoryRecord,
+  type ProjectRevisionHistoryEntry,
 } from './domain/project/project-history';
 import {
   MAX_PROJECT_REQUEST_LENGTH,
@@ -31,6 +32,7 @@ import {
 } from './application/use-cases/import-project';
 import { createProjectFromMarkdown } from './application/use-cases/import-markdown';
 import { createProjectFromPlainText } from './application/use-cases/import-plain-text';
+import { createProjectCopyFromRevision } from './application/use-cases/restore-project-revision';
 import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
 
 type ProjectFilter = 'active' | 'archived';
@@ -459,6 +461,32 @@ export function App({ repository }: AppProps) {
     }
   }
 
+  async function handleRestoreRevisionAsCopy(entry: ProjectRevisionHistoryEntry): Promise<void> {
+    clearFeedback();
+    setIsSaving(true);
+
+    try {
+      const copy = createProjectCopyFromRevision(entry, {
+        newProjectId: crypto.randomUUID(),
+        restoredAt: new Date().toISOString(),
+      });
+      await repository.save(copy);
+      setProjects((current) => [copy, ...current]);
+      setFilter('active');
+      setProjectSearch('');
+      setSelectedProjectId(copy.id);
+      setNotice(
+        'Created a separate copy from revision ' +
+          entry.revision +
+          '. The source project and its history remain unchanged.',
+      );
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   async function handleRecordExport(record: NewProjectExportHistoryEntry): Promise<void> {
     const historyEntry = ProjectExportHistoryEntrySchema.parse({
       ...record,
@@ -647,6 +675,7 @@ export function App({ repository }: AppProps) {
             historyError={historyError}
             onRetryHistory={retryHistory}
             onRecordExport={handleRecordExport}
+            onRestoreRevisionAsCopy={handleRestoreRevisionAsCopy}
           />
         </section>
       ) : (
