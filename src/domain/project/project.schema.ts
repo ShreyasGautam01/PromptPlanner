@@ -6,6 +6,8 @@ import * as z from 'zod';
  */
 export const PROJECT_SCHEMA_VERSION = 4 as const;
 
+export const MAX_PROJECT_REQUEST_LENGTH = 100_000;
+
 const IdSchema = z.string().min(1).max(128);
 const nonBlankText = (maxLength = 20_000) =>
   z
@@ -534,7 +536,7 @@ export const ProjectBriefSchema = z
     originalRequest: z
       .string()
       .min(1)
-      .max(100_000)
+      .max(MAX_PROJECT_REQUEST_LENGTH)
       .refine((value) => value.trim().length > 0, 'The original request cannot be blank.'),
     summary: nonBlankText(5_000).optional(),
     sections: z.array(SectionSchema).max(100),

@@ -18,12 +18,13 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-021 local project search:
+The repository now contains the PP-001 scaffold through PP-022 task-category starter outlines:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
 - Pure domain commands for requirement/question review and project creation, rename, archive, and restore operations.
 - A no-provider intake flow with Quick refinement and Deep planning modes.
+- Eight selectable task categories, plus five optional editable starter outlines for research, writing, data analysis, debugging, and learning. Outlines append to the request without replacing user wording and never create accepted requirements automatically.
 - An IndexedDB-backed project repository behind an application-facing interface.
 - Read-time validation, transactional schema migrations, save/reload recovery, and explicit corrupt-record/storage error handling.
 - Persist-first UI mutations: projects are shown as updated only after their storage transaction succeeds.
@@ -109,3 +110,6 @@ The provider-driven benchmark (v2.0.0) covers ten synthetic cases across six tas
 ## Privacy and provider direction
 
 Manual editing, local persistence, and exports work without an AI provider. Ollama is an optional local inference adapter; see [Ollama setup and privacy](docs/ollama-provider.md). OpenRouter is an opt-in hosted provider; see [OpenRouter setup and privacy](docs/openrouter-provider.md). Intent analysis sends only the original request plus workflow/category metadata. Gap and consistency analysis send scoped brief context. The complete project, unrelated references, and persistence/export metadata are not uploaded. Ollama endpoint/model preferences may be stored locally, but provider credentials are not. OpenRouter sends content to OpenRouter and an upstream model provider; read the privacy policy and upstream data policy before use.
+
+
+See [Task categories and starter outlines](docs/task-starters.md) for supported categories, outline scope, and import boundaries.

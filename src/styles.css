@@ -2040,6 +2040,61 @@ textarea:focus,
   margin: 20px 0 3px;
 }
 
+.starter-template-field {
+  display: grid;
+  gap: 7px;
+  margin: 17px 0 3px;
+}
+
+.starter-template-field > label {
+  color: #444941;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.starter-template-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.starter-template-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #d8d9d1;
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+}
+
+.starter-template-controls select:focus {
+  border-color: #7c967e;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(73 106 84 / 10%);
+}
+
+.starter-template-field p {
+  margin: 0;
+  color: #858a80;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .starter-template-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .starter-template-controls .button {
+    width: 100%;
+  }
+}
+
 .task-category-field label {
   color: #444941;
   font-size: 12px;

@@ -42,12 +42,11 @@ The product succeeds when the result is more faithful, less ambiguous, and more 
 - Learn the implications of architectural or implementation choices before selecting one.
 - Produce a reusable prompt or agent instruction package.
 
-### Initial task categories
+### Supported task categories and starter outlines
 
-1. General task / prompt refinement.
-2. Software application planning (deep-planning path).
+Projects can be categorized as General, Software, Research, Writing, Data analysis, Debugging, Learning, or Business. Category is metadata supplied to model operations; it does not independently create project requirements or decisions. Software projects additionally enable the software specification-package workflow.
 
-Research, writing, data analysis, debugging, and learning templates are future extensions. The data model should support adding them without redesigning the core workflow.
+The intake form includes optional editable starter outlines for Research, Writing, Data analysis, Debugging, and Learning. Applying an outline appends ordinary text to the request, preserves existing wording, and selects the matching category. Placeholders remain user-editable request text and are never elevated automatically into accepted requirements. General, Software, and Business remain available as categories without a starter outline. See [Task categories and starter outlines](docs/task-starters.md).
 
 ## 4. Product principles and invariants
 

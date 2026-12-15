@@ -71,3 +71,8 @@ The project home accepts `.md` and `.markdown` files up to 1 MiB. Import is loca
 
 The project home provides local search over the currently selected Active or Archived list. Matching is case-insensitive and trims surrounding query whitespace. It searches the project title and immutable original request text; it does not search generated summaries, section bodies, or other project records. Results retain the existing most-recently-updated-first ordering. A no-match state offers a clear-search action. Search does not modify project data or transmit content.
 
+
+
+## Task categories and starter outlines
+
+Project intake supports General, Software, Research, Writing, Data analysis, Debugging, Learning, and Business categories. The category is metadata supplied to model operations and does not itself create scope. Optional outlines for Research, Writing, Data analysis, Debugging, and Learning are appended as ordinary request text. Existing wording is preserved, the result remains editable, and placeholders are not accepted requirements. Template application is local-only; see [Task categories and starter outlines](task-starters.md).
