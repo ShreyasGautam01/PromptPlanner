@@ -102,7 +102,7 @@ function extractMarkdownSectionDrafts(markdown: string): MarkdownSectionDraft[] 
   let fenceLength = 0;
 
   const flushCurrent = () => {
-    const content = currentLines.join('\n').replace(/^(?:[ \\t]*\\n)+|(?:\\n[ \\t]*)+$/g, '');
+    const content = currentLines.join('\n').replace(/^(?:[ \t]*\n)+|(?:\n[ \t]*)+$/g, '');
     if (content.trim().length > 0 || hasSeenHeading) {
       drafts.push({ title: currentTitle, content });
     }
@@ -148,7 +148,10 @@ function extractMarkdownSectionDrafts(markdown: string): MarkdownSectionDraft[] 
       headingStack.length = parentIndex;
     }
     headingStack.push({ level, title: headingTitle });
-    currentTitle = headingStack.map((item) => item.title).join(' / ').slice(0, 160);
+    currentTitle = headingStack
+      .map((item) => item.title)
+      .join(' / ')
+      .slice(0, 160);
   }
 
   flushCurrent();
@@ -237,17 +240,15 @@ export function createProjectFromMarkdown(
   );
 
   const keys = new Set<string>();
-  const sections: ProjectSection[] = extractMarkdownSectionDrafts(markdown).map(
-    (draft, index) => ({
-      id: options.newSectionId(index),
-      key: createSectionKey(draft.title, keys),
-      title: draft.title,
-      content: draft.content,
-      agentExportTarget: 'none',
-      status: 'in_progress',
-      order: index,
-    }),
-  );
+  const sections: ProjectSection[] = extractMarkdownSectionDrafts(markdown).map((draft, index) => ({
+    id: options.newSectionId(index),
+    key: createSectionKey(draft.title, keys),
+    title: draft.title,
+    content: draft.content,
+    agentExportTarget: 'none',
+    status: 'in_progress',
+    order: index,
+  }));
 
   return parseProjectBrief({ ...project, sections });
 }
