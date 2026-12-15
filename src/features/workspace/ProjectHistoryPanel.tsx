@@ -191,7 +191,7 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
   const ordered = revisions.slice().sort((left, right) => left.revision - right.revision);
   const [fromRevisionSelection, setFromRevisionSelection] = useState<number | null>(null);
   const [toRevisionSelection, setToRevisionSelection] = useState<number | null>(null);
-  const defaultFrom = ordered.length > 1 ? ordered[ordered.length - 2]?.revision ?? null : null;
+  const defaultFrom = ordered.length > 1 ? (ordered[ordered.length - 2]?.revision ?? null) : null;
   const defaultTo = ordered[ordered.length - 1]?.revision ?? null;
   const fromEntry =
     ordered.find((entry) => entry.revision === fromRevisionSelection) ??
@@ -233,9 +233,7 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                 <select
                   id="history-compare-from"
                   onChange={(event) =>
-                    setFromRevisionSelection(
-                      event.target.value ? Number(event.target.value) : null,
-                    )
+                    setFromRevisionSelection(event.target.value ? Number(event.target.value) : null)
                   }
                   value={fromEntry ? String(fromEntry.revision) : ''}
                 >
@@ -253,9 +251,7 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                 <select
                   id="history-compare-to"
                   onChange={(event) =>
-                    setToRevisionSelection(
-                      event.target.value ? Number(event.target.value) : null,
-                    )
+                    setToRevisionSelection(event.target.value ? Number(event.target.value) : null)
                   }
                   value={toEntry ? String(toEntry.revision) : ''}
                 >
@@ -307,8 +303,7 @@ function RevisionComparison({ revisions }: { revisions: ProjectRevisionHistoryEn
                         {comparison.entityChanges.map((change) => (
                           <article
                             className={
-                              'revision-comparison-change revision-comparison-' +
-                              change.changeType
+                              'revision-comparison-change revision-comparison-' + change.changeType
                             }
                             key={change.collection + ':' + change.entityId}
                           >
