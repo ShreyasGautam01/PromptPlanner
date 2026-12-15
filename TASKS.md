@@ -259,6 +259,17 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Validation:** Final standard CI [run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
 
+### PP-021 — Add local project search
+- [ ] Search projects by title and immutable original request text.
+- [ ] Compose search with the existing Active/Archived filter.
+- [ ] Trim the query and match case-insensitively.
+- [ ] Preserve recent-update ordering.
+- [ ] Show a clearable no-match state.
+- [ ] Test title/source matching, no results, and archive-filter interaction.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** A user can find a project from the home screen without opening projects or changing their saved content. Search remains local, composes with the active/archive view, and never changes project ordering or state beyond filtering the displayed list.
+
 ## Quality gates
 
 Before each milestone is considered complete:
