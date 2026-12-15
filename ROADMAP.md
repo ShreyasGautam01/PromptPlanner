@@ -183,6 +183,15 @@ Exit criteria met:
 
 **Validation:** Final implementation CI [run #49588226597](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49588226597) passed Prettier, TypeScript typecheck, ESLint, 276 tests across 28 files, and production build.
 
+**Implemented in PP-024 — conservative plain-text import:**
+- Added `.txt` import beside the existing Markdown importer, sharing size, character, metadata, and section-limit validation.
+- Preserved the exact decoded source; plain text remains one editable section and Markdown-looking lines are not interpreted.
+- Kept imported sections in progress with no agent-export purpose, and left requirements, decisions, assumptions, questions, and references empty.
+- Kept the import local-only and created a new project rather than overwriting existing projects.
+- Documented the supported `.txt` boundary and source-trust model in [Plain-text import](docs/plain-text-import.md).
+
+**Validation:** Final implementation CI [run #49590955610](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49590955610) passed Prettier, TypeScript typecheck, ESLint, 285 tests across 29 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.

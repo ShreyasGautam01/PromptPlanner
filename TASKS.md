@@ -307,6 +307,23 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Implementation:** Added two intent-analysis cases, one debugging gap-analysis case, and one consistency negative control. Operation coverage is six intent-analysis, four gap-analysis, and four consistency-check cases. The workbench now imports the version and case list from the same benchmark module, so the displayed request count and cancellation total cannot drift from the suite. No benchmark result is automatically scored for semantic quality. See [Evaluation benchmark](docs/benchmarking.md).
 
+### PP-024 — Add conservative plain-text prompt import
+- [x] Accept `.txt` files from the project home with the existing 1 MiB file limit.
+- [x] Preserve the complete decoded source in the immutable `originalRequest`.
+- [x] Derive the project title from the filename and retain plain text in one editable section.
+- [x] Do not interpret Markdown-looking headings or infer accepted requirements, decisions, assumptions, questions, or references.
+- [x] Share source validation, project identity, section splitting, and draft-section construction with the Markdown importer.
+- [x] Keep import local-only and save as a new project without overwriting existing projects.
+- [x] Test source preservation, title derivation, plain-text semantics, long-section splitting, file-size/character limits, and App persistence.
+- [x] Update README, product specification, import documentation, roadmap, and backlog.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Final implementation CI [run #49590955610](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49590955610) passed Prettier, TypeScript typecheck, ESLint, 285 tests across 29 files, and production build.
+
+**Acceptance:** A user can import a `.txt` prompt or note as a new draft project. The original decoded text remains exact and inspectable, the filename supplies the project title, and the text is shown as one editable section (split only when the schema's 50,000-character section limit requires it). Plain text is not parsed as Markdown, and no content is automatically promoted to accepted requirements or decisions.
+
+**Implementation:** Added a shared document-import boundary for source length, project metadata, section-key generation, section splitting, and safe draft-project construction. Markdown keeps its existing heading extraction through the shared builder; plain text is handled by a separate use case and is never parsed for headings. The project-home import control accepts `.md`, `.markdown`, and `.txt` files and routes each format to its format-specific importer. See [Plain-text import](docs/plain-text-import.md).
+
 ## Quality gates
 
 Before each milestone is considered complete:

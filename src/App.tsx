@@ -24,10 +24,9 @@ import {
   createImportedProject,
   MAX_PROJECT_BACKUP_BYTES,
 } from './application/use-cases/import-project';
-import {
-  createProjectFromMarkdown,
-  MAX_MARKDOWN_IMPORT_BYTES,
-} from './application/use-cases/import-markdown';
+import { createProjectFromMarkdown } from './application/use-cases/import-markdown';
+import { createProjectFromPlainText } from './application/use-cases/import-plain-text';
+import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
 
 type ProjectFilter = 'active' | 'archived';
 
@@ -272,7 +271,7 @@ export function App({ repository }: AppProps) {
     }
   }
 
-  async function handleImportMarkdown(event: ChangeEvent<HTMLInputElement>) {
+  async function handleImportTextDocument(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
 
@@ -282,33 +281,40 @@ export function App({ repository }: AppProps) {
 
     clearFeedback();
 
-    if (!/\.(?:md|markdown)$/i.test(file.name) && file.type !== 'text/markdown') {
-      setErrorMessage('Choose a .md or .markdown file.');
+    const isMarkdown = /\.(?:md|markdown)$/i.test(file.name) || file.type === 'text/markdown';
+    const isPlainText = /\.txt$/i.test(file.name);
+    if (!isMarkdown && !isPlainText) {
+      setErrorMessage('Choose a .md, .markdown, or .txt file.');
       return;
     }
 
-    if (file.size > MAX_MARKDOWN_IMPORT_BYTES) {
-      setErrorMessage('This Markdown file exceeds the 1 MB import limit.');
+    if (file.size > MAX_DOCUMENT_IMPORT_BYTES) {
+      setErrorMessage('This document exceeds the 1 MB import limit.');
       return;
     }
 
     setIsSaving(true);
 
     try {
-      const markdown = await readFileAsText(file);
-      const imported = createProjectFromMarkdown(markdown, {
+      const sourceText = await readFileAsText(file);
+      const importOptions = {
         projectId: crypto.randomUUID(),
         importedAt: new Date().toISOString(),
         fileName: file.name,
         newSectionId: () => crypto.randomUUID(),
-      });
+      };
+      const imported = isMarkdown
+        ? createProjectFromMarkdown(sourceText, importOptions)
+        : createProjectFromPlainText(sourceText, importOptions);
       await repository.save(imported);
       setProjects((current) => [imported, ...current]);
       setFilter('active');
       setProjectSearch('');
       setSelectedProjectId(imported.id);
       setNotice(
-        'Markdown imported as a draft. The original document is preserved; extracted headings are editable sections, not accepted requirements.',
+        isMarkdown
+          ? 'Markdown imported as a draft. The original document is preserved; extracted headings are editable sections, not accepted requirements.'
+          : 'Plain text imported as a draft. The original text is preserved in one editable section, not accepted requirements.',
       );
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -627,34 +633,35 @@ export function App({ repository }: AppProps) {
 
           <section
             className="project-import-panel markdown-import-panel"
-            aria-labelledby="markdown-import-title"
+            aria-labelledby="document-import-title"
           >
             <div>
               <span className="section-kicker">Start from existing material</span>
-              <h2 id="markdown-import-title">Import a Markdown prompt or specification</h2>
+              <h2 id="document-import-title">Import a prompt, specification, or text file</h2>
               <p>
-                Bring an existing .md or .markdown file into a new draft project. Its original text
-                is preserved; recognized headings become editable sections, not approved
-                requirements.
+                Bring an existing .md, .markdown, or .txt file into a new draft project. Markdown
+                headings become editable sections; plain text stays in one editable section. The
+                complete original text is preserved and no content becomes an accepted requirement.
               </p>
             </div>
             <label
               className="button button-quiet project-import-button"
-              htmlFor="markdown-import-file"
+              htmlFor="document-import-file"
             >
-              {isSaving ? 'Importing…' : 'Choose Markdown file'}
+              {isSaving ? 'Importing…' : 'Choose document'}
             </label>
             <input
-              id="markdown-import-file"
-              aria-label="Import a Markdown document"
+              id="document-import-file"
+              aria-label="Import a prompt or text document"
               className="project-import-input"
               type="file"
-              accept=".md,.markdown,text/markdown"
+              accept=".md,.markdown,.txt,text/markdown,text/plain"
               disabled={isSaving}
-              onChange={(event) => void handleImportMarkdown(event)}
+              onChange={(event) => void handleImportTextDocument(event)}
             />
             <p className="project-import-hint">
-              Markdown files up to 1 MB · No AI provider is called during import.
+              Text documents up to 1 MB · Markdown headings are recognized; plain text is not
+              parsed. No AI provider is called during import.
             </p>
           </section>
 
