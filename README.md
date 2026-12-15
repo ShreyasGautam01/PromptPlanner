@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-022 task-category starter outlines:
+The repository now contains the PP-001 scaffold through PP-023 expanded evaluation coverage:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -47,7 +47,7 @@ The repository now contains the PP-001 scaffold through PP-022 task-category sta
 - Optional agent exports distinguish repository-specific `AGENTS.md` instructions, reusable Agent Skills (`skills/<name>/SKILL.md`), and requirement-specific task prompts (`tasks/AC-###-*.md`). Sections must be explicitly assigned an export purpose; designated content must be complete, and Agent Skill `name`/`description` frontmatter is validated before inclusion.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
-- A provider-driven evaluation benchmark (v2.0.0) with ten synthetic cases across six task categories, positive and negative consistency controls, automatic application-validation/latency/token measurements, and an operation-specific human review rubric.
+- A provider-driven evaluation benchmark (v3.0.0) with fourteen synthetic cases across all eight task categories, positive and negative consistency controls, automatic application-validation/latency/token measurements, and an operation-specific human review rubric.
 - A user-facing evaluation workbench that reuses the active Ollama/OpenRouter session, runs cases sequentially with progress and cancellation, separates schema validation from human ratings, and exports an explicit JSON review record without saving it to project storage.
 - Complete project backup and restore: download the validated `ProjectBrief` as JSON, then import it as a new project with schema migration, size limits, and no overwrite of existing projects.
 - Import existing `.md` and `.markdown` prompts/specifications as draft projects. The exact source text is preserved, ATX headings become editable sections, and prose is not silently converted into accepted requirements or decisions. See [Markdown import](docs/markdown-import.md).
@@ -105,7 +105,7 @@ The canonical project representation is versioned structured data. Markdown and 
 
 ## Evaluation benchmark
 
-The provider-driven benchmark (v2.0.0) covers ten synthetic cases across six task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
+The provider-driven benchmark (v3.0.0) covers fourteen synthetic cases across all eight task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
 
 ## Privacy and provider direction
 
