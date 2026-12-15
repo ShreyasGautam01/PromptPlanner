@@ -957,6 +957,15 @@ describe('App', () => {
       },
     );
 
+    const preview = await screen.findByRole('region', { name: 'Document import preview' });
+    expect(within(preview).getByText('Not saved yet')).toBeInTheDocument();
+    expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
+    expect(within(preview).getByText('3')).toBeInTheDocument();
+    expect(within(preview).getByText('Accepted requirements')).toBeInTheDocument();
+    expect(await repository.list()).toHaveLength(1);
+
+    fireEvent.click(within(preview).getByRole('button', { name: 'Create draft project' }));
+
     expect(
       await screen.findByRole('heading', { name: 'Study planner', level: 1 }),
     ).toBeInTheDocument();
@@ -1004,6 +1013,12 @@ describe('App', () => {
       },
     );
 
+    const preview = await screen.findByRole('region', { name: 'Document import preview' });
+    expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
+    expect(await repository.list()).toHaveLength(0);
+
+    fireEvent.click(within(preview).getByRole('button', { name: 'Create draft project' }));
+
     expect(
       await screen.findByRole('heading', { name: 'MIME-typed Markdown', level: 1 }),
     ).toBeInTheDocument();
@@ -1029,6 +1044,13 @@ describe('App', () => {
         target: { files: [file] },
       },
     );
+
+    const preview = await screen.findByRole('region', { name: 'Document import preview' });
+    expect(within(preview).getByText(/Plain text/)).toBeInTheDocument();
+    expect(within(preview).getByLabelText('Proposed import title')).toBeInTheDocument();
+    expect(await repository.list()).toHaveLength(0);
+
+    fireEvent.click(within(preview).getByRole('button', { name: 'Create draft project' }));
 
     expect(
       await screen.findByRole('heading', { name: 'study-notes', level: 1 }),
@@ -1056,6 +1078,32 @@ describe('App', () => {
       status: 'in_progress',
       agentExportTarget: 'none',
     });
+  });
+
+  it('cancels a document import preview without creating a project', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const markdown = '# Preview only\n\nThis document should not be saved unless confirmed.';
+    const file = new File([markdown], 'preview-only.md', { type: 'text/markdown' });
+    fireEvent.change(
+      screen.getByLabelText('Import a prompt or text document', { selector: 'input' }),
+      { target: { files: [file] } },
+    );
+
+    const preview = await screen.findByRole('region', { name: 'Document import preview' });
+    expect(await repository.list()).toHaveLength(0);
+
+    fireEvent.click(within(preview).getByRole('button', { name: 'Cancel import' }));
+
+    expect(
+      screen.queryByRole('region', { name: 'Document import preview' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Document import cancelled. No project was created.'),
+    ).toBeInTheDocument();
+    expect(await repository.list()).toHaveLength(0);
   });
 
   it('rejects an unsupported text-like extension before saving', async () => {

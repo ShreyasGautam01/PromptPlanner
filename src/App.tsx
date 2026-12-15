@@ -50,6 +50,12 @@ const ProjectWorkspace = lazy(() =>
 
 type ProjectFilter = 'active' | 'archived';
 
+interface PendingDocumentImport {
+  project: ProjectBrief;
+  fileName: string;
+  format: 'Markdown' | 'Plain text';
+}
+
 function commandContext(): DomainCommandContext {
   return { actor: 'user', now: new Date().toISOString() };
 }
@@ -106,6 +112,9 @@ export function App({ repository }: AppProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [pendingDocumentImport, setPendingDocumentImport] = useState<PendingDocumentImport | null>(
+    null,
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [renamingProjectId, setRenamingProjectId] = useState<string | null>(null);
@@ -255,6 +264,7 @@ export function App({ repository }: AppProps) {
   async function handleCreateProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearFeedback();
+    setPendingDocumentImport(null);
 
     if (!request.trim()) {
       setErrorMessage('Enter a request before creating a project.');
@@ -296,6 +306,7 @@ export function App({ repository }: AppProps) {
     }
 
     clearFeedback();
+    setPendingDocumentImport(null);
 
     if (file.size > MAX_PROJECT_BACKUP_BYTES) {
       setErrorMessage('This backup exceeds the 2 MB import limit.');
@@ -341,6 +352,7 @@ export function App({ repository }: AppProps) {
     }
 
     clearFeedback();
+    setPendingDocumentImport(null);
 
     const isMarkdown = /\.(?:md|markdown)$/i.test(file.name) || file.type === 'text/markdown';
     const isPlainText = /\.txt$/i.test(file.name);
@@ -364,16 +376,43 @@ export function App({ repository }: AppProps) {
         fileName: file.name,
         newSectionId: () => crypto.randomUUID(),
       };
-      const imported = isMarkdown
+      const project = isMarkdown
         ? createProjectFromMarkdown(sourceText, importOptions)
         : createProjectFromPlainText(sourceText, importOptions);
-      await repository.save(imported);
-      setProjects((current) => [imported, ...current]);
+
+      setPendingDocumentImport({
+        project,
+        fileName: file.name,
+        format: isMarkdown ? 'Markdown' : 'Plain text',
+      });
+      setNotice(
+        'Document preview ready. Review the extracted structure before creating a project.',
+      );
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleConfirmDocumentImport() {
+    const pending = pendingDocumentImport;
+    if (!pending) {
+      return;
+    }
+
+    clearFeedback();
+    setIsSaving(true);
+
+    try {
+      await repository.save(pending.project);
+      setProjects((current) => [pending.project, ...current]);
+      setPendingDocumentImport(null);
       setFilter('active');
       setProjectSearch('');
-      setSelectedProjectId(imported.id);
+      setSelectedProjectId(pending.project.id);
       setNotice(
-        isMarkdown
+        pending.format === 'Markdown'
           ? 'Markdown imported as a draft. The original document is preserved; extracted headings are editable sections, not accepted requirements.'
           : 'Plain text imported as a draft. The original text is preserved in one editable section, not accepted requirements.',
       );
@@ -382,6 +421,12 @@ export function App({ repository }: AppProps) {
     } finally {
       setIsSaving(false);
     }
+  }
+
+  function handleCancelDocumentImport() {
+    setPendingDocumentImport(null);
+    clearFeedback();
+    setNotice('Document import cancelled. No project was created.');
   }
 
   async function handleRename(event: FormEvent<HTMLFormElement>, project: ProjectBrief) {
@@ -765,7 +810,11 @@ export function App({ repository }: AppProps) {
               className="button button-quiet project-import-button"
               htmlFor="document-import-file"
             >
-              {isSaving ? 'Importing…' : 'Choose document'}
+              {isSaving
+                ? 'Reading…'
+                : pendingDocumentImport
+                  ? 'Choose another document'
+                  : 'Choose document'}
             </label>
             <input
               id="document-import-file"
@@ -781,6 +830,87 @@ export function App({ repository }: AppProps) {
               parsed. No AI provider is called during import.
             </p>
           </section>
+
+          {pendingDocumentImport && (
+            <section className="document-import-preview" aria-label="Document import preview">
+              <div className="document-import-preview-heading">
+                <div>
+                  <span className="section-kicker">Review before saving</span>
+                  <h2>Document import preview</h2>
+                  <p>
+                    {pendingDocumentImport.fileName} · {pendingDocumentImport.format} ·{' '}
+                    {pendingDocumentImport.project.originalRequest.length.toLocaleString()}{' '}
+                    characters
+                  </p>
+                </div>
+                <span className="provenance-chip">Not saved yet</span>
+              </div>
+              <div className="document-import-preview-meta">
+                <div>
+                  <span>Proposed project title</span>
+                  <strong aria-label="Proposed import title">
+                    {pendingDocumentImport.project.title}
+                  </strong>
+                </div>
+                <div>
+                  <span>Editable sections</span>
+                  <strong>{pendingDocumentImport.project.sections.length}</strong>
+                </div>
+                <div>
+                  <span>Accepted requirements</span>
+                  <strong>0</strong>
+                </div>
+                <div>
+                  <span>Saved project changes</span>
+                  <strong>None</strong>
+                </div>
+              </div>
+              <div className="document-import-preview-sections">
+                <h3>Extracted sections</h3>
+                <ol>
+                  {pendingDocumentImport.project.sections.map((section) => (
+                    <li key={section.id}>
+                      <strong>{section.title}</strong>
+                      <p>{(section.content ?? '').trim().slice(0, 240) || 'No section text.'}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <details className="document-import-source-preview">
+                <summary>Preview original source text</summary>
+                <pre>{pendingDocumentImport.project.originalRequest.slice(0, 1_200)}</pre>
+                {pendingDocumentImport.project.originalRequest.length > 1_200 && (
+                  <p className="project-import-hint">
+                    Preview limited to 1,200 characters. The complete original text will be
+                    preserved in the new project.
+                  </p>
+                )}
+              </details>
+              <p className="document-import-safety-note">
+                The full source stays in the project’s original request. Imported sections remain
+                editable draft material; no requirements, decisions, or assumptions are inferred.
+                Nothing is written to IndexedDB until you create the draft project.
+              </p>
+              <div className="workspace-actions document-import-preview-actions">
+                <button
+                  className="button button-primary"
+                  disabled={isSaving}
+                  onClick={() => void handleConfirmDocumentImport()}
+                  type="button"
+                >
+                  {isSaving ? 'Saving…' : 'Create draft project'}
+                </button>
+                <button
+                  className="button button-quiet"
+                  disabled={isSaving}
+                  onClick={handleCancelDocumentImport}
+                  type="button"
+                >
+                  Cancel import
+                </button>
+              </div>
+            </section>
+          )}
 
           <div className="workspace-grid">
             <section className="intake-panel" aria-labelledby="intake-title">

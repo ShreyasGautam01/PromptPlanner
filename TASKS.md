@@ -452,6 +452,20 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** The v5.0.0 benchmark contains 22 uniquely identified synthetic cases across all eight task categories: seven intent-analysis, eight gap-analysis, and seven consistency-check cases. New cases expose distinct review risks rather than repeat prior examples. Automated tests verify application-valid outputs and scoped context; semantic relevance and contradiction judgments remain human-reviewed. Previous case IDs remain unchanged.
 
+### PP-033 — Preview document imports before creating a project
+- [x] Stage Markdown and plain-text imports in memory without writing to the project repository.
+- [x] Preview the proposed title, extracted section count/headings, section excerpts, and bounded original-source text.
+- [x] Require an explicit Create draft project action before persistence and initial history creation.
+- [x] Allow cancellation or selection of another file without changing existing projects.
+- [x] Preserve the complete original source and keep requirements, decisions, assumptions, and questions un-inferred.
+- [x] Test Markdown, MIME-typed Markdown, plain text, confirmation, cancellation, unsupported extensions, and oversized files.
+- [x] Update SPEC, README, Markdown/plain-text import docs, and roadmap.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Standard CI [run #49645215252](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49645215252) passed Prettier, TypeScript typecheck, ESLint, 340 tests across 36 files, and production build.
+
+**Acceptance:** Selecting an allowed document shows an accurate, local preview and does not create or modify any saved project. The user must explicitly create the draft to persist it. Canceling or replacing the preview leaves the repository unchanged. The imported source text remains exact; no approved project facts are inferred from prose.
+
 ## Quality gates
 
 Before each milestone is considered complete:

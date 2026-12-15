@@ -26,8 +26,13 @@ This boundary matters because a Markdown file may contain examples, proposals, q
 
 ## Project lifecycle
 
-Import creates a new project ID, revision 1, and fresh creation/update timestamps. It does not overwrite an existing project. Persistence occurs only after the text has passed the import limits and the resulting project passes the current strict `ProjectBrief` schema.
+Import creates a new project ID, revision 1, and fresh creation/update timestamps. It does not overwrite an existing project. After parsing, the project home presents a preview of the proposed title, extracted section headings, section excerpts, and a bounded preview of the original source. The preview is not persisted. Persistence occurs only after the user explicitly selects **Create draft project** and the imported project passes the current strict `ProjectBrief` schema. Canceling the preview leaves the project repository unchanged.
 
 ## Validation
 
 The parser and UI flow are covered by automated tests for source preservation, heading hierarchy, fenced code blocks, blank/repeated headings, content limits, section limits, and application import behavior. The final standard CI [run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
+
+
+## Preview before creation (PP-033)
+
+Selecting a Markdown file parses it locally and opens a review step. The preview shows the proposed project title, the number and names of extracted sections, short section excerpts, and up to 1,200 characters of the original Markdown. The user can choose another file, create the draft, or cancel. The preview does not write to IndexedDB or increment any project revision. Only the explicit create action saves a new project and its first history snapshot.
