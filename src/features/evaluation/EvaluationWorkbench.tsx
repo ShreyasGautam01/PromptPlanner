@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BENCHMARK_CASES,
+  BENCHMARK_VERSION,
   runBenchmark,
   type BenchmarkOperation,
   type BenchmarkProgress,
@@ -202,7 +203,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
           <span className="section-kicker">Model quality · PP-018</span>
           <h2 id="evaluation-title">Evaluation workbench</h2>
         </div>
-        <span className="project-count">v2.0.0</span>
+        <span className="project-count">{BENCHMARK_VERSION}</span>
       </div>
 
       <p className="workspace-copy">
@@ -267,7 +268,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
           onClick={() => void handleRunBenchmark()}
           type="button"
         >
-          {isRunning ? 'Running benchmark…' : 'Run full benchmark · 10 requests'}
+          {isRunning ? 'Running benchmark…' : 'Run full benchmark · {BENCHMARK_CASES.length} requests'}
         </button>
         {isRunning && (
           <button className="button button-quiet" onClick={handleCancel} type="button">
@@ -323,7 +324,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
 
           {report.cancelled && (
             <p className="evaluation-cancelled" role="status">
-              Run cancelled after {report.summary.casesAttempted} of 10 cases. Completed results
+              Run cancelled after {report.summary.casesAttempted} of {BENCHMARK_CASES.length} cases. Completed results
               remain available for review.
             </p>
           )}
