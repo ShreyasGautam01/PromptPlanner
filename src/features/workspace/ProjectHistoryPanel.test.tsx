@@ -47,6 +47,7 @@ describe('ProjectHistoryPanel', () => {
     expect(screen.getByLabelText('Later revision')).toHaveValue('2');
     expect(screen.getByText('Revision 1 → Revision 2')).toBeInTheDocument();
     expect(screen.getByText('Project details')).toBeInTheDocument();
+    expect(screen.getByText('1 project field changed')).toBeInTheDocument();
     expect(screen.getByText('Earlier: History panel test')).toBeInTheDocument();
     expect(screen.getByText('Later: Updated history panel test')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /restore/i })).not.toBeInTheDocument();
