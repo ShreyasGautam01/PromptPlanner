@@ -239,6 +239,11 @@ export function App({ repository }: AppProps) {
 
     clearFeedback();
 
+    if (!/\.(?:md|markdown)$/i.test(file.name) && file.type !== 'text/markdown') {
+      setErrorMessage('Choose a .md or .markdown file.');
+      return;
+    }
+
     if (file.size > MAX_MARKDOWN_IMPORT_BYTES) {
       setErrorMessage('This Markdown file exceeds the 1 MB import limit.');
       return;
