@@ -185,6 +185,7 @@ export function App({ repository }: AppProps) {
       setProjects((current) => [project, ...current]);
       setRequest('');
       setFilter('active');
+      setProjectSearch('');
       setSelectedProjectId(project.id);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -228,6 +229,7 @@ export function App({ repository }: AppProps) {
       await repository.save(imported);
       setProjects((current) => [imported, ...current]);
       setFilter('active');
+      setProjectSearch('');
       setSelectedProjectId(imported.id);
       setNotice('Backup imported as a separate project. Your existing projects were not replaced.');
     } catch (error) {
