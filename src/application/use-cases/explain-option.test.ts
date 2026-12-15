@@ -283,8 +283,12 @@ describe('explainOption', () => {
       id: 'truncated-provider',
       capabilities: { structuredOutput: true, streaming: false },
       async generate<TInput, TOutput>(
-        _request: ModelRequest<TInput>,
+        request: ModelRequest<TInput>,
       ): Promise<ModelResult<TOutput>> {
+        if (request.operation !== EXPLAIN_OPTION_OPERATION) {
+          throw new Error('Unexpected operation.');
+        }
+
         return {
           output: validOutput as TOutput,
           providerId: 'truncated-provider',
