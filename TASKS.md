@@ -423,6 +423,18 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** A user can create a new project from any saved revision. The copy is active and independent, with a new project ID and revision 1. Its project content and internal references match the selected snapshot, while source history, current source state, and source export events remain unchanged. The operation is local and does not call a model provider.
 
+### PP-031 — Split optional workspace features into lazy-loaded chunks
+- [x] Lazy-load the project workspace when a saved project is opened.
+- [x] Lazy-load Ollama/OpenRouter intent analysis and the evaluation workbench.
+- [x] Lazy-load clarification, consistency review, and software-package export panels.
+- [x] Provide accessible loading fallbacks at each feature boundary.
+- [x] Preserve manual project creation, persistence, History, and export behavior.
+- [x] Update integration tests for asynchronously rendered optional panels.
+- [x] Document the loading boundaries and performance trade-offs.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates; record final bundle measurements.
+
+**Acceptance:** The initial project-list route does not statically import the project workspace or optional provider/evaluation/compiler panels. Opening a project fetches the workspace chunk; optional panels load independently with accessible fallbacks. No project state, data disclosure, or provider behavior changes. The build output demonstrates a smaller initial entry chunk and no new oversized required chunk.
+
 ## Quality gates
 
 Before each milestone is considered complete:
