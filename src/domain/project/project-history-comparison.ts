@@ -220,10 +220,10 @@ function displayValue(value: unknown): string {
 }
 
 function fieldLabel(definition: CollectionDefinition, field: string): string {
-  return (
-    definition.fieldLabels[field] ??
-    field.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (character) => character.toUpperCase())
-  );
+  const fallback = field
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/^./, (character) => character.toUpperCase());
+  return definition.fieldLabels[field] ?? fallback;
 }
 
 function compareProjectFields(
@@ -231,7 +231,12 @@ function compareProjectFields(
   after: ProjectBrief,
 ): ProjectRevisionFieldChange[] {
   return Object.entries(projectFieldLabels)
-    .filter(([field]) => !valuesEqual(before[field as keyof ProjectBrief], after[field as keyof ProjectBrief]))
+    .filter(([field]) =>
+      !valuesEqual(
+        before[field as keyof ProjectBrief],
+        after[field as keyof ProjectBrief],
+      ),
+    )
     .map(([field, label]) => ({
       field,
       label,
