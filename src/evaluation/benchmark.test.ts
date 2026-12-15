@@ -24,7 +24,8 @@ const intentOutput = {
 
 const debuggingIntentOutput = {
   summary: 'A diagnostic task for a Python CSV import failure.',
-  objective: 'Reproduce the import failure and establish its cause without modifying the source file.',
+  objective:
+    'Reproduce the import failure and establish its cause without modifying the source file.',
   targetUsers: ['The developer maintaining the import script'],
   desiredOutcomes: ['An evidence-backed diagnosis.', 'A safe correction and regression test.'],
   requirements: [
@@ -66,7 +67,8 @@ const gapOutput = {
 const debuggingGapOutput = {
   questions: [
     {
-      prompt: 'After the apparent stop, does the original development-server process still own port 5173?',
+      prompt:
+        'After the apparent stop, does the original development-server process still own port 5173?',
       whyItMatters:
         'This distinguishes a server process that remained active from a different process that acquired the port.',
       responseType: 'free_text',
