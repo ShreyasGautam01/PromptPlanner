@@ -117,7 +117,7 @@ PromptPlanner stores validated project snapshots and compiled-output events in b
 
 ## Evaluation benchmark
 
-The provider-driven benchmark (v4.0.0) covers seventeen synthetic cases across all eight task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
+The provider-driven benchmark (v5.0.0) covers twenty-two synthetic cases across all eight task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
 
 ## Privacy and provider direction
 
