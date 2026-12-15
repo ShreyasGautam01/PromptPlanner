@@ -106,9 +106,7 @@ describe('App', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add to request' }));
 
-    const template = PROJECT_STARTER_TEMPLATES.find(
-      (item) => item.category === 'research',
-    );
+    const template = PROJECT_STARTER_TEMPLATES.find((item) => item.category === 'research');
     expect(template).toBeDefined();
 
     const expectedRequest = originalRequest + '\n\n' + template!.content;
