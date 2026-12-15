@@ -260,15 +260,19 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 **Validation:** Final standard CI [run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
 
 ### PP-021 — Add local project search
-- [ ] Search projects by title and immutable original request text.
-- [ ] Compose search with the existing Active/Archived filter.
-- [ ] Trim the query and match case-insensitively.
-- [ ] Preserve recent-update ordering.
-- [ ] Show a clearable no-match state.
-- [ ] Test title/source matching, no results, and archive-filter interaction.
-- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+- [x] Search projects by title and immutable original request text.
+- [x] Compose search with the existing Active/Archived filter.
+- [x] Trim the query and match case-insensitively.
+- [x] Preserve recent-update ordering.
+- [x] Show a clearable no-match state.
+- [x] Test title/source matching, no results, and archive-filter interaction.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Implementation:** Added a labeled search field to the project home. It filters the currently selected Active or Archived list by title or immutable original request text. Search is trimmed and case-insensitive; sorting remains most-recently-updated first. A no-match message includes a clear-search action. Creating or importing a project clears the prior query so the new project remains visible. Search is local and does not change saved project content.
 
 **Acceptance:** A user can find a project from the home screen without opening projects or changing their saved content. Search remains local, composes with the active/archive view, and never changes project ordering or state beyond filtering the displayed list.
+
+**Validation:** Standard CI [run #49579787153](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49579787153) passed Prettier, TypeScript typecheck, ESLint, 263 tests across 27 files, and the production build.
 
 ## Quality gates
 
