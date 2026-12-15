@@ -112,8 +112,9 @@ export function App({ repository }: AppProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [pendingDocumentImport, setPendingDocumentImport] =
-    useState<PendingDocumentImport | null>(null);
+  const [pendingDocumentImport, setPendingDocumentImport] = useState<PendingDocumentImport | null>(
+    null,
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [renamingProjectId, setRenamingProjectId] = useState<string | null>(null);
@@ -384,7 +385,9 @@ export function App({ repository }: AppProps) {
         fileName: file.name,
         format: isMarkdown ? 'Markdown' : 'Plain text',
       });
-      setNotice('Document preview ready. Review the extracted structure before creating a project.');
+      setNotice(
+        'Document preview ready. Review the extracted structure before creating a project.',
+      );
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -807,7 +810,11 @@ export function App({ repository }: AppProps) {
               className="button button-quiet project-import-button"
               htmlFor="document-import-file"
             >
-              {isSaving ? 'Reading…' : pendingDocumentImport ? 'Choose another document' : 'Choose document'}
+              {isSaving
+                ? 'Reading…'
+                : pendingDocumentImport
+                  ? 'Choose another document'
+                  : 'Choose document'}
             </label>
             <input
               id="document-import-file"
@@ -825,17 +832,15 @@ export function App({ repository }: AppProps) {
           </section>
 
           {pendingDocumentImport && (
-            <section
-              className="document-import-preview"
-              aria-label="Document import preview"
-            >
+            <section className="document-import-preview" aria-label="Document import preview">
               <div className="document-import-preview-heading">
                 <div>
                   <span className="section-kicker">Review before saving</span>
                   <h2>Document import preview</h2>
                   <p>
                     {pendingDocumentImport.fileName} · {pendingDocumentImport.format} ·{' '}
-                    {pendingDocumentImport.project.originalRequest.length.toLocaleString()} characters
+                    {pendingDocumentImport.project.originalRequest.length.toLocaleString()}{' '}
+                    characters
                   </p>
                 </div>
                 <span className="provenance-chip">Not saved yet</span>
