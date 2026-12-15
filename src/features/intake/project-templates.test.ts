@@ -23,12 +23,9 @@ describe('project starter templates', () => {
     }
   });
 
-  it.each(PROJECT_STARTER_TEMPLATES)(
-    'looks up the $category template',
-    (template) => {
-      expect(getProjectStarterTemplate(template.category)).toEqual(template);
-    },
-  );
+  it.each(PROJECT_STARTER_TEMPLATES)('looks up the $category template', (template) => {
+    expect(getProjectStarterTemplate(template.category)).toEqual(template);
+  });
 
   it('does not provide a template for categories without a starter outline', () => {
     expect(getProjectStarterTemplate('general')).toBeUndefined();
@@ -50,7 +47,7 @@ describe('project starter templates', () => {
     const template = PROJECT_STARTER_TEMPLATES[0]!;
 
     expect(appendProjectStarterTemplate('Existing request\n', template)).toBe(
-      'Existing request\n' + template.content,
+      'Existing request\n\n' + template.content,
     );
   });
 
