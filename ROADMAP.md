@@ -238,7 +238,7 @@ Exit criteria met:
 - Added earlier/later revision selectors and an entirely local, read-only comparison view to History.
 - Kept comparison separate from project persistence and AI providers; no restore or rollback action is provided.
 
-**Validation:** PP-029 validation is pending.
+**Validation:** Standard CI [run #49632846217](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49632846217) passed Prettier, TypeScript typecheck, ESLint, 332 tests across 35 files, and production build. The build reports a non-blocking 570.46 kB minified JavaScript chunk (159.39 kB gzip).
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
