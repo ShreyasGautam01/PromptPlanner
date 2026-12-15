@@ -112,7 +112,7 @@ describe('IndexedDbProjectRepository', () => {
     expect(revisions[0]).toMatchObject({
       kind: 'revision',
       title: 'Knowledge base',
-      summary: 'Updated project title',
+      summary: 'Updated Project title',
       changedFields: ['title'],
       snapshot: renamed,
     });
