@@ -113,6 +113,49 @@ const researchGapOutput = {
   ],
 };
 
+const writingGapOutput = {
+  questions: [
+    {
+      prompt: 'Which board-approved source notes will be supplied for this month’s newsletter?',
+      whyItMatters:
+        'The approved source material determines which dates, totals, and achievements can be stated without inventing facts.',
+      responseType: 'free_text',
+      priority: { impact: 5, uncertainty: 4, dependency: 4 },
+      options: [],
+      relatedRequirementIds: ['req-newsletter-approved-facts'],
+    },
+  ],
+};
+
+const learningGapOutput = {
+  questions: [
+    {
+      prompt:
+        'What practical SQL task should a learner be able to complete independently at the end of week six?',
+      whyItMatters:
+        'A concrete completion outcome determines which query skills need practice and how the final exercises should be calibrated.',
+      responseType: 'free_text',
+      priority: { impact: 4, uncertainty: 4, dependency: 3 },
+      options: [],
+      relatedRequirementIds: ['req-sql-practice-schedule'],
+    },
+  ],
+};
+
+const gardenGapOutput = {
+  questions: [
+    {
+      prompt: 'Where can the green waste from the three garden beds be taken after the cleanup?',
+      whyItMatters:
+        'The available disposal route determines whether volunteers need to separate compostable material, arrange collection, or plan transport.',
+      responseType: 'free_text',
+      priority: { impact: 4, uncertainty: 4, dependency: 4 },
+      options: [],
+      relatedRequirementIds: ['req-garden-disposal'],
+    },
+  ],
+};
+
 function consistencyFinding(entityRefs: Array<{ kind: 'requirement' | 'decision'; id: string }>) {
   return {
     category: entityRefs.some((reference) => reference.kind === 'decision')
@@ -144,6 +187,9 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
       if (input.originalRequest?.includes('port 5173')) return debuggingGapOutput;
       if (input.originalRequest?.includes('fixed public evaluation benchmark'))
         return researchGapOutput;
+      if (input.originalRequest?.includes('monthly email newsletter')) return writingGapOutput;
+      if (input.originalRequest?.includes('six-week SQL self-study')) return learningGapOutput;
+      if (input.originalRequest?.includes('one-day Saturday cleanup')) return gardenGapOutput;
       return gapOutput;
     case 'consistency-check': {
       if (input.originalRequest?.includes('private lab notebook')) {
@@ -162,7 +208,10 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
         };
       }
 
-      if (input.originalRequest?.includes('refund policy')) {
+      if (
+        input.originalRequest?.includes('refund policy') ||
+        input.originalRequest?.includes('standard hotel reservation')
+      ) {
         const [first, second] = input.requirements ?? [];
         return {
           findings:
@@ -177,7 +226,7 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
         };
       }
 
-      // The research control case intentionally has compatible commitments.
+      // The research, offline-sync, permission-scope, and account-deletion cases are negative controls.
       return { findings: [] };
     }
     default:
@@ -188,17 +237,24 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
 describe('provider-driven evaluation benchmark', () => {
   it('runs every curated operation through its real application use case', async () => {
     const capturedResearchGapContexts: unknown[] = [];
+    const capturedWritingGapContexts: unknown[] = [];
+    const capturedLearningGapContexts: unknown[] = [];
+    const capturedGardenGapContexts: unknown[] = [];
     const provider = new FakeModelProvider({
       id: 'benchmark-fake',
       model: 'deterministic-model',
       respond: (request) => {
-        if (
-          request.operation === 'gap-analysis' &&
-          (request.input as { originalRequest?: string }).originalRequest?.includes(
-            'fixed public evaluation benchmark',
-          )
-        ) {
-          capturedResearchGapContexts.push(request.input);
+        if (request.operation === 'gap-analysis') {
+          const originalRequest = (request.input as { originalRequest?: string }).originalRequest;
+          if (originalRequest?.includes('fixed public evaluation benchmark')) {
+            capturedResearchGapContexts.push(request.input);
+          } else if (originalRequest?.includes('monthly email newsletter')) {
+            capturedWritingGapContexts.push(request.input);
+          } else if (originalRequest?.includes('six-week SQL self-study')) {
+            capturedLearningGapContexts.push(request.input);
+          } else if (originalRequest?.includes('one-day Saturday cleanup')) {
+            capturedGardenGapContexts.push(request.input);
+          }
         }
         return outputFor(request);
       },
@@ -210,11 +266,11 @@ describe('provider-driven evaluation benchmark', () => {
       BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id),
     );
     expect(report.benchmarkVersion).toBe(BENCHMARK_VERSION);
-    expect(report.benchmarkVersion).toBe('4.0.0');
+    expect(report.benchmarkVersion).toBe('5.0.0');
     expect(report.results.every((result) => result.applicationValidationPassed)).toBe(true);
     expect(report.summary).toMatchObject({
-      casesAttempted: 17,
-      casesPassed: 17,
+      casesAttempted: 22,
+      casesPassed: 22,
       casesFailed: 0,
       validationPassRate: 100,
       inputTokens: null,
@@ -267,11 +323,64 @@ describe('provider-driven evaluation benchmark', () => {
         },
       ],
     });
+    expect(capturedWritingGapContexts).toHaveLength(1);
+    expect(capturedWritingGapContexts[0]).toMatchObject({
+      existingQuestions: [
+        { prompt: 'Which channel should carry the newsletter?', status: 'answered' },
+        { prompt: 'Who is the newsletter audience?', status: 'answered' },
+      ],
+      decisions: [
+        {
+          question: 'What editorial tone should be used?',
+          status: 'decided',
+          selectedChoice: 'Warm and neutral',
+        },
+      ],
+    });
+
+    const newsletterGap = report.results.find(
+      (result) => result.caseId === 'gaps/writing-nonprofit-newsletter-v1',
+    );
+    expect(newsletterGap?.output).toMatchObject({
+      questions: [{ relatedRequirementIds: ['req-newsletter-approved-facts'] }],
+    });
+
+    expect(capturedLearningGapContexts).toHaveLength(1);
+    expect(capturedLearningGapContexts[0]).toMatchObject({
+      existingQuestions: [{ prompt: 'How much study time is available?', status: 'answered' }],
+      decisions: [
+        {
+          question: 'Which SQL environment should the exercises use?',
+          status: 'decided',
+          selectedChoice: 'SQLite',
+        },
+      ],
+    });
+    const learningGap = report.results.find(
+      (result) => result.caseId === 'gaps/learning-sql-self-study-v1',
+    );
+    expect(learningGap?.output).toMatchObject({
+      questions: [{ relatedRequirementIds: ['req-sql-practice-schedule'] }],
+    });
+
+    expect(capturedGardenGapContexts).toHaveLength(1);
+    expect(capturedGardenGapContexts[0]).toMatchObject({
+      existingQuestions: [
+        { prompt: 'How many volunteers are available?', status: 'answered' },
+        { prompt: 'How long can volunteers work?', status: 'answered' },
+      ],
+    });
+    const gardenGap = report.results.find(
+      (result) => result.caseId === 'gaps/general-community-garden-day-v1',
+    );
+    expect(gardenGap?.output).toMatchObject({
+      questions: [{ relatedRequirementIds: ['req-garden-disposal'] }],
+    });
 
     const consistencyRuns = report.results.filter(
       (result) => result.operation === 'consistency-check',
     );
-    expect(consistencyRuns).toHaveLength(5);
+    expect(consistencyRuns).toHaveLength(7);
     expect(consistencyRuns[0]?.output).toMatchObject({
       findings: [{ category: 'requirement_decision_conflict' }],
     });
@@ -281,6 +390,18 @@ describe('provider-driven evaluation benchmark', () => {
     expect(consistencyRuns[2]?.output).toMatchObject({ findings: [] });
     expect(consistencyRuns[3]?.output).toMatchObject({ findings: [] });
     expect(consistencyRuns[4]?.output).toMatchObject({ findings: [] });
+    expect(consistencyRuns[5]?.output).toMatchObject({
+      findings: [
+        {
+          category: 'requirement_conflict',
+          entityRefs: expect.arrayContaining([
+            { kind: 'requirement', id: 'req-booking-free-cancel-24h' },
+            { kind: 'requirement', id: 'req-booking-charge-48h' },
+          ]),
+        },
+      ],
+    });
+    expect(consistencyRuns[6]?.output).toMatchObject({ findings: [] });
   });
 
   it('keeps the case set versioned, uniquely identified, and spread across task categories', () => {
@@ -306,10 +427,10 @@ describe('provider-driven evaluation benchmark', () => {
     ).toHaveLength(7);
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis'),
-    ).toHaveLength(5);
+    ).toHaveLength(8);
     expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check'),
-    ).toHaveLength(5);
+    ).toHaveLength(7);
   });
 
   it('records provider timing and known token usage without copying the original request', async () => {
@@ -388,10 +509,10 @@ describe('provider-driven evaluation benchmark', () => {
       applicationValidationPassed: false,
     });
     expect(report.summary).toMatchObject({
-      casesAttempted: 17,
-      casesPassed: 16,
+      casesAttempted: 22,
+      casesPassed: 21,
       casesFailed: 1,
-      validationPassRate: 94.1,
+      validationPassRate: 95.5,
     });
     expect(failedGap).not.toHaveProperty('output');
   });

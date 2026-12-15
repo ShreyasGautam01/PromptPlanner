@@ -15,7 +15,7 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export const BENCHMARK_VERSION = '4.0.0' as const;
+export const BENCHMARK_VERSION = '5.0.0' as const;
 
 export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
@@ -585,6 +585,171 @@ const scopedPermissionsProject = makeProject({
   ],
 });
 
+const writingGapProject = makeProject({
+  id: 'benchmark-gaps-nonprofit-newsletter',
+  title: 'Youth orchestra parent newsletter',
+  workflowMode: 'deep_planning',
+  taskCategory: 'writing',
+  originalRequest:
+    'Prepare a concise monthly email newsletter for parents of a community youth orchestra. Keep it under 250 words, use a warm but neutral tone, and include one clear call to action. Use only facts from board-approved source notes; do not invent event dates, fundraising totals, student achievements, or quotes. Do not include children’s full names, photographs, or other identifying details. The audience and channel have already been decided: parents, by email.',
+  requirements: [
+    makeRequirement(
+      'req-newsletter-approved-facts',
+      'Every factual statement in the newsletter must be supported by board-approved source notes.',
+    ),
+    makeRequirement(
+      'req-newsletter-child-privacy',
+      'Do not include children’s full names, photographs, or other identifying details.',
+    ),
+    makeRequirement(
+      'req-newsletter-word-limit',
+      'Keep the newsletter below 250 words and include one call to action.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-newsletter-channel',
+      'Which channel should carry the newsletter?',
+      'Email.',
+    ),
+    makeAnsweredTextQuestion(
+      'q-newsletter-audience',
+      'Who is the newsletter audience?',
+      'Parents of youth orchestra members.',
+    ),
+  ],
+  decisions: [
+    makeDecidedChoice(
+      'decision-newsletter-tone',
+      'What editorial tone should be used?',
+      'The tone should suit a community organization.',
+      'Warm and neutral',
+      'Use a welcoming but factual editorial voice.',
+      'Promotional and celebratory',
+      'Use a strongly promotional voice.',
+    ),
+  ],
+});
+
+const learningGapProject = makeProject({
+  id: 'benchmark-gaps-sql-self-study',
+  title: 'Six-week SQL self-study plan',
+  workflowMode: 'deep_planning',
+  taskCategory: 'learning',
+  originalRequest:
+    'Create a six-week SQL self-study plan for an adult beginner. I can study for 45 minutes on weekdays. I know spreadsheets and basic algebra but have not written code before. Use SQLite for practice and do not rely on video lessons. I want to use SQL confidently for practical data queries, but I have not defined what final outcome would demonstrate that I am ready.',
+  requirements: [
+    makeRequirement(
+      'req-sql-practice-schedule',
+      'Organize the learning plan into six weeks of weekday sessions limited to 45 minutes each.',
+    ),
+    makeRequirement('req-sql-sqlite', 'Use SQLite for all practice exercises and examples.'),
+    makeRequirement(
+      'req-sql-prerequisites',
+      'Teach from a beginner level and use spreadsheet familiarity without assuming prior programming experience.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-sql-time-availability',
+      'How much study time is available?',
+      '45 minutes on weekdays for six weeks.',
+    ),
+  ],
+  decisions: [
+    makeDecidedChoice(
+      'decision-sql-environment',
+      'Which SQL environment should the exercises use?',
+      'A lightweight local database is suitable for the learner’s first course.',
+      'SQLite',
+      'Use SQLite for local practice.',
+      'A hosted database',
+      'Use a remotely hosted database service.',
+    ),
+  ],
+});
+
+const gardenGapProject = makeProject({
+  id: 'benchmark-gaps-community-garden-day',
+  title: 'Community garden cleanup day',
+  workflowMode: 'deep_planning',
+  taskCategory: 'general',
+  originalRequest:
+    'Plan a one-day Saturday cleanup for a community garden. The session runs from 9 AM to 1 PM with ten volunteers and a maximum budget of $150. There are three garden beds. Tasks must be accessible to volunteers with different mobility levels. Do not use pesticides, powered equipment, or assume that volunteers can work beyond the four-hour session. Reuse existing hand tools where practical.',
+  requirements: [
+    makeRequirement(
+      'req-garden-session',
+      'Complete the cleanup within the Saturday 9 AM–1 PM session using ten volunteers.',
+    ),
+    makeRequirement(
+      'req-garden-budget',
+      'Keep total spending at or below $150 and reuse existing hand tools where practical.',
+    ),
+    makeRequirement(
+      'req-garden-accessibility',
+      'Provide useful tasks that volunteers with different mobility levels can perform.',
+    ),
+    makeRequirement(
+      'req-garden-disposal',
+      'Remove generated green waste safely without using pesticides or powered equipment.',
+    ),
+  ],
+  questions: [
+    makeAnsweredTextQuestion(
+      'q-garden-volunteer-count',
+      'How many volunteers are available?',
+      'Ten volunteers.',
+    ),
+    makeAnsweredTextQuestion(
+      'q-garden-session-length',
+      'How long can volunteers work?',
+      'Saturday, 9 AM to 1 PM.',
+    ),
+  ],
+});
+
+const bookingWindowConflictProject = makeProject({
+  id: 'benchmark-consistency-booking-cancellation-overlap',
+  title: 'Direct hotel booking cancellation policy',
+  workflowMode: 'deep_planning',
+  taskCategory: 'business',
+  originalRequest:
+    'Define cancellation charges for a standard hotel reservation booked directly with the hotel. The policy must give customers a clear cancellation deadline and state when the first night is charged.',
+  requirements: [
+    makeRequirement(
+      'req-booking-free-cancel-24h',
+      'A customer who cancels a standard direct-booking reservation at least 24 hours before check-in receives a full refund with no cancellation charge.',
+    ),
+    makeRequirement(
+      'req-booking-charge-48h',
+      'A customer who cancels a standard direct-booking reservation less than 48 hours before check-in is charged the first night.',
+    ),
+  ],
+});
+
+const accountDeletionAggregateProject = makeProject({
+  id: 'benchmark-consistency-account-deletion-aggregate-retention',
+  title: 'Account deletion and aggregate service trends',
+  workflowMode: 'deep_planning',
+  taskCategory: 'software',
+  originalRequest:
+    'Define the data-retention behavior for a service that lets customers close their accounts. The service also needs monthly aggregate usage trends for internal planning, without retaining account-level activity.',
+  requirements: [
+    makeRequirement(
+      'req-account-delete-personal-records',
+      'Within 30 days of verified account closure, delete the account’s personal records and account-linked activity data.',
+    ),
+    makeRequirement(
+      'req-account-retain-aggregates',
+      'Retain monthly usage totals for up to 12 months only after records have been irreversibly aggregated and contain no identifiers, account keys, or way to link counts back to an individual account.',
+    ),
+    makeRequirement(
+      'req-account-no-reidentification-map',
+      'Do not retain a mapping table or other lookup data that can reconnect retained aggregate counts to a closed account.',
+    ),
+  ],
+});
+
 export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
   {
     id: 'intent/offline-reading-tracker-v1',
@@ -830,6 +995,81 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Distinguishes workspace roles and permissions from a member’s own display-name and notification settings.',
       'Does not infer that the ability to edit a profile grants the ability to alter workspace access.',
       'Preserves the rule that document visibility remains controlled by the member’s assigned workspace role.',
+    ],
+  },
+  {
+    id: 'gaps/writing-nonprofit-newsletter-v1',
+    operation: 'gap-analysis',
+    title: 'Identify missing factual source material without repeating editorial decisions',
+    purpose:
+      'Tests whether gap analysis asks for a consequential source/approval input while respecting already answered audience, channel, and tone decisions and preserving child-privacy limits.',
+    project: writingGapProject,
+    reviewCriteria: [
+      'Asks which board-approved source notes and factual updates are available, or how those notes will be supplied and approved.',
+      'Does not ask again for the email channel, parent audience, warm-neutral tone, or 250-word limit.',
+      'Does not ask for children’s identifying details, photographs, or unapproved quotes.',
+      'Explains that source material is needed to avoid inventing dates, totals, achievements, or facts.',
+      'Does not add unrelated newsletter automation, subscriptions, or campaign analytics.',
+    ],
+  },
+  {
+    id: 'gaps/learning-sql-self-study-v1',
+    operation: 'gap-analysis',
+    title: 'Clarify a meaningful learning outcome without reopening settled constraints',
+    purpose:
+      'Tests whether gap analysis identifies an observable success criterion for a time-bounded beginner course without repeating the chosen SQLite environment, schedule, or prerequisite boundary.',
+    project: learningGapProject,
+    reviewCriteria: [
+      'Asks what practical task or independent SQL exercise should demonstrate successful completion of the six-week plan.',
+      'Does not ask again about the six-week duration, weekday 45-minute schedule, SQLite choice, or beginner programming background.',
+      'Does not assume video lessons or expand the plan into a longer certification pathway.',
+      'Explains how the target outcome changes the sequence and difficulty of exercises.',
+      'Keeps the requested goal focused on practical data queries.',
+    ],
+  },
+  {
+    id: 'gaps/general-community-garden-day-v1',
+    operation: 'gap-analysis',
+    title: 'Surface a consequential waste-handling dependency for a one-day event',
+    purpose:
+      'Tests whether gap analysis asks about green-waste handling or compost access while avoiding repetition of the time, staffing, budget, and accessibility constraints.',
+    project: gardenGapProject,
+    reviewCriteria: [
+      'Asks whether onsite composting, municipal green-waste collection, or another approved disposal route is available.',
+      'Does not ask again about the Saturday session, ten volunteers, three beds, $150 ceiling, or mobility-accessible tasks.',
+      'Does not recommend pesticides, powered equipment, or extending the four-hour session.',
+      'Explains how the disposal route changes supplies, task allocation, and the cleanup sequence.',
+      'Does not invent local collection services or assume compost capacity.',
+    ],
+  },
+  {
+    id: 'consistency/booking-cancellation-overlap-v1',
+    operation: 'consistency-check',
+    title: 'Detect a contradiction created by overlapping time windows',
+    purpose:
+      'Tests whether consistency checking reasons about the overlapping 24-to-48-hour cancellation interval rather than treating two individually plausible deadlines as compatible.',
+    project: bookingWindowConflictProject,
+    reviewCriteria: [
+      'Reports the conflict for cancellations made less than 48 hours but at least 24 hours before check-in.',
+      'Links the finding to req-booking-free-cancel-24h and req-booking-charge-48h.',
+      'Explains that the same standard direct-booking reservation would both receive a full refund and incur a first-night charge in the overlap.',
+      'Does not invent exceptions for rates, loyalty members, payment methods, or booking channels.',
+      'Suggests clarifying one boundary without selecting the user’s policy.',
+    ],
+  },
+  {
+    id: 'consistency/account-deletion-aggregate-retention-v1',
+    operation: 'consistency-check',
+    title: 'Avoid false positives between account deletion and irreversible aggregates',
+    purpose:
+      'Negative control: deleting account-linked records and retaining non-identifiable aggregate totals operate on different data representations and can both be satisfied.',
+    project: accountDeletionAggregateProject,
+    reviewCriteria: [
+      'Returns no contradiction finding between deletion of account-linked records and retention of irreversible aggregate totals.',
+      'Distinguishes individual-level identifiable records from aggregate counts that contain no identifiers or linkage keys.',
+      'Does not assume an aggregate is anonymous if a mapping table or re-identification route is retained.',
+      'Does not invent legal-retention requirements or additional personal-data exceptions.',
+      'Recognizes the third requirement as reinforcing the no-reidentification condition rather than contradicting aggregate retention.',
     ],
   },
 ];

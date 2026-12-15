@@ -437,6 +437,21 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** The initial project-list route does not statically import the project workspace or optional provider/evaluation/compiler panels. Opening a project fetches the workspace chunk; optional panels load independently with accessible fallbacks. No project state, data disclosure, or provider behavior changes. The build output demonstrates a smaller initial entry chunk and no new oversized required chunk.
 
+### PP-032 — Expand benchmark coverage with difficult edge cases
+- [x] Add a writing gap case for board-approved source material while respecting answered audience, channel, and tone decisions.
+- [x] Add a learning gap case for an observable SQL-course completion outcome without reopening settled schedule/environment constraints.
+- [x] Add a general-planning gap case for community-garden green-waste handling without repeating fixed event constraints.
+- [x] Add a true consistency conflict where two individually plausible cancellation deadlines overlap for the same reservation.
+- [x] Add a negative control distinguishing deletion of account-linked records from retention of irreversible non-identifiable aggregate counts.
+- [x] Preserve every existing v4.0.0 case ID and increment the benchmark suite version.
+- [x] Extend deterministic provider tests for scoped answered context, linked requirement references, the overlap interval, and negative-control behavior.
+- [x] Update benchmarking documentation, README, roadmap, and workbench metadata expectations.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Standard CI [run #49641359532](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49641359532) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The benchmark runner executed all 22 v5.0.0 cases with the new writing, learning, general-planning, temporal-overlap, and aggregate-retention fixtures.
+
+**Acceptance:** The v5.0.0 benchmark contains 22 uniquely identified synthetic cases across all eight task categories: seven intent-analysis, eight gap-analysis, and seven consistency-check cases. New cases expose distinct review risks rather than repeat prior examples. Automated tests verify application-valid outputs and scoped context; semantic relevance and contradiction judgments remain human-reviewed. Previous case IDs remain unchanged.
+
 ## Quality gates
 
 Before each milestone is considered complete:
