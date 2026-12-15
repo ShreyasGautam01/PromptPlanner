@@ -234,8 +234,8 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
       {hostedAcknowledgementRequired && (
         <div className="evaluation-disclosure">
           <p className="workspace-hint">
-            This benchmark sends ten synthetic test prompts and their synthetic project contexts to
-            OpenRouter and the selected upstream model provider. It does not send the project
+            This benchmark sends {BENCHMARK_CASES.length} synthetic test prompts and their synthetic project
+            contexts to OpenRouter and the selected upstream model provider. It does not send the project
             currently open in this workspace. Provider usage may incur charges; PromptPlanner does
             not estimate cost. Review the upstream data policy before proceeding.
           </p>
@@ -256,8 +256,8 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
       )}
 
       <p className="workspace-hint evaluation-run-warning">
-        A full run makes {BENCHMARK_CASES.length} sequential generation requests, one per case, with no automatic
-        retries. Local models may use substantial system resources. Cancelling stops later cases,
+        A full run makes {BENCHMARK_CASES.length} sequential generation requests, one per case, with
+        no automatic retries. Local models may use substantial system resources. Cancelling stops later cases,
         but cannot guarantee that an already-started hosted request or charge is stopped.
       </p>
 
@@ -268,7 +268,7 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
           onClick={() => void handleRunBenchmark()}
           type="button"
         >
-          {isRunning ? 'Running benchmark…' : 'Run full benchmark · ' + BENCHMARK_CASES.length + ' requests'}
+          {isRunning ? 'Running benchmark…' : `Run full benchmark · ${BENCHMARK_CASES.length} requests`}
         </button>
         {isRunning && (
           <button className="button button-quiet" onClick={handleCancel} type="button">
@@ -319,13 +319,15 @@ export function EvaluationWorkbench({ session, onRunningChange }: EvaluationWork
               <span className="section-kicker">Automatic measurements</span>
               <h3>Run summary</h3>
             </div>
-            <span className="project-count">{report.summary.casesAttempted}/{BENCHMARK_CASES.length}</span>
+            <span className="project-count">
+              {report.summary.casesAttempted}/{BENCHMARK_CASES.length}
+            </span>
           </div>
 
           {report.cancelled && (
             <p className="evaluation-cancelled" role="status">
-              Run cancelled after {report.summary.casesAttempted} of {BENCHMARK_CASES.length} cases. Completed results
-              remain available for review.
+              Run cancelled after {report.summary.casesAttempted} of {BENCHMARK_CASES.length} cases.
+              Completed results remain available for review.
             </p>
           )}
 
