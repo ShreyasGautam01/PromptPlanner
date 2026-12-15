@@ -146,9 +146,7 @@ describe('compareProjectRevisionEntries', () => {
     );
   });
 
-  it(
-    'ignores revision counters and automatic timestamps when substantive data is unchanged',
-    () => {
+  it('ignores automatic timestamps and revision counters', () => {
     const before = makeProject();
     const after = parseProjectBrief({
       ...before,
