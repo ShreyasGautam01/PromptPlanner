@@ -289,7 +289,7 @@ describe('App', () => {
 
     renderApp(repository);
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Open Approach comparison project.' }),
+      await screen.findByRole('button', { name: 'Open Approach comparison project' }),
     );
 
     expect(
