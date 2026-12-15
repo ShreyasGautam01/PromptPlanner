@@ -775,7 +775,7 @@ export function App({ repository }: AppProps) {
               )}
 
               {visibleProjects.length === 0 ? (
-                projectSearchQuery ? (
+                projects.length > 0 && projectSearchQuery ? (
                   <div className="empty-state">
                     <h3>No matching projects</h3>
                     <p>
