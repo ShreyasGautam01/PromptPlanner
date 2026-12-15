@@ -181,7 +181,7 @@ describe('ApproachComparisonButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compare approaches' }));
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /did not match the option-comparison schema/i,
+        /did not match the approach-comparison schema/i,
       ),
     );
     expect(screen.queryByText('Approach comparison')).not.toBeInTheDocument();
