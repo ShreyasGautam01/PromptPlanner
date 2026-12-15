@@ -35,7 +35,9 @@ export function ProjectBackupPanel({ project, onExported }: ProjectBackupPanelPr
       });
       setHistoryError(null);
     } catch {
-      setHistoryError('The project backup was created, but its history entry could not be saved locally.');
+      setHistoryError(
+        'The project backup was created, but its history entry could not be saved locally.',
+      );
     }
   }
 

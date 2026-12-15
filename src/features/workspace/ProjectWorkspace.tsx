@@ -14,7 +14,10 @@ import {
   type DomainCommandContext,
 } from '../../domain/project/project.commands';
 import type { ProjectBrief, ProjectSection } from '../../domain/project/project.schema';
-import type { NewProjectExportHistoryEntry, ProjectHistoryRecord } from '../../domain/project/project-history';
+import type {
+  NewProjectExportHistoryEntry,
+  ProjectHistoryRecord,
+} from '../../domain/project/project-history';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 import { ProjectBackupPanel } from '../export/ProjectBackupPanel';
 import { SoftwarePackageExportPanel } from '../export/SoftwarePackageExportPanel';

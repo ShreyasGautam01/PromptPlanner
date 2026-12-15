@@ -249,19 +249,17 @@ export class IndexedDbProjectRepository implements ProjectRepository {
       return [];
     }
 
-    const records = await this.transact('readonly', (store) =>
-      requestResult<unknown[]>(
-        store.index(PROJECT_HISTORY_PROJECT_INDEX).getAll(projectId),
-      ),
+    const records = await this.transact(
+      'readonly',
+      (store) =>
+        requestResult<unknown[]>(store.index(PROJECT_HISTORY_PROJECT_INDEX).getAll(projectId)),
       PROJECT_HISTORY_OBJECT_STORE,
     );
-    return records
-      .map(parseStoredHistoryRecord)
-      .sort((left, right) => {
-        const leftTime = left.kind === 'revision' ? left.recordedAt : left.generatedAt;
-        const rightTime = right.kind === 'revision' ? right.recordedAt : right.generatedAt;
-        return Date.parse(rightTime) - Date.parse(leftTime);
-      });
+    return records.map(parseStoredHistoryRecord).sort((left, right) => {
+      const leftTime = left.kind === 'revision' ? left.recordedAt : left.generatedAt;
+      const rightTime = right.kind === 'revision' ? right.recordedAt : right.generatedAt;
+      return Date.parse(rightTime) - Date.parse(leftTime);
+    });
   }
 
   async recordExport(recordInput: ProjectExportHistoryEntry): Promise<void> {

@@ -90,14 +90,7 @@ describe('ProjectHistoryPanel', () => {
   });
 
   it('shows a loading state without presenting an empty history message', () => {
-    render(
-      <ProjectHistoryPanel
-        entries={[]}
-        isLoading
-        error={null}
-        onRetry={() => undefined}
-      />,
-    );
+    render(<ProjectHistoryPanel entries={[]} isLoading error={null} onRetry={() => undefined} />);
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading project history');
     expect(screen.queryByText('No saved project revisions are available.')).not.toBeInTheDocument();

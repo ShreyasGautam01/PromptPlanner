@@ -717,9 +717,7 @@ describe('App', () => {
       const history = screen.getByRole('region', { name: 'Revision history' });
       await waitFor(() => {
         expect(within(history).getByText('PROMPT.md')).toBeInTheDocument();
-        expect(
-          within(history).getByText('Generated from project revision 1.'),
-        ).toBeInTheDocument();
+        expect(within(history).getByText('Generated from project revision 1.')).toBeInTheDocument();
       });
     } finally {
       if (previousClipboard) {

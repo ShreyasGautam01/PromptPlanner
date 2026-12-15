@@ -34,7 +34,9 @@ function openRawDatabase(factory: IDBFactory, databaseName: string): Promise<IDB
 
     request.onupgradeneeded = () => {
       request.result.createObjectStore(PROJECT_OBJECT_STORE, { keyPath: 'id' });
-      const history = request.result.createObjectStore(PROJECT_HISTORY_OBJECT_STORE, { keyPath: 'id' });
+      const history = request.result.createObjectStore(PROJECT_HISTORY_OBJECT_STORE, {
+        keyPath: 'id',
+      });
       history.createIndex(PROJECT_HISTORY_PROJECT_INDEX, 'projectId', { unique: false });
     };
     request.onerror = () => reject(request.error);
@@ -77,11 +79,10 @@ describe('IndexedDbProjectRepository', () => {
   it('updates a project by stable ID instead of creating a duplicate', async () => {
     const repository = makeRepository(new IDBFactory(), 'upsert');
     const project = makeProject();
-    const renamed = renameProject(
-      project,
-      'Knowledge base',
-      { actor: 'user', now: '2026-12-05T12:01:00.000Z' },
-    );
+    const renamed = renameProject(project, 'Knowledge base', {
+      actor: 'user',
+      now: '2026-12-05T12:01:00.000Z',
+    });
 
     await repository.save(project);
     await repository.save(renamed);
@@ -96,11 +97,10 @@ describe('IndexedDbProjectRepository', () => {
   it('records an immutable snapshot for each saved project revision', async () => {
     const repository = makeRepository(new IDBFactory(), 'revision-history');
     const project = makeProject();
-    const renamed = renameProject(
-      project,
-      'Knowledge base',
-      { actor: 'user', now: '2026-12-05T12:01:00.000Z' },
-    );
+    const renamed = renameProject(project, 'Knowledge base', {
+      actor: 'user',
+      now: '2026-12-05T12:01:00.000Z',
+    });
 
     await repository.save(project);
     await repository.save(renamed);
@@ -196,11 +196,10 @@ describe('IndexedDbProjectRepository', () => {
     const factory = new IDBFactory();
     const databaseName = 'database-version-migration';
     const initial = makeProject();
-    const project = renameProject(
-      initial,
-      'Legacy knowledge base',
-      { actor: 'user', now: '2026-12-05T12:01:00.000Z' },
-    );
+    const project = renameProject(initial, 'Legacy knowledge base', {
+      actor: 'user',
+      now: '2026-12-05T12:01:00.000Z',
+    });
 
     const legacyDatabase = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = factory.open(databaseName, 1);

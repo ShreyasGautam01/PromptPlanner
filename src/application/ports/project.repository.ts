@@ -1,11 +1,11 @@
-import type { ProjectHistoryRecord, ProjectExportHistoryEntry } from '../../domain/project/project-history';
+import type {
+  ProjectHistoryRecord,
+  ProjectExportHistoryEntry,
+} from '../../domain/project/project-history';
 import type { ProjectBrief } from '../../domain/project/project.schema';
 
 export type ProjectRepositoryErrorCode =
-  | 'storage_unavailable'
-  | 'invalid_record'
-  | 'stale_revision'
-  | 'operation_failed';
+  'storage_unavailable' | 'invalid_record' | 'stale_revision' | 'operation_failed';
 
 export class ProjectRepositoryError extends Error {
   constructor(

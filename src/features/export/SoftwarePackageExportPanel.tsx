@@ -23,7 +23,10 @@ function createArchiveFileName(title: string): string {
   return (slug || 'promptplanner') + '-software-package.zip';
 }
 
-export function SoftwarePackageExportPanel({ project, onExported }: SoftwarePackageExportPanelProps) {
+export function SoftwarePackageExportPanel({
+  project,
+  onExported,
+}: SoftwarePackageExportPanelProps) {
   const compiled = useMemo(() => compileSoftwareSpecificationPackage(project), [project]);
   const agentExports = useMemo(() => compileAgentInstructionExports(project), [project]);
   const packageFiles = useMemo(
@@ -45,7 +48,9 @@ export function SoftwarePackageExportPanel({ project, onExported }: SoftwarePack
       });
       setHistoryError(null);
     } catch {
-      setHistoryError('The software package was created, but its history entry could not be saved locally.');
+      setHistoryError(
+        'The software package was created, but its history entry could not be saved locally.',
+      );
     }
   }
 
@@ -68,7 +73,9 @@ export function SoftwarePackageExportPanel({ project, onExported }: SoftwarePack
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
       setDownloadMessage(
-        'Software package download initiated from project revision ' + compiled.projectRevision + '.',
+        'Software package download initiated from project revision ' +
+          compiled.projectRevision +
+          '.',
       );
       void recordExport(fileName);
     } catch {

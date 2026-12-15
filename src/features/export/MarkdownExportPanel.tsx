@@ -58,7 +58,9 @@ export function MarkdownExportPanel({ project, onExported }: MarkdownExportPanel
       });
       setHistoryError(null);
     } catch {
-      setHistoryError('The Markdown output was created, but its history entry could not be saved locally.');
+      setHistoryError(
+        'The Markdown output was created, but its history entry could not be saved locally.',
+      );
     }
   }
 

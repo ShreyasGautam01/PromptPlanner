@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import type { ProjectHistoryRecord, ProjectRevisionHistoryEntry } from '../../domain/project/project-history';
+import type {
+  ProjectHistoryRecord,
+  ProjectRevisionHistoryEntry,
+} from '../../domain/project/project-history';
 
 interface ProjectHistoryPanelProps {
   entries: ProjectHistoryRecord[];
@@ -97,8 +100,8 @@ function RevisionPreview({ entry }: { entry: ProjectRevisionHistoryEntry }) {
               {decision.selectedOptionId && (
                 <p>
                   Selected:{' '}
-                  {decision.options.find((option) => option.id === decision.selectedOptionId)?.label ??
-                    'Selection not available'}
+                  {decision.options.find((option) => option.id === decision.selectedOptionId)
+                    ?.label ?? 'Selection not available'}
                 </p>
               )}
             </article>
@@ -116,7 +119,8 @@ function RevisionPreview({ entry }: { entry: ProjectRevisionHistoryEntry }) {
               {question.response?.text && <p>User response: {question.response.text}</p>}
               {question.response?.selectedOptionIds?.length ? (
                 <p>
-                  Selected: {question.response.selectedOptionIds
+                  Selected:{' '}
+                  {question.response.selectedOptionIds
                     .map((id) => question.options.find((option) => option.id === id)?.label)
                     .filter(Boolean)
                     .join(', ')}
@@ -132,7 +136,9 @@ function RevisionPreview({ entry }: { entry: ProjectRevisionHistoryEntry }) {
           <h5>Assumptions</h5>
           {project.assumptions.map((assumption) => (
             <article key={assumption.id}>
-              <strong>{assumption.status.replace(/_/g, ' ')} · {assumption.provenance}</strong>
+              <strong>
+                {assumption.status.replace(/_/g, ' ')} · {assumption.provenance}
+              </strong>
               <p>{assumption.statement}</p>
               {assumption.rationale && <p>{assumption.rationale}</p>}
             </article>
@@ -145,7 +151,9 @@ function RevisionPreview({ entry }: { entry: ProjectRevisionHistoryEntry }) {
           <h5>Consistency findings</h5>
           {project.consistencyFindings.map((finding) => (
             <article key={finding.id}>
-              <strong>{finding.status.replace(/_/g, ' ')} · {finding.severity}</strong>
+              <strong>
+                {finding.status.replace(/_/g, ' ')} · {finding.severity}
+              </strong>
               <p>{finding.title}</p>
               <p>{finding.explanation}</p>
             </article>
@@ -185,12 +193,19 @@ export function ProjectHistoryPanel({
     .filter((entry): entry is ProjectRevisionHistoryEntry => entry.kind === 'revision')
     .sort((left, right) => right.revision - left.revision);
   const exports = entries
-    .filter((entry): entry is Extract<ProjectHistoryRecord, { kind: 'export' }> => entry.kind === 'export')
+    .filter(
+      (entry): entry is Extract<ProjectHistoryRecord, { kind: 'export' }> =>
+        entry.kind === 'export',
+    )
     .sort((left, right) => Date.parse(right.generatedAt) - Date.parse(left.generatedAt));
   const selectedRevision = revisions.find((entry) => entry.revision === previewRevision) ?? null;
 
   return (
-    <section className="workspace-panel project-history-panel" id="workspace-history" aria-labelledby="project-history-title">
+    <section
+      className="workspace-panel project-history-panel"
+      id="workspace-history"
+      aria-labelledby="project-history-title"
+    >
       <div className="workspace-panel-heading">
         <div>
           <span className="section-kicker">Local audit trail</span>
@@ -213,7 +228,9 @@ export function ProjectHistoryPanel({
       )}
 
       {isLoading ? (
-        <p className="workspace-hint" role="status">Loading project history…</p>
+        <p className="workspace-hint" role="status">
+          Loading project history…
+        </p>
       ) : (
         <>
           <div className="revision-history-group">

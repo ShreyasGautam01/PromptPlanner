@@ -1,9 +1,5 @@
 import * as z from 'zod';
-import {
-  ExportFormatSchema,
-  ProjectBriefSchema,
-  type ProjectBrief,
-} from './project.schema';
+import { ExportFormatSchema, ProjectBriefSchema, type ProjectBrief } from './project.schema';
 
 export const ProjectRevisionChangedFieldSchema = z.enum([
   'initial',
@@ -61,7 +57,10 @@ export const ProjectExportHistoryEntrySchema = z
     generatedAt: z.iso.datetime(),
     projectRevision: z.number().int().positive(),
     fileName: z.string().min(1).max(255).optional(),
-    sha256: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
+    sha256: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/i)
+      .optional(),
   })
   .strict();
 
@@ -136,9 +135,7 @@ export function createProjectRevisionHistoryEntry(
   }
 
   const changedLabels = changedFields.map((field) => changedFieldLabels[field]);
-  const summary = previous
-    ? 'Updated ' + changedLabels.join(', ')
-    : 'Initial project snapshot';
+  const summary = previous ? 'Updated ' + changedLabels.join(', ') : 'Initial project snapshot';
 
   return ProjectRevisionHistoryEntrySchema.parse({
     id: 'revision:' + next.id + ':' + next.revision,
