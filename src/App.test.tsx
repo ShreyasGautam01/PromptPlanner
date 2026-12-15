@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ProjectRepository } from './application/ports/project.repository';
 import { ProjectRepositoryError } from './application/ports/project.repository';
@@ -301,6 +301,32 @@ describe('App', () => {
     expect(
       screen.getByText(/connect Ollama or OpenRouter in Analysis to compare approaches/i),
     ).toBeInTheDocument();
+  });
+
+  it('records project revisions and previews the saved snapshot in History', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await createProject('Build a note planner with local persistence.');
+
+    const history = await screen.findByRole('region', { name: 'Revision history' });
+    await waitFor(() => {
+      expect(within(history).getByText('Revision 1')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Add a requirement you have explicitly decided on'), {
+      target: { value: 'The application must preserve notes locally.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add accepted requirement' }));
+
+    await waitFor(() => {
+      expect(within(history).getByText('Revision 2')).toBeInTheDocument();
+      expect(within(history).getByText('Updated Requirements')).toBeInTheDocument();
+    });
+
+    fireEvent.click(within(history).getByRole('button', { name: 'Inspect snapshot' }));
+    const preview = await screen.findByRole('region', { name: 'Revision 2 snapshot' });
+    expect(preview).toHaveTextContent('The application must preserve notes locally.');
+    expect(preview).toHaveTextContent('Build a note planner with local persistence.');
   });
 
   it('reopens a project from the project list', async () => {
