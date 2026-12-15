@@ -123,4 +123,75 @@ describe('OptionExplanationButton', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/did not match the option-explanation schema/i));
     expect(screen.queryByText('Option explanation')).not.toBeInTheDocument();
   });
+
+  it('clears a completed explanation when its option context changes', async () => {
+    const session = makeSession();
+    const { rerender } = render(
+      <OptionExplanationButton
+        context={context}
+        session={session}
+        hostedDisclosureAccepted={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Explain this option' }));
+    expect(await screen.findByText('Option explanation')).toBeInTheDocument();
+
+    rerender(
+      <OptionExplanationButton
+        context={{ ...context, context: 'The release now requires synchronization.' }}
+        session={session}
+        hostedDisclosureAccepted={false}
+      />,
+    );
+
+    await waitFor(() => expect(screen.queryByText('Option explanation')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Explain this option' })).toBeEnabled();
+  });
+
+  it('aborts an in-flight explanation when its option context changes', async () => {
+    const started = vi.fn();
+    const aborted = vi.fn();
+    const session: EvaluationProviderSession = {
+      provider: new FakeModelProvider({
+        respond: (_request, signal) =>
+          new Promise((_resolve, reject) => {
+            started();
+            signal.addEventListener(
+              'abort',
+              () => {
+                aborted();
+                reject(new Error('The request was aborted.'));
+              },
+              { once: true },
+            );
+          }),
+      }),
+      providerKind: 'ollama',
+      model: 'fake-model',
+    };
+    const { rerender } = render(
+      <OptionExplanationButton
+        context={context}
+        session={session}
+        hostedDisclosureAccepted={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Explain this option' }));
+    await waitFor(() => expect(started).toHaveBeenCalledTimes(1));
+
+    rerender(
+      <OptionExplanationButton
+        context={{ ...context, option: { ...context.option, label: 'Updated storage choice' } }}
+        session={session}
+        hostedDisclosureAccepted={false}
+      />,
+    );
+
+    await waitFor(() => expect(aborted).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('button', { name: 'Explain this option' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Option explanation')).not.toBeInTheDocument();
+  });
 });
