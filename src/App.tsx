@@ -735,8 +735,11 @@ export function App({ repository }: AppProps) {
                     </button>
                   </div>
                   <p>
-                    Adds an editable outline to the request above without replacing your wording.
-                    Placeholder text remains draft input, not an approved requirement.
+                    {PROJECT_STARTER_TEMPLATES.find(
+                      (template) => template.category === starterTemplateCategory,
+                    )?.description ?? 'Choose an outline to see what it covers.'}{' '}
+                    Adding it appends editable draft text without replacing your wording. Placeholder
+                    text is not an approved requirement.
                   </p>
                 </div>
 
