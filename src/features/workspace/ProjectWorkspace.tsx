@@ -17,6 +17,7 @@ import type { ProjectBrief, ProjectSection } from '../../domain/project/project.
 import type {
   NewProjectExportHistoryEntry,
   ProjectHistoryRecord,
+  ProjectRevisionHistoryEntry,
 } from '../../domain/project/project-history';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 import { ProjectBackupPanel } from '../export/ProjectBackupPanel';
@@ -42,6 +43,7 @@ interface ProjectWorkspaceProps {
   historyError: string | null;
   onRetryHistory: () => void;
   onRecordExport: (record: NewProjectExportHistoryEntry) => Promise<void>;
+  onRestoreRevisionAsCopy: (entry: ProjectRevisionHistoryEntry) => Promise<void>;
 }
 
 type SectionDraft = {
@@ -116,6 +118,7 @@ export function ProjectWorkspace({
   historyError,
   onRetryHistory,
   onRecordExport,
+  onRestoreRevisionAsCopy,
 }: ProjectWorkspaceProps) {
   const [evaluationSession, setEvaluationSession] = useState<EvaluationProviderSession | null>(
     null,
@@ -956,8 +959,10 @@ export function ProjectWorkspace({
             key={project.id}
             entries={historyEntries}
             isLoading={isHistoryLoading}
+            isSaving={isSaving}
             error={historyError}
             onRetry={onRetryHistory}
+            onRestoreAsCopy={onRestoreRevisionAsCopy}
           />
 
           {orderedSections.map((section) => {

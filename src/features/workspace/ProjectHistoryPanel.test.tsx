@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createProject, renameProject } from '../../domain/project/project.lifecycle';
 import {
   createProjectRevisionHistoryEntry,
@@ -22,7 +22,7 @@ function makeProject() {
 }
 
 describe('ProjectHistoryPanel', () => {
-  it('compares two saved revisions without exposing a restore action', () => {
+  it('compares two saved revisions without replacing the current project', () => {
     const project = makeProject();
     const renamed = renameProject(project, 'Updated history panel test', {
       actor: 'user',
@@ -37,8 +37,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={entries}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -50,7 +52,31 @@ describe('ProjectHistoryPanel', () => {
     expect(screen.getByText('1 project field changed')).toBeInTheDocument();
     expect(screen.getByText('Earlier: History panel test')).toBeInTheDocument();
     expect(screen.getByText('Later: Updated history panel test')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /restore/i })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Create a separate project from revision 1' }),
+    ).toBeInTheDocument();
+  });
+
+  it('passes the selected snapshot to the separate-copy action', async () => {
+    const revision = createProjectRevisionHistoryEntry(null, makeProject());
+    const onRestoreAsCopy = vi.fn(async () => undefined);
+
+    render(
+      <ProjectHistoryPanel
+        entries={[revision]}
+        isLoading={false}
+        isSaving={false}
+        error={null}
+        onRetry={() => undefined}
+        onRestoreAsCopy={onRestoreAsCopy}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Create a separate project from revision 1' }),
+    );
+
+    expect(onRestoreAsCopy).toHaveBeenCalledWith(revision);
   });
 
   it('explains when the selected later revision is not newer', () => {
@@ -68,8 +94,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={entries}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -88,8 +116,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={[revision]}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -123,8 +153,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={[revision, output]}
         isLoading={false}
+        isSaving={false}
         error={null}
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -138,8 +170,10 @@ describe('ProjectHistoryPanel', () => {
       <ProjectHistoryPanel
         entries={[]}
         isLoading={false}
+        isSaving={false}
         error="Local history could not be loaded."
         onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
       />,
     );
 
@@ -148,7 +182,16 @@ describe('ProjectHistoryPanel', () => {
   });
 
   it('shows a loading state without presenting an empty history message', () => {
-    render(<ProjectHistoryPanel entries={[]} isLoading error={null} onRetry={() => undefined} />);
+    render(
+      <ProjectHistoryPanel
+        entries={[]}
+        isLoading
+        isSaving={false}
+        error={null}
+        onRetry={() => undefined}
+        onRestoreAsCopy={async () => undefined}
+      />,
+    );
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading project history');
     expect(screen.queryByText('No saved project revisions are available.')).not.toBeInTheDocument();

@@ -5,7 +5,10 @@ import type { ProjectRepository } from './application/ports/project.repository';
 import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
 import { proposeRequirement } from './domain/project/project.commands';
-import { createProject as createProjectBrief } from './domain/project/project.lifecycle';
+import {
+  createProject as createProjectBrief,
+  renameProject,
+} from './domain/project/project.lifecycle';
 import { parseProjectBrief, type TaskCategory } from './domain/project/project.schema';
 import { PROJECT_STARTER_TEMPLATES } from './features/intake/project-templates';
 import { MAX_DOCUMENT_IMPORT_BYTES } from './application/use-cases/import-document';
@@ -330,6 +333,73 @@ describe('App', () => {
     const preview = await screen.findByRole('region', { name: 'Revision 2 snapshot' });
     expect(preview).toHaveTextContent('The application must preserve notes locally.');
     expect(preview).toHaveTextContent('Build a note planner with local persistence.');
+  });
+
+  it('creates an independent project copy from a historical revision without changing the source', async () => {
+    const repository = createTestRepository();
+    const source = createProjectBrief(
+      {
+        id: 'revision-copy-source',
+        title: 'Historical planner',
+        originalRequest: 'Build a historical study planner with local persistence.',
+        workflowMode: 'deep_planning',
+        taskCategory: 'software',
+      },
+      { actor: 'user', now: '2026-12-15T10:00:00.000Z' },
+    );
+    const current = renameProject(source, 'Current project state', {
+      actor: 'user',
+      now: '2026-12-15T10:05:00.000Z',
+    });
+    await repository.save(source);
+    await repository.save(current);
+
+    renderApp(repository);
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Current project state' }));
+
+    const history = await screen.findByRole('region', { name: 'Revision history' });
+    const copyButton = await within(history).findByRole('button', {
+      name: 'Create a separate project from revision 1',
+    });
+    fireEvent.click(copyButton);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Historical planner (revision 1 copy)',
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/source project and its history remain unchanged/i),
+    ).toBeInTheDocument();
+
+    const savedSource = await repository.get(source.id);
+    expect(savedSource).toMatchObject({
+      id: source.id,
+      title: 'Current project state',
+      revision: 2,
+      originalRequest: source.originalRequest,
+    });
+    const sourceRevisions = (await repository.listHistory(source.id)).filter(
+      (entry) => entry.kind === 'revision',
+    );
+    expect(sourceRevisions.map((entry) => entry.revision).sort()).toEqual([1, 2]);
+
+    const projects = await repository.list();
+    const copy = projects.find((project) => project.id !== source.id);
+    expect(copy).toMatchObject({
+      title: 'Historical planner (revision 1 copy)',
+      originalRequest: source.originalRequest,
+      revision: 1,
+      exportHistory: [],
+    });
+    expect(await repository.listHistory(copy!.id)).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
+    expect(screen.getByRole('heading', { name: 'Current project state' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Historical planner (revision 1 copy)' }),
+    ).toBeInTheDocument();
   });
 
   it('reopens a project from the project list', async () => {

@@ -8,8 +8,10 @@ import { compareProjectRevisionEntries } from '../../domain/project/project-hist
 interface ProjectHistoryPanelProps {
   entries: ProjectHistoryRecord[];
   isLoading: boolean;
+  isSaving: boolean;
   error: string | null;
   onRetry: () => void;
+  onRestoreAsCopy: (entry: ProjectRevisionHistoryEntry) => Promise<void>;
 }
 
 function formatDate(value: string): string {
@@ -339,7 +341,9 @@ export function ProjectHistoryPanel({
   entries,
   isLoading,
   error,
+  isSaving,
   onRetry,
+  onRestoreAsCopy,
 }: ProjectHistoryPanelProps) {
   const [previewRevision, setPreviewRevision] = useState<number | null>(null);
   const revisions = entries
@@ -367,8 +371,9 @@ export function ProjectHistoryPanel({
         <span className="project-count">{revisions.length + exports.length}</span>
       </div>
       <p className="workspace-copy">
-        Saved project snapshots and compiled outputs are recorded locally in this browser. A
-        historical snapshot is read-only; it does not replace your current project.
+        Saved project snapshots and compiled outputs are recorded locally in this browser. You can
+        inspect a past snapshot or create a separate project copy; the current project is never
+        replaced.
       </p>
 
       {!isLoading && <RevisionComparison revisions={revisions} />}
@@ -406,18 +411,29 @@ export function ProjectHistoryPanel({
                         <span key={field}>{field.replace(/_/g, ' ')}</span>
                       ))}
                     </div>
-                    <button
-                      aria-expanded={previewRevision === entry.revision}
-                      className="button button-small button-quiet"
-                      onClick={() =>
-                        setPreviewRevision((current) =>
-                          current === entry.revision ? null : entry.revision,
-                        )
-                      }
-                      type="button"
-                    >
-                      {previewRevision === entry.revision ? 'Hide snapshot' : 'Inspect snapshot'}
-                    </button>
+                    <div className="workspace-actions">
+                      <button
+                        aria-expanded={previewRevision === entry.revision}
+                        className="button button-small button-quiet"
+                        onClick={() =>
+                          setPreviewRevision((current) =>
+                            current === entry.revision ? null : entry.revision,
+                          )
+                        }
+                        type="button"
+                      >
+                        {previewRevision === entry.revision ? 'Hide snapshot' : 'Inspect snapshot'}
+                      </button>
+                      <button
+                        aria-label={'Create a separate project from revision ' + entry.revision}
+                        className="button button-small button-quiet"
+                        disabled={isSaving}
+                        onClick={() => void onRestoreAsCopy(entry)}
+                        type="button"
+                      >
+                        Create copy from revision
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>

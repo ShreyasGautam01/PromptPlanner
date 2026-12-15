@@ -240,6 +240,15 @@ Exit criteria met:
 
 **Validation:** Standard CI [run #49632846217](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49632846217) passed Prettier, TypeScript typecheck, ESLint, 332 tests across 35 files, and production build. The build reports a non-blocking 570.46 kB minified JavaScript chunk (159.39 kB gzip).
 
+**Implemented in PP-030 — create a separate project from a historical revision:**
+- Added a validated use case that clones one immutable history snapshot into a distinct project.
+- Gave the copy a new project ID, revision 1, fresh project timestamps, an active state, an identifying title suffix, and empty embedded export history.
+- Preserved the selected snapshot's full project content, entity IDs, and relationships.
+- Added a History action for every saved revision; saving the copy creates its own initial snapshot.
+- Kept the source project and its revision/export history unchanged. No model provider is called and no in-place rollback is offered.
+
+**Validation:** Standard CI [run #49635954821](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49635954821) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. Vite reports a non-blocking 572.01 kB minified JavaScript chunk (159.71 kB gzip).
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.

@@ -27,3 +27,6 @@ Automatic timestamps and revision counters are ignored. This prevents a save tha
 The comparison operates only on the two validated snapshots already loaded from local history. It does not query the current project repository, call Ollama/OpenRouter, write to IndexedDB, change the project revision, or create a derived project. No restore or rollback is provided by this feature.
 
 At least two revision snapshots must exist. A project opened after the PP-028 history upgrade may have only a baseline snapshot; earlier revisions cannot be reconstructed.
+
+
+A separate History action can create a new project copy from a selected saved revision. That action is not part of the comparator: comparison remains read-only. The copy receives a new project ID and revision 1, preserves the selected snapshot's content and relationships, and leaves the original project and history unchanged. See [Project history](project-history.md).

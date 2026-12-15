@@ -409,6 +409,20 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** A user with at least two saved revisions can select an earlier and a later snapshot and inspect project-level and record-level changes. Added, removed, and updated records are distinguished; updated records identify changed fields. The comparison does not provide restore/rollback and cannot alter current project data.
 
+### PP-030 — Create a separate project from a historical revision
+- [x] Add a validated use case that copies one saved revision into a new active project.
+- [x] Assign a fresh project ID, identifiable title suffix, fresh project timestamps, revision 1, and empty export history.
+- [x] Preserve the selected snapshot's original request, project content, internal entity IDs, and relationships.
+- [x] Add a per-revision History action that creates a copy without changing the source project or its history.
+- [x] Persist the new project through the repository so it receives its own initial revision snapshot.
+- [x] Test domain validation, metadata resets, content preservation, and end-to-end source/copy isolation.
+- [x] Update SPEC, README, architecture, roadmap, and project-history documentation.
+- [x] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Validation:** Standard CI [run #49635954821](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49635954821) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and the production build. Vite reports a non-blocking 572.01 kB minified JavaScript chunk (159.71 kB gzip); bundle splitting remains a future optimization.
+
+**Acceptance:** A user can create a new project from any saved revision. The copy is active and independent, with a new project ID and revision 1. Its project content and internal references match the selected snapshot, while source history, current source state, and source export events remain unchanged. The operation is local and does not call a model provider.
+
 ## Quality gates
 
 Before each milestone is considered complete:
