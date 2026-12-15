@@ -102,7 +102,7 @@ function extractMarkdownSectionDrafts(markdown: string): MarkdownSectionDraft[] 
   let fenceLength = 0;
 
   const flushCurrent = () => {
-    const content = currentLines.join('\n');
+    const content = currentLines.join('\n').replace(/^(?:[ \\t]*\\n)+|(?:\\n[ \\t]*)+$/g, '');
     if (content.trim().length > 0 || hasSeenHeading) {
       drafts.push({ title: currentTitle, content });
     }
