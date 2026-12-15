@@ -247,7 +247,7 @@ Exit criteria met:
 - Added a History action for every saved revision; saving the copy creates its own initial snapshot.
 - Kept the source project and its revision/export history unchanged. No model provider is called and no in-place rollback is offered.
 
-**Validation:** PP-030 validation is pending.
+**Validation:** Standard CI [run #49635954821](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49635954821) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. Vite reports a non-blocking 572.01 kB minified JavaScript chunk (159.71 kB gzip).
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
