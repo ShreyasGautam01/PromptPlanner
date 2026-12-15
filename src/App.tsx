@@ -843,7 +843,9 @@ export function App({ repository }: AppProps) {
               <div className="document-import-preview-meta">
                 <div>
                   <span>Proposed project title</span>
-                  <strong>{pendingDocumentImport.project.title}</strong>
+                  <strong aria-label="Proposed import title">
+                    {pendingDocumentImport.project.title}
+                  </strong>
                 </div>
                 <div>
                   <span>Editable sections</span>
