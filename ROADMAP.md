@@ -228,7 +228,7 @@ Exit criteria met:
 - Recorded Markdown, software-package, and JSON-backup actions without incrementing the project revision.
 - Deleted history with the owning project and documented local-storage growth/privacy limits.
 
-**Validation:** PP-028 documentation-inclusive CI is pending.
+**Validation:** Final documentation-inclusive CI [run #49630479347](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49630479347) passed Prettier, TypeScript typecheck, ESLint, 326 tests across 34 files, and the production build.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
