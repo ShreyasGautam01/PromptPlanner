@@ -384,7 +384,15 @@ describe('provider-driven evaluation benchmark', () => {
     expect(consistencyRuns[3]?.output).toMatchObject({ findings: [] });
     expect(consistencyRuns[4]?.output).toMatchObject({ findings: [] });
     expect(consistencyRuns[5]?.output).toMatchObject({
-      findings: [{ category: 'requirement_conflict' }],
+      findings: [
+        {
+          category: 'requirement_conflict',
+          entityRefs: expect.arrayContaining([
+            { kind: 'requirement', id: 'req-booking-free-cancel-24h' },
+            { kind: 'requirement', id: 'req-booking-charge-48h' },
+          ]),
+        },
+      ],
     });
     expect(consistencyRuns[6]?.output).toMatchObject({ findings: [] });
   });
