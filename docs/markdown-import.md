@@ -30,4 +30,4 @@ Import creates a new project ID, revision 1, and fresh creation/update timestamp
 
 ## Validation
 
-The parser and UI flow are covered by automated tests for source preservation, heading hierarchy, fenced code blocks, blank/repeated headings, content limits, section limits, and application import behavior. The full repository validation result is recorded in the PR checks.
+The parser and UI flow are covered by automated tests for source preservation, heading hierarchy, fenced code blocks, blank/repeated headings, content limits, section limits, and application import behavior. The final standard CI [run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
