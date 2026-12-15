@@ -257,6 +257,8 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** A user can bring an existing Markdown prompt/specification into a separate PromptPlanner project, edit its structure, and still inspect the exact original text. No prose is silently elevated to an accepted requirement or decision.
 
+**Validation:** Final standard CI [run #49542343739](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49542343739) passed formatting, TypeScript typecheck, ESLint, 259 tests across 27 files, and production build.
+
 ## Quality gates
 
 Before each milestone is considered complete:
