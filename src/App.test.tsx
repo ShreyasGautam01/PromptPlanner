@@ -6,6 +6,8 @@ import { ProjectRepositoryError } from './application/ports/project.repository';
 import { App } from './App';
 import { proposeRequirement } from './domain/project/project.commands';
 import { createProject as createProjectBrief } from './domain/project/project.lifecycle';
+import type { TaskCategory } from './domain/project/project.schema';
+import { PROJECT_STARTER_TEMPLATES } from './features/intake/project-templates';
 import { MAX_MARKDOWN_IMPORT_BYTES } from './application/use-cases/import-markdown';
 import { IndexedDbProjectRepository } from './persistence/indexeddb/project-indexeddb.repository';
 
@@ -29,7 +31,7 @@ async function waitForProjectList() {
 async function createProject(
   request: string,
   mode: 'quick_refinement' | 'deep_planning' = 'quick_refinement',
-  category: 'general' | 'software' = 'general',
+  category: TaskCategory = 'general',
 ) {
   await waitForProjectList();
   fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
@@ -67,6 +69,84 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'What are you trying to do?' })).toBeInTheDocument();
     expect(screen.getByText('No active projects yet')).toBeInTheDocument();
     expect(screen.getByText(/no account, model, or api key is needed/i)).toBeInTheDocument();
+  });
+
+  it('exposes all supported task categories in the intake form', async () => {
+    renderApp();
+    await waitForProjectList();
+
+    const categorySelect = screen.getByLabelText('Task category');
+    expect(categorySelect).toHaveValue('general');
+
+    for (const label of [
+      'General task / prompt',
+      'Software project',
+      'Research',
+      'Writing',
+      'Data analysis',
+      'Debugging',
+      'Learning',
+      'Business',
+    ]) {
+      expect(screen.getByRole('option', { name: label })).toBeInTheDocument();
+    }
+  });
+
+  it('appends a selected starter to the original request and saves its category', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const originalRequest = '  Compare learning strategies for a small study group.  ';
+    fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
+      target: { value: originalRequest },
+    });
+    fireEvent.change(screen.getByLabelText('Starter outline (optional)'), {
+      target: { value: 'research' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to request' }));
+
+    const template = PROJECT_STARTER_TEMPLATES.find(
+      (item) => item.category === 'research',
+    );
+    expect(template).toBeDefined();
+
+    const expectedRequest = originalRequest + '\\n\\n' + template!.content;
+    expect(screen.getByLabelText(/describe it in your own words/i)).toHaveValue(expectedRequest);
+    expect(screen.getByLabelText('Task category')).toHaveValue('research');
+    expect(screen.getByLabelText('Starter outline (optional)')).toHaveValue('');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
+    await screen.findByRole('button', { name: /back to projects/i });
+
+    const [savedProject] = await repository.list();
+    expect(savedProject).toMatchObject({
+      originalRequest: expectedRequest,
+      taskCategory: 'research',
+      requirements: [],
+      decisions: [],
+      assumptions: [],
+      questions: [],
+      sections: [],
+    });
+  });
+
+  it('rejects a starter that would exceed the original-request character limit', async () => {
+    renderApp();
+    await waitForProjectList();
+
+    const originalRequest = 'x'.repeat(100_000);
+    fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
+      target: { value: originalRequest },
+    });
+    fireEvent.change(screen.getByLabelText('Starter outline (optional)'), {
+      target: { value: 'research' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to request' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/exceed the 100,000-character/i);
+    expect(screen.getByLabelText(/describe it in your own words/i)).toHaveValue(originalRequest);
+    expect(screen.getByLabelText('Task category')).toHaveValue('general');
   });
 
   it('creates a project and preserves the exact original request and selected mode', async () => {
