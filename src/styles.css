@@ -2486,3 +2486,32 @@ textarea:focus,
 .markdown-import-panel .project-import-hint {
   color: #687064 !important;
 }
+
+
+.clarification-option-row {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.option-explanation-control {
+  min-width: 0;
+}
+
+.option-explanation-result {
+  display: grid;
+  gap: 6px;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.option-explanation-result > p {
+  margin: 0;
+}
+
+.option-explanation-result ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
