@@ -172,21 +172,38 @@ export function ApproachComparisonButton({
 
           <section className="approach-comparison-section">
             <h4>Side-by-side criteria</h4>
-            {comparison.criteria.map((criterion) => (
-              <div className="approach-comparison-criterion" key={criterion.name}>
-                <div className="workspace-item-meta">
-                  <strong>{criterion.name}</strong>
-                  <span className="provenance-chip">{criterion.importance} importance</span>
-                </div>
-                <ul>
-                  {criterion.assessments.map((assessment) => (
-                    <li key={assessment.optionKey}>
-                      <strong>{optionLabel(assessment.optionKey)}:</strong> {assessment.assessment}
-                    </li>
+            <div className="approach-comparison-table-wrap" role="region" aria-label="Comparison criteria table" tabIndex={0}>
+              <table className="approach-comparison-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Criterion</th>
+                    {context.options.map((option) => (
+                      <th scope="col" key={option.optionKey}>{option.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.criteria.map((criterion) => (
+                    <tr key={criterion.name}>
+                      <th scope="row">
+                        {criterion.name}
+                        <span className="approach-comparison-importance">{criterion.importance} importance</span>
+                      </th>
+                      {context.options.map((option) => {
+                        const assessment = criterion.assessments.find(
+                          (item) => item.optionKey === option.optionKey,
+                        );
+                        return (
+                          <td key={option.optionKey}>
+                            {assessment?.assessment ?? 'No assessment supplied.'}
+                          </td>
+                        );
+                      })}
+                    </tr>
                   ))}
-                </ul>
-              </div>
-            ))}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section className="approach-comparison-section">
