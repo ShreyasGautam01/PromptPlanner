@@ -223,7 +223,7 @@ describe('IndexedDbProjectRepository', () => {
       expect.objectContaining({
         kind: 'revision',
         revision: 1,
-        summary: 'Initial project snapshot',
+        summary: 'Baseline snapshot — earlier revisions unavailable',
       }),
     ]);
 
