@@ -722,7 +722,7 @@ const bookingWindowConflictProject = makeProject({
     ),
     makeRequirement(
       'req-booking-charge-48h',
-      'A customer who cancels a standard direct-booking reservation within 48 hours before check-in is charged the first night.',
+      'A customer who cancels a standard direct-booking reservation less than 48 hours before check-in is charged the first night.',
     ),
   ],
 });
