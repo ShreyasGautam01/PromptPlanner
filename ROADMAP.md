@@ -257,6 +257,15 @@ Exit criteria met:
 
 **Validation:** Standard CI [run #49637699837](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49637699837) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The initial entry chunk fell from 572.01 kB (159.71 kB gzip) to 367.38 kB (109.56 kB gzip), a 35.8% minified / 31.4% gzip reduction. Optional panels are separate chunks and the build no longer emits Vite's oversized-chunk warning.
 
+**Implemented in PP-032 — expand the benchmark with difficult edge cases:**
+- Versioned the suite as v5.0.0 and expanded it from 17 to 22 synthetic cases while preserving every existing case ID.
+- Added writing, learning, and general-planning gap cases for approved source material, observable course outcomes, and community-event waste handling.
+- Added a temporal-overlap cancellation conflict and a negative control for account-data deletion versus irreversible aggregate retention.
+- Extended fake-provider tests to verify linked references and prevent repeated questions for answered context.
+- Kept semantic judgments human-reviewed; these tests assert case execution, scoped context, schema-valid outputs, and expected fixture structure.
+
+**Validation:** PP-032 validation is pending.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add carefully scoped import formats beyond Markdown.
