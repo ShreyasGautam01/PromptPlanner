@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useState, type FormEvent } from 'react';
 import {
   acceptAssumption,
   acceptRequirement,
@@ -21,17 +21,38 @@ import type {
 } from '../../domain/project/project-history';
 import { MarkdownExportPanel } from '../export/MarkdownExportPanel';
 import { ProjectBackupPanel } from '../export/ProjectBackupPanel';
-import { SoftwarePackageExportPanel } from '../export/SoftwarePackageExportPanel';
-import { IntentAnalysisPanel } from '../analysis/IntentAnalysisPanel';
-import { ClarificationPanel } from '../clarification/ClarificationPanel';
-import { ConsistencyReviewPanel } from '../consistency/ConsistencyReviewPanel';
-import { EvaluationWorkbench } from '../evaluation/EvaluationWorkbench';
 import type { EvaluationProviderSession } from '../../evaluation/provider-session';
 import { buildDecisionOptionContext } from '../../application/use-cases/explain-option';
 import { buildApproachComparisonContext } from '../../application/use-cases/compare-approaches';
 import { ApproachComparisonButton } from '../options/ApproachComparisonButton';
 import { OptionExplanationButton } from '../options/OptionExplanationButton';
 import { ProjectHistoryPanel } from './ProjectHistoryPanel';
+
+const SoftwarePackageExportPanel = lazy(() =>
+  import('../export/SoftwarePackageExportPanel').then((module) => ({
+    default: module.SoftwarePackageExportPanel,
+  })),
+);
+const IntentAnalysisPanel = lazy(() =>
+  import('../analysis/IntentAnalysisPanel').then((module) => ({
+    default: module.IntentAnalysisPanel,
+  })),
+);
+const EvaluationWorkbench = lazy(() =>
+  import('../evaluation/EvaluationWorkbench').then((module) => ({
+    default: module.EvaluationWorkbench,
+  })),
+);
+const ClarificationPanel = lazy(() =>
+  import('../clarification/ClarificationPanel').then((module) => ({
+    default: module.ClarificationPanel,
+  })),
+);
+const ConsistencyReviewPanel = lazy(() =>
+  import('../consistency/ConsistencyReviewPanel').then((module) => ({
+    default: module.ConsistencyReviewPanel,
+  })),
+);
 
 interface ProjectWorkspaceProps {
   project: ProjectBrief;
@@ -313,28 +334,38 @@ export function ProjectWorkspace({
       <MarkdownExportPanel project={project} onExported={onRecordExport} />
       <ProjectBackupPanel project={project} onExported={onRecordExport} />
       {project.taskCategory === 'software' && (
-        <SoftwarePackageExportPanel project={project} onExported={onRecordExport} />
+        <Suspense fallback={<p className="workspace-hint" role="status">Loading software export tools…</p>}>
+          <SoftwarePackageExportPanel project={project} onExported={onRecordExport} />
+        </Suspense>
       )}
-      <IntentAnalysisPanel
-        project={project}
-        isSaving={isSaving}
-        isEvaluationRunning={isEvaluationRunning}
-        onProviderSessionChange={handleProviderSessionChange}
-        onHostedDisclosureChange={handleHostedDisclosureChange}
-        onSave={onSave}
-      />
-      <EvaluationWorkbench
-        session={evaluationSession}
-        onRunningChange={handleEvaluationRunningChange}
-      />
-      <ClarificationPanel
-        project={project}
-        isSaving={isSaving}
-        onSave={onSave}
-        session={evaluationSession}
-        hostedDisclosureAccepted={hostedDisclosureAccepted}
-      />
-      <ConsistencyReviewPanel project={project} isSaving={isSaving} onSave={onSave} />
+      <Suspense fallback={<p className="workspace-hint" role="status">Loading AI analysis…</p>}>
+        <IntentAnalysisPanel
+          project={project}
+          isSaving={isSaving}
+          isEvaluationRunning={isEvaluationRunning}
+          onProviderSessionChange={handleProviderSessionChange}
+          onHostedDisclosureChange={handleHostedDisclosureChange}
+          onSave={onSave}
+        />
+      </Suspense>
+      <Suspense fallback={<p className="workspace-hint" role="status">Loading evaluation workbench…</p>}>
+        <EvaluationWorkbench
+          session={evaluationSession}
+          onRunningChange={handleEvaluationRunningChange}
+        />
+      </Suspense>
+      <Suspense fallback={<p className="workspace-hint" role="status">Loading clarifications…</p>}>
+        <ClarificationPanel
+          project={project}
+          isSaving={isSaving}
+          onSave={onSave}
+          session={evaluationSession}
+          hostedDisclosureAccepted={hostedDisclosureAccepted}
+        />
+      </Suspense>
+      <Suspense fallback={<p className="workspace-hint" role="status">Loading consistency review…</p>}>
+        <ConsistencyReviewPanel project={project} isSaving={isSaving} onSave={onSave} />
+      </Suspense>
 
       <div className="workspace-layout">
         <nav className="workspace-nav" aria-label="Project section navigation">
