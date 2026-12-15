@@ -51,7 +51,7 @@ function makeRevision() {
       {
         id: 'legacy-export-1',
         format: 'prompt_markdown',
-        exportedAt: sourceTimestamp,
+        generatedAt: sourceTimestamp,
         projectRevision: 4,
       },
     ],
