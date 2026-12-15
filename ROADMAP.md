@@ -208,7 +208,7 @@ Exit criteria met:
 - Kept results ephemeral; they do not change project answers, decisions, revisions, persistence, or exports.
 - Added cancellation and strict structured response validation; no automatic retry is performed.
 
-**Validation:** Final documentation-inclusive PP-026 PR CI is pending.
+**Validation:** Final documentation-inclusive CI [run #49603556564](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49603556564) passed Prettier, TypeScript typecheck, ESLint, 300 tests across 31 files, and production build.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
