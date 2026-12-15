@@ -335,12 +335,12 @@ export function ProjectWorkspace({
       <ProjectBackupPanel project={project} onExported={onRecordExport} />
       {project.taskCategory === 'software' && (
         <Suspense
-        fallback={
-          <p className="workspace-hint" role="status">
-            Loading software export tools…
-          </p>
-        }
-      >
+          fallback={
+            <p className="workspace-hint" role="status">
+              Loading software export tools…
+            </p>
+          }
+        >
           <SoftwarePackageExportPanel project={project} onExported={onRecordExport} />
         </Suspense>
       )}
