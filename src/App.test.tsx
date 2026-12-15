@@ -710,7 +710,7 @@ describe('App', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Open Export copy test' }));
       fireEvent.click(await screen.findByRole('button', { name: 'Copy Markdown' }));
 
-      expect(await screen.findByRole('status')).toHaveTextContent('PROMPT.md copied');
+      expect(await screen.findByText('PROMPT.md copied to the clipboard.')).toBeInTheDocument();
       expect(writeText).toHaveBeenCalledTimes(1);
       expect(writeText.mock.calls[0]?.[0]).toContain('# Export copy test');
       expect(writeText.mock.calls[0]?.[0]).toContain('Build a local-first note planner.');
