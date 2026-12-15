@@ -107,6 +107,10 @@ Vite prints the local development URL after startup.
 
 The canonical project representation is versioned structured data. Markdown and agent-facing files are compiled deterministically from validated project state. `AGENTS.md` and Agent Skills (`SKILL.md`) are optional, purpose-specific exports rather than universal output formats.
 
+## Local revision history
+
+PromptPlanner stores validated project snapshots and compiled-output events in browser-local IndexedDB. The History panel can inspect a past snapshot or compare two revisions to see project-field and record-level changes. Comparison is read-only; it does not restore an older snapshot, alter the current project, or call an AI provider. History remains local to the current browser profile and increases storage use as projects change. See [Project history](docs/project-history.md).
+
 ## Evaluation benchmark
 
 The provider-driven benchmark (v4.0.0) covers seventeen synthetic cases across all eight task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
