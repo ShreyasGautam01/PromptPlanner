@@ -355,18 +355,18 @@ describe('App', () => {
       });
       await repository.save(source);
       await repository.save(current);
-  
+
       renderApp(repository);
       fireEvent.click(
         await screen.findByRole('button', { name: 'Open Current project state' }),
       );
-  
+
       const history = await screen.findByRole('region', { name: 'Revision history' });
       const copyButton = await within(history).findByRole('button', {
         name: 'Create a separate project from revision 1',
       });
       fireEvent.click(copyButton);
-  
+
       expect(
         await screen.findByRole('heading', {
           name: 'Historical planner (revision 1 copy)',
@@ -376,7 +376,7 @@ describe('App', () => {
       expect(
         screen.getByText(/source project and its history remain unchanged/i),
       ).toBeInTheDocument();
-  
+
       const savedSource = await repository.get(source.id);
       expect(savedSource).toMatchObject({
         id: source.id,
@@ -388,7 +388,7 @@ describe('App', () => {
         (entry) => entry.kind === 'revision',
       );
       expect(sourceRevisions.map((entry) => entry.revision).sort()).toEqual([1, 2]);
-  
+
       const projects = await repository.list();
       const copy = projects.find((project) => project.id !== source.id);
       expect(copy).toMatchObject({
@@ -398,13 +398,14 @@ describe('App', () => {
         exportHistory: [],
       });
       expect(await repository.listHistory(copy!.id)).toHaveLength(1);
-  
+
       fireEvent.click(screen.getByRole('button', { name: /back to projects/i }));
       expect(screen.getByRole('heading', { name: 'Current project state' })).toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: 'Historical planner (revision 1 copy)' }),
       ).toBeInTheDocument();
-    });
+    },
+  );
 
   it('reopens a project from the project list', async () => {
     renderApp();
