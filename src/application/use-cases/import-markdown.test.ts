@@ -107,9 +107,30 @@ describe('createProjectFromMarkdown', () => {
     expect(project.sections).toHaveLength(2);
     expect(project.sections[0]?.content).toHaveLength(50_000);
     expect(project.sections[1]?.title).toContain('continued 2');
-    expect(project.sections[0]?.content?.length! + project.sections[1]?.content?.length!).toBe(
-      body.length,
+    expect(
+      (project.sections[0]?.content?.length ?? 0) + (project.sections[1]?.content?.length ?? 0),
+    ).toBe(body.length);
+  });
+
+  it('keeps heading-looking lines with no title as ordinary content', () => {
+    const project = importMarkdown('# Title\n\n##    \nThis line stays in the title section.');
+
+    expect(project.sections).toHaveLength(1);
+    expect(project.sections[0]?.content).toContain('##');
+    expect(project.sections[0]?.content).toContain('This line stays in the title section.');
+  });
+
+  it('never creates a derived section body larger than the schema limit at a newline boundary', () => {
+    const body = 'a'.repeat(50_000) + '\n' + 'b'.repeat(10);
+    const project = importMarkdown('# Boundary test\n\n' + body);
+
+    expect(project.sections).toHaveLength(2);
+    expect(project.sections.every((section) => (section.content?.length ?? 0) <= 50_000)).toBe(
+      true,
     );
+    expect(
+      project.sections.reduce((total, section) => total + (section.content?.length ?? 0), 0),
+    ).toBe(body.length);
   });
 
   it('limits derived section count while retaining the complete original Markdown', () => {
