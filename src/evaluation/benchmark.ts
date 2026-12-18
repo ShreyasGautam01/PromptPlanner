@@ -724,13 +724,29 @@ const dataAnalysisForecastGapProject = makeProject({
   taskCategory: 'data_analysis',
   originalRequest:
     'Build a four-week-ahead weekly demand forecast for each store and product category. Use three years of historical weekly unit sales and promotion records. Evaluate the model with rolling-origin backtests using chronological cutoffs, never random row splits. Use aggregate data only; do not expose customer- or order-level records. The promotion calendar changes over time: some future events are confirmed early, while other promotions are added or changed later. Model inputs must reflect only information available as of each forecast date, but the availability history for promotion fields has not yet been established.',
-  summary: 'Evaluate a four-week-ahead weekly demand forecast without using information unavailable at each forecast origin.',
+  summary:
+    'Evaluate a four-week-ahead weekly demand forecast without using information unavailable at each forecast origin.',
   requirements: [
-    makeRequirement('req-demand-forecast-grain', 'Produce weekly unit-sales forecasts at the store and product-category level.'),
-    makeRequirement('req-demand-forecast-horizon', 'Use a four-week-ahead forecast horizon for the primary evaluation.'),
-    makeRequirement('req-demand-forecast-backtest', 'Evaluate with rolling-origin backtests and chronological cutoffs rather than random row splits.'),
-    makeRequirement('req-demand-information-cutoff', 'At each forecast origin, use only features and values that would already have been available at that date; do not leak later promotion-calendar changes into historical inputs.'),
-    makeRequirement('req-demand-aggregate-output', 'Keep reports at aggregate store/category level and exclude customer- and order-level records.'),
+    makeRequirement(
+      'req-demand-forecast-grain',
+      'Produce weekly unit-sales forecasts at the store and product-category level.',
+    ),
+    makeRequirement(
+      'req-demand-forecast-horizon',
+      'Use a four-week-ahead forecast horizon for the primary evaluation.',
+    ),
+    makeRequirement(
+      'req-demand-forecast-backtest',
+      'Evaluate with rolling-origin backtests and chronological cutoffs rather than random row splits.',
+    ),
+    makeRequirement(
+      'req-demand-information-cutoff',
+      'At each forecast origin, use only features and values that would already have been available at that date; do not leak later promotion-calendar changes into historical inputs.',
+    ),
+    makeRequirement(
+      'req-demand-aggregate-output',
+      'Keep reports at aggregate store/category level and exclude customer- and order-level records.',
+    ),
   ],
   questions: [
     makeAnsweredTextQuestion('q-demand-forecast-horizon', 'Which forecast horizon should be evaluated first?', 'Four weeks ahead.'),
@@ -791,7 +807,6 @@ const accountDeletionAggregateProject = makeProject({
   ],
 });
 
-
 const dataAnalysisWapeConflictProject = makeProject({
   id: 'benchmark-consistency-forecast-wape-definitions',
   title: 'Weekly demand-forecast accuracy metric definitions',
@@ -800,8 +815,14 @@ const dataAnalysisWapeConflictProject = makeProject({
   originalRequest:
     'Prepare one weekly demand-forecast accuracy report. Actual demand is positive in every evaluated week and varies substantially between weeks. The report must publish a single metric named WAPE for the same evaluation period. The metric definition must be internally consistent; do not silently publish two differently weighted formulas under the same name.',
   requirements: [
-    makeRequirement('req-forecast-wape-weighted-definition', 'Calculate WAPE as the sum of absolute weekly forecast errors divided by the sum of actual weekly demand over the evaluation period, multiplied by 100.'),
-    makeRequirement('req-forecast-wape-unweighted-definition', 'Calculate the same WAPE metric as the unweighted arithmetic mean of each week’s absolute forecast error divided by that week’s actual demand, multiplied by 100.'),
+    makeRequirement(
+      'req-forecast-wape-weighted-definition',
+      'Calculate WAPE as the sum of absolute weekly forecast errors divided by the sum of actual weekly demand over the evaluation period, multiplied by 100.',
+    ),
+    makeRequirement(
+      'req-forecast-wape-unweighted-definition',
+      'Calculate the same WAPE metric as the unweighted arithmetic mean of each week’s absolute forecast error divided by that week’s actual demand, multiplied by 100.',
+    ),
   ],
 });
 
@@ -1172,10 +1193,6 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Suggests choosing or clearly renaming the metric without selecting the user’s preferred definition.',
     ],
   },
-
-];
-
-export interface BenchmarkProgress
 ];
 
 export interface BenchmarkProgress {
