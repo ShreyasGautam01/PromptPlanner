@@ -89,7 +89,7 @@ The v6.0.0 case set is exercised by the deterministic fake-provider integration 
 
 ## Limits of v6.0.0
 
-- Twenty-two carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
+- Twenty-five carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
 - Semantic relevance, intent fidelity, completeness, and contradiction precision require human judgment.
 - One run does not measure output variance; repeat runs before making comparative claims.
 - Token counts are provider-reported and may be unavailable or not directly comparable across vendors.
