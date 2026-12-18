@@ -107,7 +107,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Risks and assumptions: [What could prevent success, and what needs validation?]',
       '- Success measures: [Which observable indicators will show whether the objective was achieved?]',
       '- Expected deliverables: [What plan, analysis, or materials are needed?]',
-    ].join('\\n'),
+    ].join('\n'),
   },
 ] as const;
 
