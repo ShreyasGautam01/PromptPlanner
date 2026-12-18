@@ -94,7 +94,7 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
   {
     category: 'business',
     label: 'Business brief',
-    description: 'Frame an initiative, its audience, value, constraints, operations, and success measures.',
+    description: 'Frame an initiative, audience, value, practical constraints, and success.',
     content: [
       'Business objective',
       '- Problem or opportunity: [What need or opportunity are you addressing?]',
