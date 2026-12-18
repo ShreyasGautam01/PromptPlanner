@@ -13,6 +13,7 @@ describe('project starter templates', () => {
       'data_analysis',
       'debugging',
       'learning',
+      'business',
     ]);
 
     for (const template of PROJECT_STARTER_TEMPLATES) {
@@ -30,8 +31,18 @@ describe('project starter templates', () => {
   it('does not provide a template for categories without a starter outline', () => {
     expect(getProjectStarterTemplate('general')).toBeUndefined();
     expect(getProjectStarterTemplate('software')).toBeUndefined();
-    expect(getProjectStarterTemplate('business')).toBeUndefined();
     expect(getProjectStarterTemplate('unknown')).toBeUndefined();
+  });
+
+  it('provides a business brief that distinguishes fixed constraints from flexible preferences', () => {
+    const template = getProjectStarterTemplate('business');
+
+    expect(template).toBeDefined();
+    expect(template?.content).toContain('Budget and resources:');
+    expect(template?.content).toContain('non-negotiable limits');
+    expect(template?.content).toContain('fixed');
+    expect(template?.content).toContain('preferences are flexible');
+    expect(template?.content).toContain('observable indicators');
   });
 
   it('appends the outline without changing existing wording', () => {

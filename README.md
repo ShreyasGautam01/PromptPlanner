@@ -18,13 +18,13 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-031 lazy workspace loading:
+The repository now contains the PP-001 scaffold through PP-034 business-planning starter outline:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
 - Pure domain commands for requirement/question review and project creation, rename, archive, and restore operations.
 - A no-provider intake flow with Quick refinement and Deep planning modes.
-- Eight selectable task categories, plus five optional editable starter outlines for research, writing, data analysis, debugging, and learning. Outlines append to the request without replacing user wording and never create accepted requirements automatically.
+- Eight selectable task categories, plus six optional editable starter outlines for research, writing, data analysis, debugging, learning, and business. Outlines append to the request without replacing user wording and never create accepted requirements automatically.
 - An IndexedDB-backed project repository behind an application-facing interface.
 - Local project history in a separate IndexedDB store: immutable snapshots for every saved revision, non-content change summaries, and export events tied to their source revision. Users can inspect and compare historical snapshots, or create a separate project copy from an older revision without replacing the current project; export events do not increment project revisions.
 - Read-time validation, transactional schema migrations, save/reload recovery, and explicit corrupt-record/storage error handling.

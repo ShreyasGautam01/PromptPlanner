@@ -2,7 +2,7 @@ import type { TaskCategory } from '../../domain/project/project.schema';
 
 export type StarterTemplateCategory = Extract<
   TaskCategory,
-  'research' | 'writing' | 'data_analysis' | 'debugging' | 'learning'
+  'research' | 'writing' | 'data_analysis' | 'debugging' | 'learning' | 'business'
 >;
 
 export interface ProjectStarterTemplate {
@@ -89,6 +89,24 @@ export const PROJECT_STARTER_TEMPLATES: readonly ProjectStarterTemplate[] = [
       '- Preferred explanations and practice: [Examples, exercises, projects, or dialogue?]',
       '- Scope or time constraints: [What limits should the plan respect?]',
       '- Understanding checks: [How should mastery be tested?]',
+    ].join('\n'),
+  },
+  {
+    category: 'business',
+    label: 'Business brief',
+    description: 'Frame an initiative, audience, value, practical constraints, and success.',
+    content: [
+      'Business objective',
+      '- Problem or opportunity: [What need or opportunity are you addressing?]',
+      '- Intended customers or stakeholders: [Who is affected or served?]',
+      '- Desired value or outcome: [What should improve, and for whom?]',
+      '- Offering or initiative scope: [What product, service, event, or change is included or excluded?]',
+      '- Budget and resources: [What budget, people, capacity, and non-negotiable limits apply?]',
+      '- Timing and dependencies: [Which dates or deadlines are fixed, and which preferences are flexible?]',
+      '- Delivery and operations: [How will the initiative be delivered, supported, and maintained?]',
+      '- Risks and assumptions: [What could prevent success, and what needs validation?]',
+      '- Success measures: [Which observable indicators will show whether the objective was achieved?]',
+      '- Expected deliverables: [What plan, analysis, or materials are needed?]',
     ].join('\n'),
   },
 ] as const;

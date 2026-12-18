@@ -46,7 +46,7 @@ The product succeeds when the result is more faithful, less ambiguous, and more 
 
 Projects can be categorized as General, Software, Research, Writing, Data analysis, Debugging, Learning, or Business. Category is metadata supplied to model operations; it does not independently create project requirements or decisions. Software projects additionally enable the software specification-package workflow.
 
-The intake form includes optional editable starter outlines for Research, Writing, Data analysis, Debugging, and Learning. Applying an outline appends ordinary text to the request, preserves existing wording, and selects the matching category. Placeholders remain user-editable request text and are never elevated automatically into accepted requirements. General, Software, and Business remain available as categories without a starter outline. See [Task categories and starter outlines](docs/task-starters.md).
+The intake form includes optional editable starter outlines for Research, Writing, Data analysis, Debugging, Learning, and Business. The Business brief covers the problem or opportunity, intended stakeholders, value, scope, budget and resources, timing, operations, risks, success measures, and deliverables. Applying an outline appends ordinary text to the request, preserves existing wording, and selects the matching category. Placeholders remain user-editable request text and are never elevated automatically into accepted requirements. General and Software remain available as categories without a starter outline. See [Task categories and starter outlines](docs/task-starters.md).
 
 ## 4. Product principles and invariants
 
