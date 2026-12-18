@@ -69,7 +69,8 @@ const businessIntentOutput = {
   assumptions: [],
 };
 const dataAnalysisIntentOutput = {
-  summary: 'An aggregate analysis of the association between weekly advertising spend and unit sales.',
+  summary:
+    'An aggregate analysis of the association between weekly advertising spend and unit sales.',
   objective:
     'Describe whether weekly advertising spend and unit sales move together across product categories without making a causal claim.',
   targetUsers: ['The commercial analytics team'],
@@ -248,10 +249,12 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
         return {
           findings:
             first && second
-              ? [consistencyFinding([
-                  { kind: 'requirement', id: first.id },
-                  { kind: 'requirement', id: second.id },
-                ])]
+              ? [
+                  consistencyFinding([
+                    { kind: 'requirement', id: first.id },
+                    { kind: 'requirement', id: second.id },
+                  ]),
+                ]
               : [],
         };
       }
@@ -527,9 +530,9 @@ describe('provider-driven evaluation benchmark', () => {
     );
     expect(
       new Set(
-        BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis').map(
-          (benchmarkCase) => benchmarkCase.project.taskCategory,
-        ),
+        BENCHMARK_CASES.filter(
+          (benchmarkCase) => benchmarkCase.operation === 'intent-analysis',
+        ).map((benchmarkCase) => benchmarkCase.project.taskCategory),
       ),
     ).toEqual(
       new Set([
