@@ -475,7 +475,10 @@ describe('provider-driven evaluation benchmark', () => {
     const consistencyRuns = report.results.filter(
       (result) => result.operation === 'consistency-check',
     );
-    expect(consistencyRuns).toHaveLength(7);
+    expect(consistencyRuns).toHaveLength(
+      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check')
+        .length,
+    );
     expect(consistencyRuns[0]?.output).toMatchObject({
       findings: [{ category: 'requirement_decision_conflict' }],
     });
