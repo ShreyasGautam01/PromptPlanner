@@ -149,7 +149,7 @@ describe('App', () => {
     const template = PROJECT_STARTER_TEMPLATES.find((item) => item.category === 'business');
     expect(template).toBeDefined();
 
-    const expectedRequest = originalRequest + '\\n\\n' + template!.content;
+    const expectedRequest = originalRequest + '\n\n' + template!.content;
     expect(screen.getByLabelText(/describe it in your own words/i)).toHaveValue(expectedRequest);
     expect(screen.getByLabelText('Task category')).toHaveValue('business');
 
