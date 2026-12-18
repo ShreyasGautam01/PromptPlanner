@@ -282,6 +282,15 @@ Exit criteria met:
 
 **Validation:** [CI run #50255111417](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50255111417) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and production build.
 
+**Implemented in PP-035 — benchmark coverage for data-analysis reasoning:**
+- Added an observational data-analysis intent case that distinguishes association from causal inference and avoids unsupported ROI calculations.
+- Added a forecasting gap case around which promotion data were available at each historical forecast origin, while preserving answered horizon/backtest context and the decided forecast grain.
+- Added a consistency conflict for incompatible weighted and unweighted formulas assigned to the same WAPE metric.
+- Expanded the suite from 22 to 25 synthetic cases and versioned it as v6.0.0 without changing previous case IDs.
+- Added deterministic application-use-case tests for all three cases; semantic judgments remain human-reviewed.
+
+**Validation:** [CI run #50297964291](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50297964291) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add additional document formats only when user workflows justify their parsing and trust boundaries.

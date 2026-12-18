@@ -18,7 +18,7 @@ It is not a button that merely makes prompts longer. Its job is to improve the q
 
 ## Current implementation
 
-The repository now contains the PP-001 scaffold through PP-034 business-planning starter outline:
+The repository now contains the PP-001 scaffold through PP-035 data-analysis benchmark expansion:
 
 - React 19 + TypeScript + Vite 8 application shell with strict TypeScript, ESLint, Prettier, Vitest, and GitHub Actions CI.
 - Zod `ProjectBrief` schema version 4, including archive metadata, persisted consistency findings, explicit per-section agent-export purpose, and deterministic migrations from versions 1, 2, and 3.
@@ -50,7 +50,7 @@ The repository now contains the PP-001 scaffold through PP-034 business-planning
 - Optional agent exports distinguish repository-specific `AGENTS.md` instructions, reusable Agent Skills (`skills/<name>/SKILL.md`), and requirement-specific task prompts (`tasks/AC-###-*.md`). Sections must be explicitly assigned an export purpose; designated content must be complete, and Agent Skill `name`/`description` frontmatter is validated before inclusion.
 - Local Ollama endpoint/model preferences (no credentials) and explicit warnings when an analysis destination is not a loopback address.
 - Domain-model, domain-command, lifecycle, repository documentation, and adapter/App integration tests.
-- A provider-driven evaluation benchmark (v5.0.0) with twenty-two synthetic cases across all eight task categories, including newsletter source verification, SQL learning outcomes, community-event waste handling, temporal-overlap contradictions, and account-deletion/aggregate-retention negative controls. Application validation, latency, and token measurements remain separate from human semantic review.
+- A provider-driven evaluation benchmark (v6.0.0) with twenty-five synthetic cases across all eight task categories, including observational-versus-causal data-analysis boundaries, time-series forecast leakage, conflicting WAPE definitions, and the existing research, privacy, and temporal edge cases. Application validation, latency, and token measurements remain separate from human semantic review.
 - A user-facing evaluation workbench that reuses the active Ollama/OpenRouter session, runs cases sequentially with progress and cancellation, separates schema validation from human ratings, and exports an explicit JSON review record without saving it to project storage.
 - Complete project backup and restore: download the validated `ProjectBrief` as JSON, then import it as a new project with schema migration, size limits, and no overwrite of existing projects.
 - Import existing `.md`/`.markdown` prompts and specifications or `.txt` notes through a two-step local preview. Review the proposed project title, extracted sections, and source text before explicitly creating a draft; canceling never writes to IndexedDB. Markdown headings become editable sections; plain text remains one editable section. Source text is preserved and is never silently converted into accepted requirements or decisions. See [Markdown import](docs/markdown-import.md) and [Plain-text import](docs/plain-text-import.md).
@@ -117,7 +117,7 @@ PromptPlanner stores validated project snapshots and compiled-output events in b
 
 ## Evaluation benchmark
 
-The provider-driven benchmark (v5.0.0) covers twenty-two synthetic cases across all eight task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
+The provider-driven benchmark (v6.0.0) covers twenty-five synthetic cases across all eight task categories. Run it from a project workspace after connecting Ollama or OpenRouter. The workbench records automatic validation separately from operation-specific human ratings and can export a JSON review record on demand. Nothing is written to the project or IndexedDB; hosted runs send only synthetic benchmark prompts and contexts, and may incur provider charges. See [Evaluation benchmark](docs/benchmarking.md) and [Human review rubric](docs/benchmark-review-rubric.md).
 
 ## Privacy and provider direction
 
