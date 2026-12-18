@@ -466,6 +466,17 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Acceptance:** Selecting an allowed document shows an accurate, local preview and does not create or modify any saved project. The user must explicitly create the draft to persist it. Canceling or replacing the preview leaves the repository unchanged. The imported source text remains exact; no approved project facts are inferred from prose.
 
+### PP-034 — Add a business-planning starter outline
+- [ ] Add an optional Business brief to the existing business category in project intake.
+- [ ] Cover the problem/opportunity, stakeholders, value, scope, budget/resources, fixed versus flexible timing, delivery/operations, risks, success measures, and deliverables.
+- [ ] Preserve existing request text when appending the outline and keep the combined request within the existing length limit.
+- [ ] Keep every placeholder as editable request text; do not infer accepted requirements, decisions, assumptions, or questions.
+- [ ] Verify the outline lookup, category selection, saved request text, and empty project-record collections.
+- [ ] Update SPEC, README, task-starter documentation, roadmap, and backlog.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** Business projects can start from an optional, editable brief without requiring a provider. Applying it preserves existing wording, selects the Business category, respects the request length limit, and creates no approved project records.
+
 ## Quality gates
 
 Before each milestone is considered complete:

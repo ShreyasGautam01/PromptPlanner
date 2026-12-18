@@ -277,7 +277,7 @@ Exit criteria met:
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add additional document formats only when user workflows justify their parsing and trust boundaries.
-- Additional domain-specific starter outlines where user workflows justify them.
+- Add a Business brief starter outline for the existing Business category (PP-034).
 - Browser extension or desktop wrapper only if user research supports the added friction and maintenance.
 - Optional cloud sync only after a clear privacy/security design.
 

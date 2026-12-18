@@ -132,6 +132,42 @@ describe('App', () => {
     });
   });
 
+  it('applies the business brief as editable request text without inferring project records', async () => {
+    const repository = createTestRepository();
+    renderApp(repository);
+    await waitForProjectList();
+
+    const originalRequest = 'Plan a campus repair café.';
+    fireEvent.change(screen.getByLabelText(/describe it in your own words/i), {
+      target: { value: originalRequest },
+    });
+    fireEvent.change(screen.getByLabelText('Starter outline (optional)'), {
+      target: { value: 'business' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to request' }));
+
+    const template = PROJECT_STARTER_TEMPLATES.find((item) => item.category === 'business');
+    expect(template).toBeDefined();
+
+    const expectedRequest = originalRequest + '\\n\\n' + template!.content;
+    expect(screen.getByLabelText(/describe it in your own words/i)).toHaveValue(expectedRequest);
+    expect(screen.getByLabelText('Task category')).toHaveValue('business');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create project' }));
+    await screen.findByRole('button', { name: /back to projects/i });
+
+    const [savedProject] = await repository.list();
+    expect(savedProject).toMatchObject({
+      originalRequest: expectedRequest,
+      taskCategory: 'business',
+      requirements: [],
+      decisions: [],
+      assumptions: [],
+      questions: [],
+      sections: [],
+    });
+  });
+
   it('rejects a starter that would exceed the original-request character limit', async () => {
     renderApp();
     await waitForProjectList();
