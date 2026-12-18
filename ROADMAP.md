@@ -274,10 +274,18 @@ Exit criteria met:
 
 **Validation:** Standard CI [run #49645215252](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49645215252) passed Prettier, TypeScript typecheck, ESLint, 340 tests across 36 files, and production build.
 
+**Implemented in PP-034 — Business planning starter outline:**
+- Added an optional Business brief to the existing Business category.
+- Covered the problem/opportunity, stakeholders, desired value, offering scope, budget/resources, fixed versus flexible timing, delivery/operations, risks, success measures, and deliverables.
+- Preserved existing request wording and kept placeholders as editable request text; no provider calls or approved project records are created.
+- Reused the existing request character limit and generic starter-template intake flow.
+
+**Validation:** [CI run #50255111417](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50255111417) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add additional document formats only when user workflows justify their parsing and trust boundaries.
-- Add a Business brief starter outline for the existing Business category (PP-034).
+
 - Browser extension or desktop wrapper only if user research supports the added friction and maintenance.
 - Optional cloud sync only after a clear privacy/security design.
 
