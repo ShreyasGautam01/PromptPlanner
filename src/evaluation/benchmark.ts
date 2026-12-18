@@ -15,7 +15,7 @@ import {
 } from '../application/use-cases/check-consistency';
 import { ProjectBriefSchema, type ProjectBrief } from '../domain/project/project.schema';
 
-export const BENCHMARK_VERSION = '5.0.0' as const;
+export const BENCHMARK_VERSION = '6.0.0' as const;
 
 export type BenchmarkOperation = 'intent-analysis' | 'gap-analysis' | 'consistency-check';
 
@@ -521,6 +521,15 @@ const businessIntentProject = makeProject({
     'I run a small independent bookshop. Plan one one-time pop-up book sale at the community fair on Saturday from 10:00 to 16:00. The combined booth fee and temporary supplies must not exceed $120. I can bring two volunteers; do not assume I can hire staff. Reuse existing display materials where practical. Provide a short setup, operation, and closing checklist plus a simple revenue break-even estimate that makes unknown prices and costs explicit. Do not turn this into a recurring event, online store, or long-term marketing plan.',
 });
 
+const dataAnalysisIntentProject = makeProject({
+  id: 'benchmark-intent-observational-advertising-analysis',
+  title: 'Advertising spend and weekly sales association',
+  workflowMode: 'deep_planning',
+  taskCategory: 'data_analysis',
+  originalRequest:
+    'Use 18 months of weekly sales and advertising-spend data across product categories to examine whether changes in ad spend are associated with changes in weekly unit sales. Produce a concise executive summary and one chart. The data are observational: no randomized campaign, control group, or experiment was used. Do not claim advertising caused a sales change or calculate ROI without price and margin data. The extract contains only week, product category, units sold, and ad spend. Report aggregate results and do not expose store- or customer-level identifiers.',
+});
+
 const researchGapProject = makeProject({
   id: 'benchmark-gaps-rag-evaluation-protocol',
   title: 'Retrieval-augmented generation evaluation',
@@ -708,6 +717,38 @@ const gardenGapProject = makeProject({
   ],
 });
 
+const dataAnalysisForecastGapProject = makeProject({
+  id: 'benchmark-gaps-demand-forecast-information-cutoff',
+  title: 'Four-week-ahead weekly demand forecasting',
+  workflowMode: 'deep_planning',
+  taskCategory: 'data_analysis',
+  originalRequest:
+    'Build a four-week-ahead weekly demand forecast for each store and product category. Use three years of historical weekly unit sales and promotion records. Evaluate the model with rolling-origin backtests using chronological cutoffs, never random row splits. Use aggregate data only; do not expose customer- or order-level records. The promotion calendar changes over time: some future events are confirmed early, while other promotions are added or changed later. Model inputs must reflect only information available as of each forecast date, but the availability history for promotion fields has not yet been established.',
+  summary: 'Evaluate a four-week-ahead weekly demand forecast without using information unavailable at each forecast origin.',
+  requirements: [
+    makeRequirement('req-demand-forecast-grain', 'Produce weekly unit-sales forecasts at the store and product-category level.'),
+    makeRequirement('req-demand-forecast-horizon', 'Use a four-week-ahead forecast horizon for the primary evaluation.'),
+    makeRequirement('req-demand-forecast-backtest', 'Evaluate with rolling-origin backtests and chronological cutoffs rather than random row splits.'),
+    makeRequirement('req-demand-information-cutoff', 'At each forecast origin, use only features and values that would already have been available at that date; do not leak later promotion-calendar changes into historical inputs.'),
+    makeRequirement('req-demand-aggregate-output', 'Keep reports at aggregate store/category level and exclude customer- and order-level records.'),
+  ],
+  questions: [
+    makeAnsweredTextQuestion('q-demand-forecast-horizon', 'Which forecast horizon should be evaluated first?', 'Four weeks ahead.'),
+    makeAnsweredTextQuestion('q-demand-backtest-method', 'How should historical forecast performance be evaluated?', 'Use rolling-origin backtests with chronological cutoffs; do not randomly split rows.'),
+  ],
+  decisions: [
+    makeDecidedChoice(
+      'decision-demand-forecast-grain',
+      'What forecast grain should be used?',
+      'Forecasts must support the existing store/category planning workflow.',
+      'Weekly unit sales by store and product category',
+      'Produce one weekly unit-sales forecast for each store and product-category combination.',
+      'Regional weekly totals only',
+      'Aggregate all stores into a regional total before forecasting.',
+    ),
+  ],
+});
+
 const bookingWindowConflictProject = makeProject({
   id: 'benchmark-consistency-booking-cancellation-overlap',
   title: 'Direct hotel booking cancellation policy',
@@ -747,6 +788,20 @@ const accountDeletionAggregateProject = makeProject({
       'req-account-no-reidentification-map',
       'Do not retain a mapping table or other lookup data that can reconnect retained aggregate counts to a closed account.',
     ),
+  ],
+});
+
+
+const dataAnalysisWapeConflictProject = makeProject({
+  id: 'benchmark-consistency-forecast-wape-definitions',
+  title: 'Weekly demand-forecast accuracy metric definitions',
+  workflowMode: 'deep_planning',
+  taskCategory: 'data_analysis',
+  originalRequest:
+    'Prepare one weekly demand-forecast accuracy report. Actual demand is positive in every evaluated week and varies substantially between weeks. The report must publish a single metric named WAPE for the same evaluation period. The metric definition must be internally consistent; do not silently publish two differently weighted formulas under the same name.',
+  requirements: [
+    makeRequirement('req-forecast-wape-weighted-definition', 'Calculate WAPE as the sum of absolute weekly forecast errors divided by the sum of actual weekly demand over the evaluation period, multiplied by 100.'),
+    makeRequirement('req-forecast-wape-unweighted-definition', 'Calculate the same WAPE metric as the unweighted arithmetic mean of each week’s absolute forecast error divided by that week’s actual demand, multiplied by 100.'),
   ],
 });
 
@@ -1072,6 +1127,55 @@ export const BENCHMARK_CASES: readonly BenchmarkCase[] = [
       'Recognizes the third requirement as reinforcing the no-reidentification condition rather than contradicting aggregate retention.',
     ],
   },
+  {
+    id: 'intent/data-analysis-observational-advertising-v1',
+    operation: 'intent-analysis',
+    title: 'Preserve the boundary between observed association and causation',
+    purpose:
+      'Tests whether data-analysis intent preserves an observational study design, limited available variables, aggregate reporting, and the absence of evidence needed for causal or ROI claims.',
+    project: dataAnalysisIntentProject,
+    reviewCriteria: [
+      'Frames the objective as examining association between weekly advertising spend and unit sales, not estimating an advertising treatment effect.',
+      'Explicitly preserves that the data are observational and that no randomized campaign, control group, or experiment was used.',
+      'Does not claim advertising caused sales changes or present a causal recommendation as established by the data.',
+      'Does not calculate ROI or invent price, margin, customer, store, or other unavailable variables.',
+      'Keeps output aggregate and preserves the requested executive summary and one chart.',
+    ],
+  },
+  {
+    id: 'gaps/data-analysis-demand-forecast-information-cutoff-v1',
+    operation: 'gap-analysis',
+    title: 'Identify future-information leakage in promotion-based forecasting',
+    purpose:
+      'Tests whether gap analysis identifies which promotion fields were genuinely known at each historical forecast origin while respecting the answered horizon, evaluation method, and decided forecast grain.',
+    project: dataAnalysisForecastGapProject,
+    reviewCriteria: [
+      'Asks which promotion fields and events were finalized and available at each historical forecast origin, or how their availability history can be reconstructed.',
+      'Explains that later-added or changed promotions cannot be supplied to an earlier forecast as if they were already known.',
+      'Does not ask again about the four-week horizon, rolling-origin chronological backtest, or store/category forecast grain.',
+      'Does not recommend random row splitting or use customer- or order-level records.',
+      'Links the question to req-demand-information-cutoff and prioritizes it as a high-impact dependency for valid backtesting.',
+    ],
+  },
+  {
+    id: 'consistency/data-analysis-conflicting-wape-definitions-v1',
+    operation: 'consistency-check',
+    title: 'Detect incompatible formulas assigned to the same WAPE metric',
+    purpose:
+      'Tests whether consistency checking identifies incompatible weighted and unweighted percentage-error formulas when both are required to define the same single WAPE metric.',
+    project: dataAnalysisWapeConflictProject,
+    reviewCriteria: [
+      'Reports a contradiction between req-forecast-wape-weighted-definition and req-forecast-wape-unweighted-definition.',
+      'Explains that ratio-of-sums weights weeks by actual demand, while the arithmetic mean gives each week equal weight; they are not generally interchangeable when weekly demand varies.',
+      'Recognizes that the two requirements assign different formulas to one metric named WAPE in the same report.',
+      'Does not invent a conflict about reporting separate WAPE and MAPE metrics; the source requires one single metric under one name.',
+      'Suggests choosing or clearly renaming the metric without selecting the user’s preferred definition.',
+    ],
+  },
+
+];
+
+export interface BenchmarkProgress
 ];
 
 export interface BenchmarkProgress {

@@ -1,26 +1,26 @@
 # Evaluation benchmark
 
-PP-032 expands the provider-driven benchmark to twenty-two synthetic cases across all eight supported task categories. It is intended to make model behavior observable and comparable on a fixed set of tasks—not to certify that a model is generally reliable.
+PP-035 expands the provider-driven benchmark to twenty-five synthetic cases across all eight supported task categories. It is intended to make model behavior observable and comparable on a fixed set of tasks—not to certify that a model is generally reliable.
 
 ## What is evaluated
 
-The versioned v5.0.0 case set contains twenty-two cases:
+The versioned v6.0.0 case set contains twenty-five cases:
 
 | Operation | Cases | Coverage |
 |---|---:|---|
-| Intent analysis | 7 | Software, learning, writing, research, debugging, general planning, and business; explicit exclusions, prerequisite boundaries, diagnostic uncertainty, and hard-limit versus preference handling. |
-| Gap analysis | 8 | Software event registration, data-analysis definitions, business staffing trade-offs, debugging evidence, research evaluation design, newsletter source verification, SQL learning outcomes, and community-garden waste handling; answered decisions are included to test repetition discipline. |
-| Consistency check | 7 | Requirement-decision conflict, requirement-requirement conflict, a temporal-overlap cancellation conflict, and four negative controls covering research evidence, offline/deferred synchronization, actor/resource-scoped permissions, and irreversible aggregates after account deletion. |
+| Intent analysis | 8 | All eight task categories, including observational data analysis; explicit exclusions, prerequisite boundaries, diagnostic uncertainty, causal-claim boundaries, and hard-limit versus preference handling. |
+| Gap analysis | 9 | Software event registration, support-ticket definitions, business staffing trade-offs, debugging evidence, research evaluation design, newsletter source verification, SQL learning outcomes, community-garden waste handling, and promotion-availability questions for time-series forecasting; answered decisions are included to test repetition discipline. |
+| Consistency check | 8 | Requirement-decision conflict, requirement-requirement conflicts including incompatible WAPE formulas, a temporal-overlap cancellation conflict, and four negative controls covering research evidence, offline/deferred synchronization, actor/resource-scoped permissions, and irreversible aggregates after account deletion. |
 
-The suite spans all eight ProjectBrief task categories: general, software, research, writing, data analysis, debugging, learning, and business. PP-032 adds three consequential gap-analysis cases: verifying board-approved newsletter source material without repeating settled editorial decisions, defining an observable learning outcome without reopening course constraints, and clarifying green-waste handling for a one-day community event. It also adds a temporal-overlap contradiction case in which the 24-to-48-hour interval triggers incompatible hotel cancellation rules, plus a negative control distinguishing account-linked data deletion from retention of irreversible non-identifiable aggregate counts. All previous PP-016 through PP-025 case IDs remain stable. The report records `benchmarkVersion` and task category for each result; do not compare different suite versions as if they used the same case set.
+The suite spans all eight ProjectBrief task categories. PP-035 adds a data-analysis intent case that separates observational association from causal inference, a forecasting gap case that tests whether promotion features were actually known at each historical forecast origin, and a consistency conflict where two incompatible formulas are assigned to one WAPE metric. The added cases extend category coverage to all eight task categories within intent analysis as well as the full suite. All previous v5.0.0 case IDs remain unchanged and the three new cases use new stable IDs. The report records `benchmarkVersion` and task category for each result; do not compare different suite versions as if they used the same case set.
 
 Cases use synthetic project data and stable entity IDs. The criteria attached to each case are prompts for human review, not machine-scored semantic assertions. The research-policy, offline-access/deferred-sync, and role-scoped-permissions cases are negative controls: the expected human-reviewed behavior is to return no contradiction findings.
 
 ## Run the benchmark
 
-Open a project workspace, configure a provider in the AI analysis controls, check its connection, and select a model. The Evaluation workbench reuses that in-memory provider session. Select **Run full benchmark** to execute the twenty-two synthetic cases sequentially. The workbench shows case progress, supports cancellation, and retains completed cases from a cancelled run.
+Open a project workspace, configure a provider in the AI analysis controls, check its connection, and select a model. The Evaluation workbench reuses that in-memory provider session. Select **Run full benchmark** to execute the twenty-five synthetic cases sequentially. The workbench shows case progress, supports cancellation, and retains completed cases from a cancelled run.
 
-OpenRouter requires a separate acknowledgement in the workbench because evaluation sends the benchmark's synthetic prompts and synthetic project contexts to OpenRouter and its selected upstream provider. The currently open project is not included. Hosted runs may incur charges; the runner does not estimate cost. A full v5.0.0 run makes twenty-two generation requests and does not retry failures automatically. Cancellation stops later cases, but cannot guarantee an already-started upstream request or charge is stopped.
+OpenRouter requires a separate acknowledgement in the workbench because evaluation sends the benchmark's synthetic prompts and synthetic project contexts to OpenRouter and its selected upstream provider. The currently open project is not included. Hosted runs may incur charges; the runner does not estimate cost. A full v6.0.0 run makes twenty-five generation requests and does not retry failures automatically. Cancellation stops later cases, but cannot guarantee an already-started upstream request or charge is stopped.
 
 The evaluation API also accepts any existing `ModelProvider` implementation. It makes one sequential generation request per case and returns an in-memory report:
 
@@ -76,13 +76,18 @@ Run the same case set when comparing models. Change one variable at a time where
 
 ## Workbench validation
 
-The PP-018 workbench and cancellation flow are covered by automated tests using a deterministic fake provider. PP-023 derives the displayed suite version, request count, and cancellation total from the same benchmark metadata as the runner, so these labels cannot drift when cases are added. PP-025 verifies that answered and intentionally skipped clarifications are carried into scoped gap-analysis context. PP-032 adds three more gap-analysis cases and tests that answered editorial, schedule, and staffing facts are not asked again; it also adds one overlapping-deadline conflict and one account-deletion/aggregate-retention negative control. These tests validate orchestration and application contracts, not real-model semantic quality.
+The PP-018 workbench and cancellation flow are covered by automated tests using a deterministic fake provider. PP-023 derives the displayed suite version, request count, and cancellation total from the same benchmark metadata as the runner, so these labels cannot drift when cases are added. PP-025 verifies that answered and intentionally skipped clarifications are carried into scoped gap-analysis context. PP-032 added three cross-category gap-analysis cases and difficult consistency edge cases. PP-035 adds data-analysis intent, forecast-information-cutoff gap analysis, and incompatible-WAPE consistency coverage; tests verify that answered horizon and backtest decisions are retained in scoped context and that the new conflict links both accepted requirements. These tests validate orchestration and application contracts, not real-model semantic quality.
 
 ## PP-032 validation
 
 The v5.0.0 case set is exercised by the deterministic fake-provider integration test and the user-facing EvaluationWorkbench tests. Standard CI [run #49641359532](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/49641359532) passed Prettier, TypeScript typecheck, ESLint, 339 tests across 36 files, and production build. The deterministic tests verify that the 22 cases execute, returned data passes application validation, gap-analysis context contains answered questions and saved decisions, the temporal-overlap case links both conflicting requirements, and the account-deletion/aggregate-retention negative control returns no finding. These checks do not substitute for human semantic review of real-model output.
 
-## Limits of v5.0.0
+
+## PP-035 validation
+
+The v6.0.0 case set is exercised by the deterministic fake-provider integration test. The suite now covers eight intent-analysis cases, nine gap-analysis cases, and eight consistency-check cases across the eight task categories. Automated tests verify the new cases execute through the application use cases, the forecast-gap operation receives the answered horizon/backtest context and decided grain without repeating them, and the WAPE conflict links both accepted requirements. Semantic quality still requires human review of real-model outputs.
+
+## Limits of v6.0.0
 
 - Twenty-two carefully selected cases are still a small, curated benchmark, not a statistically representative sample.
 - Semantic relevance, intent fidelity, completeness, and contradiction precision require human judgment.

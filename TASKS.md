@@ -479,6 +479,19 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 
 **Validation:** [CI run #50255111417](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50255111417) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and the production build.
+### PP-035 — Expand benchmark coverage for data-analysis reasoning
+- [ ] Add an intent-analysis case that distinguishes observational association from causal claims and unsupported ROI calculations.
+- [ ] Add a forecasting gap-analysis case that asks which promotion features were known at each historical forecast origin.
+- [ ] Include answered horizon/backtest context and a decided forecast grain; test that gap analysis does not ask for them again.
+- [ ] Add a consistency case for two incompatible formulas assigned to the same WAPE metric.
+- [ ] Preserve every v5.0.0 case ID and version the expanded suite as v6.0.0.
+- [ ] Extend deterministic provider tests for all three cases, scoped context, and exact conflict references.
+- [ ] Update benchmarking documentation, README, roadmap, and backlog; derive displayed counts from benchmark metadata.
+- [ ] Pass formatting, typecheck, lint, tests, and production-build gates.
+
+**Acceptance:** The twenty-five-case v6.0.0 suite covers eight intent-analysis, nine gap-analysis, and eight consistency-check cases. Data analysis is represented in all three operations, and all eight task categories appear within intent analysis. Tests verify only orchestration, schema/reference validity, and scoped inputs; semantic judgments remain human-reviewed.
+
+
 ## Quality gates
 
 Before each milestone is considered complete:

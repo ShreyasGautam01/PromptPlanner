@@ -68,6 +68,23 @@ const businessIntentOutput = {
   ],
   assumptions: [],
 };
+const dataAnalysisIntentOutput = {
+  summary: 'An aggregate analysis of the association between weekly advertising spend and unit sales.',
+  objective:
+    'Describe whether weekly advertising spend and unit sales move together across product categories without making a causal claim.',
+  targetUsers: ['The commercial analytics team'],
+  desiredOutcomes: [
+    'A concise executive summary of the observed association.',
+    'A chart and an explicit account of design and data limitations.',
+  ],
+  requirements: [
+    { text: 'Analyze 18 months of weekly unit sales and advertising spend by product category.' },
+    { text: 'Describe association rather than claiming that advertising caused sales changes.' },
+    { text: 'Do not calculate ROI without price and margin data.' },
+    { text: 'Use aggregate results and do not expose store- or customer-level identifiers.' },
+  ],
+  assumptions: [],
+};
 
 const gapOutput = {
   questions: [
@@ -109,6 +126,20 @@ const researchGapOutput = {
       priority: { impact: 5, uncertainty: 4, dependency: 4 },
       options: [],
       relatedRequirementIds: ['req-rag-correctness-citations'],
+    },
+  ],
+};
+const forecastGapOutput = {
+  questions: [
+    {
+      prompt:
+        'At each historical forecast origin, which promotion fields and events were already confirmed and available to the forecasting process?',
+      whyItMatters:
+        'A promotion added or changed after a forecast date was not available at that time; using it in a historical input would leak future information and overstate backtest performance.',
+      responseType: 'free_text',
+      priority: { impact: 5, uncertainty: 5, dependency: 5 },
+      options: [],
+      relatedRequirementIds: ['req-demand-information-cutoff'],
     },
   ],
 };
@@ -179,11 +210,15 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
 
   switch (request.operation) {
     case 'intent-analysis':
+      if (input.originalRequest?.includes('18 months of weekly sales and advertising-spend data'))
+        return dataAnalysisIntentOutput;
       if (input.originalRequest?.includes('CSV import script')) return debuggingIntentOutput;
       if (input.originalRequest?.includes('decluttering session')) return generalIntentOutput;
       if (input.originalRequest?.includes('one-time pop-up book sale')) return businessIntentOutput;
       return intentOutput;
     case 'gap-analysis':
+      if (input.originalRequest?.includes('four-week-ahead weekly demand forecast'))
+        return forecastGapOutput;
       if (input.originalRequest?.includes('port 5173')) return debuggingGapOutput;
       if (input.originalRequest?.includes('fixed public evaluation benchmark'))
         return researchGapOutput;
@@ -204,6 +239,19 @@ function outputFor(request: { operation: string; input: unknown }): unknown {
                     { kind: 'decision', id: decision.id },
                   ]),
                 ]
+              : [],
+        };
+      }
+
+      if (input.originalRequest?.includes('one weekly demand-forecast accuracy report')) {
+        const [first, second] = input.requirements ?? [];
+        return {
+          findings:
+            first && second
+              ? [consistencyFinding([
+                  { kind: 'requirement', id: first.id },
+                  { kind: 'requirement', id: second.id },
+                ])]
               : [],
         };
       }
@@ -240,6 +288,7 @@ describe('provider-driven evaluation benchmark', () => {
     const capturedWritingGapContexts: unknown[] = [];
     const capturedLearningGapContexts: unknown[] = [];
     const capturedGardenGapContexts: unknown[] = [];
+    const capturedForecastGapContexts: unknown[] = [];
     const provider = new FakeModelProvider({
       id: 'benchmark-fake',
       model: 'deterministic-model',
@@ -254,6 +303,8 @@ describe('provider-driven evaluation benchmark', () => {
             capturedLearningGapContexts.push(request.input);
           } else if (originalRequest?.includes('one-day Saturday cleanup')) {
             capturedGardenGapContexts.push(request.input);
+          } else if (originalRequest?.includes('four-week-ahead weekly demand forecast')) {
+            capturedForecastGapContexts.push(request.input);
           }
         }
         return outputFor(request);
@@ -266,11 +317,11 @@ describe('provider-driven evaluation benchmark', () => {
       BENCHMARK_CASES.map((benchmarkCase) => benchmarkCase.id),
     );
     expect(report.benchmarkVersion).toBe(BENCHMARK_VERSION);
-    expect(report.benchmarkVersion).toBe('5.0.0');
+    expect(report.benchmarkVersion).toBe('6.0.0');
     expect(report.results.every((result) => result.applicationValidationPassed)).toBe(true);
     expect(report.summary).toMatchObject({
-      casesAttempted: 22,
-      casesPassed: 22,
+      casesAttempted: 25,
+      casesPassed: 25,
       casesFailed: 0,
       validationPassRate: 100,
       inputTokens: null,
@@ -280,6 +331,19 @@ describe('provider-driven evaluation benchmark', () => {
     expect(report.results[0]).toMatchObject({
       taskCategory: 'software',
       output: { objective: intentOutput.objective },
+    });
+
+    const dataAnalysisIntent = report.results.find(
+      (result) => result.caseId === 'intent/data-analysis-observational-advertising-v1',
+    );
+    expect(dataAnalysisIntent).toMatchObject({
+      taskCategory: 'data_analysis',
+      output: {
+        objective: expect.stringContaining('without making a causal claim'),
+        requirements: expect.arrayContaining([
+          expect.objectContaining({ text: expect.stringContaining('Do not calculate ROI') }),
+        ]),
+      },
     });
 
     const firstGap = report.results.find(
@@ -377,6 +441,34 @@ describe('provider-driven evaluation benchmark', () => {
       questions: [{ relatedRequirementIds: ['req-garden-disposal'] }],
     });
 
+    expect(capturedForecastGapContexts).toHaveLength(1);
+    expect(capturedForecastGapContexts[0]).toMatchObject({
+      existingQuestions: [
+        {
+          prompt: 'Which forecast horizon should be evaluated first?',
+          status: 'answered',
+          answerSummary: expect.stringContaining('Four weeks ahead'),
+        },
+        {
+          prompt: 'How should historical forecast performance be evaluated?',
+          status: 'answered',
+        },
+      ],
+      decisions: [
+        {
+          question: 'What forecast grain should be used?',
+          status: 'decided',
+          selectedChoice: 'Weekly unit sales by store and product category',
+        },
+      ],
+    });
+    const forecastGap = report.results.find(
+      (result) => result.caseId === 'gaps/data-analysis-demand-forecast-information-cutoff-v1',
+    );
+    expect(forecastGap?.output).toMatchObject({
+      questions: [{ relatedRequirementIds: ['req-demand-information-cutoff'] }],
+    });
+
     const consistencyRuns = report.results.filter(
       (result) => result.operation === 'consistency-check',
     );
@@ -402,6 +494,17 @@ describe('provider-driven evaluation benchmark', () => {
       ],
     });
     expect(consistencyRuns[6]?.output).toMatchObject({ findings: [] });
+    expect(consistencyRuns[7]?.output).toMatchObject({
+      findings: [
+        {
+          category: 'requirement_conflict',
+          entityRefs: expect.arrayContaining([
+            { kind: 'requirement', id: 'req-forecast-wape-weighted-definition' },
+            { kind: 'requirement', id: 'req-forecast-wape-unweighted-definition' },
+          ]),
+        },
+      ],
+    });
   });
 
   it('keeps the case set versioned, uniquely identified, and spread across task categories', () => {
@@ -423,14 +526,32 @@ describe('provider-driven evaluation benchmark', () => {
       ]),
     );
     expect(
-      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis'),
-    ).toHaveLength(7);
+      new Set(
+        BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis').map(
+          (benchmarkCase) => benchmarkCase.project.taskCategory,
+        ),
+      ),
+    ).toEqual(
+      new Set([
+        'software',
+        'learning',
+        'writing',
+        'research',
+        'debugging',
+        'general',
+        'business',
+        'data_analysis',
+      ]),
+    );
     expect(
-      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis'),
+      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'intent-analysis'),
     ).toHaveLength(8);
     expect(
+      BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'gap-analysis'),
+    ).toHaveLength(9);
+    expect(
       BENCHMARK_CASES.filter((benchmarkCase) => benchmarkCase.operation === 'consistency-check'),
-    ).toHaveLength(7);
+    ).toHaveLength(8);
   });
 
   it('records provider timing and known token usage without copying the original request', async () => {
@@ -509,10 +630,10 @@ describe('provider-driven evaluation benchmark', () => {
       applicationValidationPassed: false,
     });
     expect(report.summary).toMatchObject({
-      casesAttempted: 22,
-      casesPassed: 21,
+      casesAttempted: 25,
+      casesPassed: 24,
       casesFailed: 1,
-      validationPassRate: 95.5,
+      validationPassRate: 96,
     });
     expect(failedGap).not.toHaveProperty('output');
   });
