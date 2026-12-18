@@ -749,8 +749,16 @@ const dataAnalysisForecastGapProject = makeProject({
     ),
   ],
   questions: [
-    makeAnsweredTextQuestion('q-demand-forecast-horizon', 'Which forecast horizon should be evaluated first?', 'Four weeks ahead.'),
-    makeAnsweredTextQuestion('q-demand-backtest-method', 'How should historical forecast performance be evaluated?', 'Use rolling-origin backtests with chronological cutoffs; do not randomly split rows.'),
+    makeAnsweredTextQuestion(
+      'q-demand-forecast-horizon',
+      'Which forecast horizon should be evaluated first?',
+      'Four weeks ahead.',
+    ),
+    makeAnsweredTextQuestion(
+      'q-demand-backtest-method',
+      'How should historical forecast performance be evaluated?',
+      'Use rolling-origin backtests with chronological cutoffs; do not randomly split rows.',
+    ),
   ],
   decisions: [
     makeDecidedChoice(
