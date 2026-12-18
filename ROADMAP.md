@@ -289,7 +289,7 @@ Exit criteria met:
 - Expanded the suite from 22 to 25 synthetic cases and versioned it as v6.0.0 without changing previous case IDs.
 - Added deterministic application-use-case tests for all three cases; semantic judgments remain human-reviewed.
 
-**Validation:** Pending final CI.
+**Validation:** [CI run #50297964291](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50297964291) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and production build.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
