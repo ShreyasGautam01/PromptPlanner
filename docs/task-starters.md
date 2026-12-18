@@ -25,7 +25,8 @@ The intake form provides optional editable outlines for six categories:
 | Writing | Writing brief | Message, audience, format, tone, key points, exclusions |
 | Data analysis | Data analysis plan | Dataset, questions, variables, quality, methods, outputs, validation |
 | Debugging | Debugging report | Expected/actual behavior, reproduction, logs, environment, recent changes |
-| Learning | Learning plan | Topic, current familiarity, outcome, prerequisites, practice, checks |\n| Business | Business brief | Problem/opportunity, audience, value, scope, budget/resources, timing, operations, risks, success measures, deliverables |
+| Learning | Learning plan | Topic, current familiarity, outcome, prerequisites, practice, checks |
+| Business | Business brief | Problem/opportunity, audience, value, scope, budget/resources, timing, operations, risks, success measures, deliverables |
 
 Choose an outline and explicitly select **Add to request**. The outline is appended to the existing text; it never replaces or trims the user's wording. Applying it also selects the corresponding project category. The combined text remains editable in the request field.
 
