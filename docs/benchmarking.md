@@ -85,7 +85,7 @@ The v5.0.0 case set is exercised by the deterministic fake-provider integration 
 
 ## PP-035 validation
 
-The v6.0.0 case set is exercised by the deterministic fake-provider integration test. The suite now covers eight intent-analysis cases, nine gap-analysis cases, and eight consistency-check cases across the eight task categories. Automated tests verify the new cases execute through the application use cases, the forecast-gap operation receives the answered horizon/backtest context and decided grain without repeating them, and the WAPE conflict links both accepted requirements. Semantic quality still requires human review of real-model outputs.
+The v6.0.0 case set is exercised by the deterministic fake-provider integration test and the user-facing EvaluationWorkbench tests. The suite covers eight intent-analysis cases, nine gap-analysis cases, and eight consistency-check cases across the eight task categories. Automated tests verify all 25 cases execute through the application use cases, the forecast-gap operation receives the answered horizon/backtest context and decided grain without repeating them, and the WAPE conflict links both accepted requirements. The workbench rating-control count is derived from the benchmark metadata. Standard CI [run #50297964291](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50297964291) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and the production build. Semantic quality still requires human review of real-model outputs.
 
 ## Limits of v6.0.0
 
