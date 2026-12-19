@@ -495,6 +495,17 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 
 **Validation:** [CI run #50297964291](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50297964291) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and the production build.
 
+### PP-036 — Fix the default browser fetch receiver in the Ollama adapter
+- [x] Reproduce the browser `Illegal invocation` failure when native `fetch` is stored unbound and invoked as an instance property.
+- [x] Bind the default fetch implementation to `globalThis` while preserving dependency-injected fetchers.
+- [x] Add a regression test that verifies the default fetch receiver and version/model discovery.
+- [x] Document the diagnostic symptom for users running an older client bundle.
+- [x] Pass formatting, typecheck, lint, unit/integration tests, and production-build gates.
+
+**Acceptance:** With no custom fetcher supplied, the Ollama adapter checks the server version and lists installed models without a receiver-related `Illegal invocation` error. Custom fetcher injection, timeout, cancellation, and existing provider behavior remain unchanged.
+
+**Validation:** [CI run #50527224592](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50527224592) passed formatting, TypeScript typecheck, ESLint, 344 tests across 36 files, and production build.
+
 ## Quality gates
 
 Before each milestone is considered complete:

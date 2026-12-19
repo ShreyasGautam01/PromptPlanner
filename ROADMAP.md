@@ -291,6 +291,13 @@ Exit criteria met:
 
 **Validation:** [CI run #50297964291](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50297964291) passed Prettier, TypeScript typecheck, ESLint, 343 tests across 36 files, and production build.
 
+**Implemented in PP-036 — repair the default browser fetch receiver in the Ollama adapter:**
+- Bound the default browser `fetch` function to `globalThis` before storing it on the provider instance; injected fetchers remain unchanged.
+- Added a regression test that fails when the default fetch receiver is not the global object and verifies version/model discovery.
+- Documented the `Illegal invocation` symptom for outdated client bundles.
+
+**Validation:** [CI run #50527224592](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50527224592) passed formatting, TypeScript typecheck, ESLint, 344 tests across 36 files, and production build.
+
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
 - Add additional document formats only when user workflows justify their parsing and trust boundaries.

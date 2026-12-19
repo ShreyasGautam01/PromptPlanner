@@ -114,6 +114,39 @@ describe('OllamaModelProvider', () => {
     expect(fetcher.mock.calls[2]?.[1]?.method).toBe('GET');
   });
 
+  it('uses the browser global fetch with its global receiver by default', async () => {
+    const browserFetch = vi.fn(function (
+      this: unknown,
+      input: RequestInfo | URL,
+    ): Promise<Response> {
+      expect(this).toBe(globalThis);
+
+      const url = String(input);
+      return Promise.resolve(
+        url.endsWith('/api/version')
+          ? jsonResponse({ version: '0.40.21' })
+          : jsonResponse({ models: [{ name: 'qwen2.5-coder:1.5b' }] }),
+      );
+    });
+    vi.stubGlobal('fetch', browserFetch);
+
+    try {
+      const provider = new OllamaModelProvider({
+        baseUrl: 'http://127.0.0.1:11434',
+      });
+
+      await expect(provider.listModels()).resolves.toEqual([
+        {
+          name: 'qwen2.5-coder:1.5b',
+          model: 'qwen2.5-coder:1.5b',
+        },
+      ]);
+      expect(browserFetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('rejects a malformed model list instead of reporting a successful connection', async () => {
     const provider = new OllamaModelProvider({
       baseUrl: 'http://127.0.0.1:11434',

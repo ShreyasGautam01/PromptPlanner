@@ -210,7 +210,8 @@ export class OllamaModelProvider implements ModelProvider {
 
   constructor(options: OllamaModelProviderOptions) {
     this.baseUrl = normalizeOllamaEndpoint(options.baseUrl);
-    this.fetcher = options.fetcher ?? fetch;
+    // Browser fetch is receiver-sensitive; retain the global receiver when storing it.
+    this.fetcher = options.fetcher ?? globalThis.fetch.bind(globalThis);
   }
 
   async getServerVersion(options: OllamaRequestOptions = {}): Promise<string> {

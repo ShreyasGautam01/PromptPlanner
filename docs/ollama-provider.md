@@ -51,6 +51,7 @@ For a deployed PromptPlanner page, the page's deployed origin must also be expli
 | Symptom | Check |
 |---|---|
 | Connection refused / unavailable | Confirm Ollama is running and the endpoint/port is correct |
+| Connection check reports `Could not reach Ollama` even though direct browser requests work | Update PromptPlanner to the latest build. Older clients may call the browser's native `fetch` with the wrong receiver, producing an `Illegal invocation` error |
 | Browser reports a CORS error | Add the exact page origin to `OLLAMA_ORIGINS`, restart Ollama, then reconnect |
 | Connected but no models appear | Pull a model with the Ollama CLI, then check connection again |
 | Selected model not found | Refresh the model list and select an installed model |
