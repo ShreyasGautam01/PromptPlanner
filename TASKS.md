@@ -500,9 +500,11 @@ Common authentication, permission, spending-limit/payment, rate-limit, timeout, 
 - [x] Bind the default fetch implementation to `globalThis` while preserving dependency-injected fetchers.
 - [x] Add a regression test that verifies the default fetch receiver and version/model discovery.
 - [x] Document the diagnostic symptom for users running an older client bundle.
-- [ ] Pass formatting, typecheck, lint, unit/integration tests, and production-build gates.
+- [x] Pass formatting, typecheck, lint, unit/integration tests, and production-build gates.
 
 **Acceptance:** With no custom fetcher supplied, the Ollama adapter checks the server version and lists installed models without a receiver-related `Illegal invocation` error. Custom fetcher injection, timeout, cancellation, and existing provider behavior remain unchanged.
+
+**Validation:** [CI run #50527224592](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50527224592) passed formatting, TypeScript typecheck, ESLint, 344 tests across 36 files, and production build.
 
 ## Quality gates
 
