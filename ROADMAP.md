@@ -296,7 +296,7 @@ Exit criteria met:
 - Added a regression test that fails when the default fetch receiver is not the global object and verifies version/model discovery.
 - Documented the `Illegal invocation` symptom for outdated client bundles.
 
-**Validation:** Pending CI.
+**Validation:** [CI run #50527224592](https://github.com/ShreyasGautam01/PromptPlanner/actions/runs/50527224592) passed formatting, TypeScript typecheck, ESLint, 344 tests across 36 files, and production build.
 
 **Remaining expansion candidates:**
 - Expand the benchmark across additional categories, task types, and difficult edge cases.
